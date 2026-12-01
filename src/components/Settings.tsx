@@ -246,13 +246,13 @@ export function Settings({
             <p>
               {friendsTable
                 ? 'Live friends-table names are edited on the felt (tap a seat). This roster is only for solo / pass-and-play.'
-                : 'Tap a name to rename anyone — including Angie, Scott, and Heather. Avatars and AI skill save automatically. Hard AI uses moon defense, bag math, and Euchre trump pulls.'}
+                : 'Tap a name to rename anyone, including Angie, Scott, and Heather. Avatars and AI skill save automatically. Hard AI uses moon defense, bag math, and Euchre trump pulls.'}
             </p>
           </div>
 
           <Toggle
             label="Pass and play"
-            hint="Hot-seat mode — pass the device when it's another human's turn"
+            hint="Hot-seat mode: pass the device when it's another human's turn"
             checked={prefs.passAndPlay}
             onChange={onSetPassAndPlay}
           />
@@ -400,7 +400,7 @@ export function Settings({
             )}
             <Toggle
               label="Skip recaps"
-              hint="Skip hand recaps and bid/trump/pass holds — jump straight back to play"
+              hint="Skip hand recaps and bid/trump/pass holds. Jump straight back to play"
               checked={prefs.skipRecaps}
               onChange={onSetSkipRecaps}
             />
@@ -458,20 +458,20 @@ export function Settings({
                   value={prefs.humorIntensity}
                   onChange={(e) => onSetHumorIntensity(e.target.value as HumorIntensity)}
                 >
-                  <option value="mild">Mild — occasional quips</option>
-                  <option value="chaos">Chaos — full narrator</option>
+                  <option value="mild">Mild: occasional quips</option>
+                  <option value="chaos">Chaos: full narrator</option>
                 </select>
               </label>
             )}
             <Toggle
               label="Left-hand layout"
-              hint="Anchor your hand to the left — tap or drag right/up to play (phones)"
+              hint="Anchor your hand to the left: tap or drag right/up to play (phones)"
               checked={prefs.leftHandLayout}
               onChange={onSetLeftHandLayout}
             />
             <Toggle
               label="Coach tips"
-              hint="First-play how-to dialogs per game — turn off when you know the ropes"
+              hint="First-play how-to dialogs per game: turn off when you know the ropes"
               checked={prefs.coachTipsEnabled}
               onChange={onSetCoachTipsEnabled}
             />
@@ -509,7 +509,7 @@ export function Settings({
               <span className="settings__chip">Look</span>
             </div>
             <p>
-              Nine cloths — classic green, jewel tones, desert sand, and OLED night with gold
+              Nine cloths: classic green, jewel tones, desert sand, and OLED night with gold
               hairlines.
             </p>
           </div>
@@ -541,7 +541,7 @@ export function Settings({
               <h2>Card size</h2>
               <span className="settings__chip">Readability</span>
             </div>
-            <p>Scale your hand and trick cards — helpful on phones or for larger type.</p>
+            <p>Scale your hand and trick cards. Helpful on phones or for larger type.</p>
           </div>
           <div className="pace-rail" role="radiogroup" aria-label="Card size">
             {CARD_SIZES.map((s) => (
@@ -707,9 +707,9 @@ export function Settings({
                         onUpdateRules({ moonScoring: e.target.value as MoonScoringMode })
                       }
                     >
-                      <option value="classic">Classic — others +26</option>
-                      <option value="sun">Shoot the sun — others +39</option>
-                      <option value="noRedistribute">No redistribute — shooter keeps 26</option>
+                      <option value="classic">Classic: others +26</option>
+                      <option value="sun">Shoot the sun: others +39</option>
+                      <option value="noRedistribute">No redistribute: shooter keeps 26</option>
                     </select>
                   </label>
                 )}
@@ -777,7 +777,7 @@ export function Settings({
                 />
                 <Toggle
                   label="Blind nil"
-                  hint="Bid nil before seeing your hand — +200 / −200"
+                  hint="Bid nil before seeing your hand: +200 / −200"
                   checked={sr.blindNil}
                   onChange={(v) => onUpdateSpadesRules({ blindNil: v })}
                 />
@@ -885,7 +885,7 @@ export function Settings({
                 />
                 <Toggle
                   label="Loners"
-                  hint="Maker may go alone — march for 4 points, partner sits out"
+                  hint="Maker may go alone: march for 4 points, partner sits out"
                   checked={er.lonersEnabled}
                   onChange={(v) => onUpdateEuchreRules({ lonersEnabled: v })}
                 />
@@ -910,7 +910,7 @@ export function Settings({
         <p className="settings__group-label">Career backup</p>
         <section className="settings__card">
           <p className="settings__hint" style={{ marginBottom: '0.75rem' }}>
-            Download a JSON snapshot of stats, goals, and trophies — or restore from a
+            Download a JSON snapshot of stats, goals, and trophies, or restore from a
             backup file.
           </p>
           <div className="settings__row settings__row--actions">
@@ -963,7 +963,7 @@ export function Settings({
         <section className="settings__card settings__card--muted">
           <div className="roadmap">
             {[
-              { t: 'Online multiplayer', d: 'Friends table over the internet — ships' },
+              { t: 'Online multiplayer', d: 'Friends table over the internet: ships' },
               { t: 'Polish & parity', d: 'Pass-and-play overlays · coach tips · multi-seat labels ✓' },
               { t: 'Pass and play', d: 'Hot-seat mode · multi-human seats ✓' },
               { t: 'Sound & themes', d: 'Table sounds · 9 felts · 6 card backs ✓' },

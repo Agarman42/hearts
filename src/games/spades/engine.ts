@@ -192,7 +192,7 @@ export function dealHand(state: SpadesState): SpadesState {
     lastHandSummary: null,
     winner: null,
     matchComplete: false,
-    message: `Hand ${state.handNumber + 1} — place your bid.`,
+    message: `Hand ${state.handNumber + 1}: place your bid.`,
     warning: null,
   }
   return autoAiBids(next)

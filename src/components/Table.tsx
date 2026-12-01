@@ -390,8 +390,8 @@ export function Table({
     if (state.racingOut) {
       if (humorMode && humorActive()) return humorRacing()
       return autoFinishHand
-        ? '⚡ All points out — auto-finishing…'
-        : 'All points are out — play out the hand'
+        ? '⚡ All points out. Auto-finishing…'
+        : 'All points are out. Play out the hand'
     }
     if (state.message && state.phase === 'trick_reveal') {
       if (!humorMode || !humorActive()) return state.message
@@ -1166,7 +1166,7 @@ export function Table({
                 >
                   <span className="status-bar__pill-icon">♠</span>
                   <span className="status-bar__pill-value">
-                    {viewer.hasQueen ? 'Q' : '–'}
+                    {viewer.hasQueen ? 'Q' : 'no'}
                   </span>
                 </span>
               </span>

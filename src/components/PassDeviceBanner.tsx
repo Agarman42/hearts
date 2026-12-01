@@ -17,32 +17,32 @@ const COPY: Record<
 > = {
   turn: {
     title: (name) => `Pass to ${name}`,
-    sub: 'Hand the device over. Hide the screen until they are seated — then tap ready.',
+    sub: 'Hand the device over. Hide the screen until they are seated, then tap ready.',
   },
   pass: {
-    title: (name) => `${name} — your pass`,
+    title: (name) => `${name}: your pass`,
     sub: 'Only you should see this hand. Select cards, then confirm.',
   },
   receive: {
-    title: (name) => `${name} — review cards`,
+    title: (name) => `${name}: review cards`,
     sub: 'Check what you received, then accept to join the hand.',
   },
   bid: {
-    title: (name) => `${name} — your bid`,
+    title: (name) => `${name}: your bid`,
     sub: 'Keep the screen private while you review and bid.',
   },
   discard: {
-    title: (name) => `${name} — discard`,
-    sub: 'Trump is set — tap when ready to choose a discard.',
+    title: (name) => `${name}: discard`,
+    sub: 'Trump is set. Tap when ready to choose a discard.',
   },
   loner: {
-    title: (name) => `${name} — go alone?`,
+    title: (name) => `${name}: go alone?`,
     sub: 'Choose alone or with partner when you have the device.',
   },
 }
 
 export function passHoldButtonLabel(name: string): string {
-  return `I'm ${name} — hold`
+  return `I'm ${name}: hold`
 }
 
 export function PassDeviceBanner({
@@ -69,7 +69,7 @@ export function PassDeviceBanner({
       className="pass-device"
       role="dialog"
       aria-modal="true"
-      aria-label="Pass the device — privacy screen"
+      aria-label="Pass the device: privacy screen"
     >
       <div className="pass-device__scrim" aria-hidden />
       <div className="pass-device__card">

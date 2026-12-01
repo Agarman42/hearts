@@ -109,9 +109,9 @@ export function PlayerSeat({
             : String(spadesExtras.bid)
         : isTurn
           ? 'Bid'
-          : '—'
+          : 'none'
       : spadesExtras?.bid == null
-        ? '–'
+        ? 'none'
         : spadesExtras.blindNil
           ? 'B∅'
           : spadesExtras.nil
@@ -245,7 +245,7 @@ export function PlayerSeat({
             title="Queen of Spades"
           >
             <span className="seat__chip-icon">♠</span>
-            <span className="seat__chip-value">{hasQueen ? 'Q' : '–'}</span>
+            <span className="seat__chip-value">{hasQueen ? 'Q' : 'no'}</span>
           </div>
         </div>
       )}
@@ -301,10 +301,10 @@ export function PlayerSeat({
               ].join(' ')}
               title={
                 spadesExtras.tricksWon > 0
-                  ? 'Nil broken — took a trick'
+                  ? 'Nil broken. Took a trick'
                   : spadesExtras.blindNil
-                    ? 'Blind nil — still clean'
-                    : 'Nil — still clean'
+                    ? 'Blind nil: still clean'
+                    : 'Nil: still clean'
               }
             >
               <span className="seat__chip-icon">{spadesExtras.blindNil ? 'B∅' : '∅'}</span>

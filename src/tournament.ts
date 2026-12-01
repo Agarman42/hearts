@@ -142,7 +142,7 @@ export function nightResultsText(night: Night): string {
     'Card Parlour · Euchre night',
     `${night.names.length} players · ${NIGHT_ROUNDS} rounds`,
     '',
-    ...board.map((row, index) => `${index + 1}. ${row.name} — ${row.points}`),
+    ...board.map((row, index) => `${index + 1}. ${row.name}: ${row.points}`),
     '',
     `Points recorded ${total}`,
   ].join('\n')

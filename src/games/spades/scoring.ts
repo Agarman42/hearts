@@ -42,7 +42,7 @@ export interface SpadesLastHandSummary {
 }
 
 export function formatBidLabel(bid: PlayerBid | undefined | null): string {
-  if (!bid) return '—'
+  if (!bid) return 'none'
   if (bid.blindNil) return 'Blind nil'
   if (bid.nil) return 'Nil'
   return String(bid.bid)

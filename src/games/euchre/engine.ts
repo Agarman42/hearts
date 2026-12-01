@@ -144,7 +144,7 @@ function offerLonerChoice(state: EuchreState): EuchreState {
     ...state,
     phase: 'loner_choice',
     whoseTurn: maker,
-    message: `${state.players[maker].name} — go alone?`,
+    message: `${state.players[maker].name}: go alone?`,
     warning: null,
   }
 }
@@ -352,7 +352,7 @@ export function dealHand(state: EuchreState): EuchreState {
     lastHandSummary: null,
     winner: null,
     matchComplete: false,
-    message: `Hand ${state.handNumber + 1} — ${state.players[firstBidder].name} bids first.`,
+    message: `Hand ${state.handNumber + 1}: ${state.players[firstBidder].name} bids first.`,
     warning: null,
     awaitingTrumpAck: false,
     trumpCallMethod: null,
@@ -380,7 +380,7 @@ function beginPlay(state: EuchreState): EuchreState {
     trickLeader: leader,
     whoseTurn: leader,
     message: state.loner
-      ? `${players[leader].name} leads — ${state.players[state.maker!].name} is alone.`
+      ? `${players[leader].name} leads: ${state.players[state.maker!].name} is alone.`
       : `${players[leader].name} leads.`,
     warning: null,
   }
@@ -412,8 +412,8 @@ function afterOrderUp(state: EuchreState, maker: Seat): EuchreState {
     phase: 'discard',
     whoseTurn: dealer,
     message: isHumanDealer
-      ? `${makerName} ordered ${trumpSym} trump — you picked up the kitty card (highlighted). Discard one.`
-      : `${dealerName} picks up the kitty card — discarding one.`,
+      ? `${makerName} ordered ${trumpSym} trump: you picked up the kitty card (highlighted). Discard one.`
+      : `${dealerName} picks up the kitty card, discarding one.`,
     warning: `${makerName} ordered ${trumpSym} trump.`,
     awaitingTrumpAck: true,
     trumpCallMethod: 'order_up',
@@ -454,7 +454,7 @@ function advanceBiddingAfterAllPass(state: EuchreState): EuchreState {
       upcard: null,
       passedThisRound: [],
       whoseTurn: first,
-      message: 'Round 2 — name trump or pass (upcard turned down).',
+      message: 'Round 2: name trump or pass (upcard turned down).',
       warning: null,
     }
   }
@@ -469,7 +469,7 @@ function advanceBiddingAfterAllPass(state: EuchreState): EuchreState {
         biddingRound: 2,
         passedThisRound: [],
         whoseTurn: dealer,
-        message: 'Stick the dealer — you must name trump.',
+        message: 'Stick the dealer: you must name trump.',
         warning: `${player.name} must name trump (stick the dealer).`,
       }
     }
@@ -522,7 +522,7 @@ export function passBid(state: EuchreState, seat: Seat): EuchreState {
   if (dealerMustCallTrump(state, seat)) {
     return {
       ...state,
-      warning: 'Stick the dealer — you must name trump (cannot pass).',
+      warning: 'Stick the dealer: you must name trump (cannot pass).',
     }
   }
   if (
@@ -532,7 +532,7 @@ export function passBid(state: EuchreState, seat: Seat): EuchreState {
   ) {
     return {
       ...state,
-      warning: 'Farmers hand — only 9s and 10s; you must order.',
+      warning: 'Farmers hand: only 9s and 10s; you must order.',
     }
   }
   const passed = [...state.passedThisRound, seat]
@@ -573,7 +573,7 @@ export function discardCard(state: EuchreState, seat: Seat, card: Card): EuchreS
   if (state.pickedUpCard && card.id === state.pickedUpCard.id) {
     return {
       ...state,
-      warning: 'Discard a different card — the kitty pickup stays in your hand.',
+      warning: 'Discard a different card. The kitty pickup stays in your hand.',
     }
   }
   const hand = player.hand.filter((c) => c.id !== card.id)

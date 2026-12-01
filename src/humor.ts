@@ -162,7 +162,7 @@ const PASS = [
   'Give them the Queen and a smile. Or don\'t. Coward.',
   'Three-card monte but the prize is psychological damage.',
   'Pack a care package of problems.',
-  'If you wouldn\'t want it, perfect — pass it.',
+  'If you wouldn\'t want it, perfect. Pass it.',
   'Strategic charity. Morally gray. I\'m proud.',
 ]
 
@@ -180,7 +180,7 @@ const ILLEGAL = [
   'Illegal. Bold. Wrong. Try again, chaos gremlin.',
   'The rules slapped your hand. Softly. For now.',
   'That play was a vibe. A banned vibe.',
-  'Nice try — the universe said "nope."',
+  'Nice try. The universe said "nope."',
   'You can\'t do that. Spiritually or legally.',
   'Foul. Yellow card. Sit down (metaphorically).',
   'The table rejects your reality and substitutes its own.',
@@ -452,7 +452,7 @@ export function humorSpadesBagPenalty(): string {
 }
 
 const EUCHRE_YOUR_TURN = [
-  'Your play — don’t flash the left bower.',
+  'Your play. Don’t flash the left bower.',
   'Table’s waiting. Lead something respectable.',
   'Your turn. Partner’s counting on you.',
   'Play a card before the barn cats judge you.',
@@ -474,27 +474,27 @@ const EUCHRE_TRUMP = [
 
 const EUCHRE_TRICK = [
   (name: string) => `${name} snags the trick.`,
-  (name: string) => `${name} wins — unlucky for everyone else.`,
+  (name: string) => `${name} wins. Unlucky for everyone else.`,
   (name: string) => `${name} takes it. Table groans.`,
   (name: string) => `${name} books the trick.`,
 ]
 
 const EUCHRE_MARCH = [
-  'March! All five tricks — rude and beautiful.',
+  'March! All five tricks. Rude and beautiful.',
   'Clean sweep. Makers marched.',
   'Five for five. That’s a march.',
   'Every trick. Opponents stunned.',
 ]
 
 const EUCHRE_EUCHRED = [
-  'Euchre! Makers whiffed — defenders feast.',
+  'Euchre! Makers whiffed. Defenders feast.',
   'Gotcha! Two points for the defense.',
   'Euchre’d. Should’ve ordered better.',
   'Makers set. Barn rules.',
 ]
 
 const EUCHRE_ILLEGAL = [
-  'Nope — follow suit if you can.',
+  'Nope. Follow suit if you can.',
   'That card’s not legal. Table says no.',
   'Illegal play. Left bower won’t save you.',
   'Can’t play that. Suit matters here.',
@@ -504,27 +504,27 @@ const EUCHRE_HAND_DONE = [
   'Hand done. Scoreboard updated.',
   'Another hand in the books.',
   'Tricks counted. Onward.',
-  'Hand complete — shuffle incoming.',
+  'Hand complete. Shuffle incoming.',
 ]
 
 const EUCHRE_WIN = [
   'Your team takes the match!',
   'Winners. Buy the next round.',
   'Match yours. Well played.',
-  'Victory — partner owes you nothing.',
+  'Victory. Partner owes you nothing.',
 ]
 
 const EUCHRE_LOSE = [
   'Match over. Rematch?',
   'They got you this time.',
-  'Close or not — they won.',
+  'Close or not, they won.',
   'Better luck next barn session.',
 ]
 
 const EUCHRE_STICK = [
-  'Stick the dealer — someone’s naming trump.',
+  'Stick the dealer. Someone’s naming trump.',
   'Dealer stuck. No more passing.',
-  'Round two bust — dealer must call.',
+  'Round two bust. Dealer must call.',
   'Stick the dealer. Choose wisely.',
 ]
 
@@ -569,7 +569,7 @@ export function humorEuchreStick(): string {
 }
 
 const EUCHRE_LONER = [
-  'Going alone — partner grabs a coffee.',
+  'Going alone. Partner grabs a coffee.',
   'Loner called. Three-on-one.',
   'Solo mission. March for four.',
   'Partner sits. Hero mode.',

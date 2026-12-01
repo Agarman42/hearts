@@ -25,7 +25,7 @@ export function EuchreScoreboard({
   if (!open) return null
 
   const raceTo = state.rules.raceTo
-  const trumpLabel = state.trump ? SUIT_SYMBOL[state.trump] : '—'
+  const trumpLabel = state.trump ? SUIT_SYMBOL[state.trump] : 'none'
   const teams = partnershipScoreRows(state.teamScores, yourTeam)
   const names = sanitizeViewerYouLabel(
     {
@@ -143,14 +143,14 @@ export function EuchreScoreboard({
                   {sittingOut ? ' · out' : ''}
                 </span>
                 <span className="scoreboard__hand-val">
-                  {sittingOut ? '—' : `${p.tricksWon} tricks`}
+                  {sittingOut ? 'out' : `${p.tricksWon} tricks`}
                 </span>
               </div>
             )
           })}
         </div>
         {state.loner && (
-          <p className="scoreboard__sub scoreboard__sub--loner">Loner hand — partner sat out</p>
+          <p className="scoreboard__sub scoreboard__sub--loner">Loner hand. Partner sat out</p>
         )}
       </div>
     </div>

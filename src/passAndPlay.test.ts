@@ -63,7 +63,7 @@ describe('needsPassPrompt', () => {
 
   it('privacy cover names the next human on hold', () => {
     expect(needsPassPrompt({ whoseTurn: 1 }, pp, null)).toBe(true)
-    expect(passHoldButtonLabel('Alex')).toBe("I'm Alex — hold")
+    expect(passHoldButtonLabel('Alex')).toBe("I'm Alex: hold")
   })
 
   it('skips AI turns and single-human mode', () => {

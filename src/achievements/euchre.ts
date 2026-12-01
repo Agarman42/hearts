@@ -17,7 +17,7 @@ export const EUCHRE_ACHIEVEMENTS: Achievement[] = [
   { id: 'eu_hands_50', title: 'Card Sharp', description: 'Play 50 Euchre hands.', icon: '📊', tier: 'silver', gameId: 'euchre' },
   { id: 'eu_wins_10', title: 'County Champ', description: 'Win 10 Euchre matches.', icon: '👑', tier: 'gold', gameId: 'euchre' },
   { id: 'eu_sweep', title: 'Green Felt', description: 'Win a race-to-10 match.', icon: '🏁', tier: 'gold', gameId: 'euchre' },
-  { id: 'eu_loner', title: 'Lone Wolf', description: 'Loner march — all five alone (+4).', icon: '🐺', tier: 'gold', gameId: 'euchre' },
+  { id: 'eu_loner', title: 'Lone Wolf', description: 'Loner march: all five alone (+4).', icon: '🐺', tier: 'gold', gameId: 'euchre' },
   { id: 'eu_streak_5', title: 'Barn Burner', description: 'Win 5 Euchre matches in a row.', icon: '⚡', tier: 'gold', gameId: 'euchre' },
   { id: 'eu_quick_7', title: 'Quick Seven', description: 'Win a race-to-7 match.', icon: '🏁', tier: 'silver', gameId: 'euchre' },
   { id: 'eu_block_march', title: 'March Blocker', description: 'Hold makers to 2 tricks or fewer.', icon: '🛡️', tier: 'bronze', gameId: 'euchre' },

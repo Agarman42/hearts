@@ -251,7 +251,7 @@ export function recordGoalEvent(
       bumpLifetimeGoalsCompleted()
     }
     if (goal.period === 'daily' && !lastGoalTick) {
-      lastGoalTick = `Gotcha — ${goal.title.toLowerCase()} (${p.current}/${goal.target} today)`
+      lastGoalTick = `Gotcha: ${goal.title.toLowerCase()} (${p.current}/${goal.target} today)`
     }
   }
   saveGoals(state, gameId)

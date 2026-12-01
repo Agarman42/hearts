@@ -118,7 +118,7 @@ export function illegalReason(
       if (two && card.id !== two.id) return 'The 2♣ must lead the first trick.'
     }
     if (rules.heartsBreak && !heartsBroken && isHeart(card)) {
-      return 'Hearts are not broken yet — you cannot lead hearts.'
+      return 'Hearts are not broken yet. You cannot lead hearts.'
     }
     return 'That lead is not allowed right now.'
   }

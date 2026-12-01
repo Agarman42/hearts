@@ -13,13 +13,13 @@ describe('table moments', () => {
 
   it('says who is naming Euchre trump, including stick the dealer', () => {
     expect(euchreBidStatus({ yourTurn: false, name: 'Ada', round: 1, mustName: false })).toBe(
-      "Ada's bid — order up or pass",
+      "Ada's bid: order up or pass",
     )
     expect(euchreBidStatus({ yourTurn: true, name: 'Ada', round: 2, mustName: false })).toBe(
-      'Your bid — name trump or pass',
+      'Your bid: name trump or pass',
     )
     expect(euchreBidStatus({ yourTurn: true, name: 'Ada', round: 2, mustName: true })).toBe(
-      'Stick the dealer — you have to name trump',
+      'Stick the dealer: you have to name trump',
     )
   })
 })

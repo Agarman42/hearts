@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="boot-error" role="alert">
         <h1>{APP_NAME} hit a snag</h1>
         <p>
-          The app failed to start — often a stale cached build or a corrupted saved game in
+          The app failed to start. Often a stale cached build or a corrupted saved game in
           this browser.
         </p>
         <p className="boot-error__detail">{this.state.error.message}</p>
@@ -55,7 +55,7 @@ export class ErrorBoundary extends Component<Props, State> {
         </div>
         <p className="boot-error__hint">
           If you use a wallet browser extension, ignore its <code>contentscript.js</code> warnings
-          — they are unrelated. Check the Network tab for failed <code>.js</code> files if reload
+          They are unrelated. Check the Network tab for failed <code>.js</code> files if reload
           does not help.
         </p>
       </div>

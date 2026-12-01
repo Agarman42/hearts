@@ -25,7 +25,7 @@ export function EuchreDiscardPanel({ makerName, trump, pickedUpCard }: Props) {
         <p className="euchre-discard__explain">
           This card was added to your hand
           <span className="euchre-discard__highlight-note"> (glowing in your hand below)</span>.
-          You have 6 cards — tap one to throw away.
+          You have 6 cards. Tap one to throw away.
         </p>
       </div>
     </div>

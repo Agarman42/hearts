@@ -197,7 +197,7 @@ export function Overlay({
               )}
             </h2>
             <p className="overlay__sub">
-              First to {state.rules.raceTo} — lowest score takes it.
+              First to {state.rules.raceTo}. Lowest score takes it.
               {humorLine ? ` ${humorLine}` : ''}
             </p>
           </>
@@ -231,7 +231,7 @@ export function Overlay({
               {moon
                 ? moonResultSentence(state.rules)
                 : matchEndingHand
-                  ? 'How the last hand played out — then final standings.'
+                  ? 'How the last hand played out, then final standings.'
                   : 'Points this hand · running totals'}
               {humorLine ? ` ${humorLine}` : ''}
             </p>

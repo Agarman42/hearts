@@ -609,7 +609,7 @@ export function SpadesTable({
               : bid.nil
                 ? 'Nil'
                 : String(bid.bid)
-            : '—'
+            : 'none'
           return {
             seat,
             name: state.players[seat].name,
@@ -681,7 +681,7 @@ export function SpadesTable({
             if (teamHandResult(team, summary) === 'set') {
               queue.push({
                 kind: 'set',
-                message: humorMode ? 'Set — contract missed' : `${teamLabel(team)} set`,
+                message: humorMode ? 'Set: contract missed' : `${teamLabel(team)} set`,
                 subtitle: `${teamDetail.tricksTaken} of ${teamDetail.teamBid} books`,
               })
             }
@@ -690,7 +690,7 @@ export function SpadesTable({
                 kind: 'bag',
                 message: humorMode
                   ? 'Bag penalty!'
-                  : `${state.rules.bagsPerPenalty} bags — penalty off the board`,
+                  : `${state.rules.bagsPerPenalty} bags: penalty off the board`,
                 subtitle: `−${teamDetail.bagPenalty} points`,
               })
             } else if (teamDetail.bagsAdded >= 3) {
@@ -738,7 +738,7 @@ export function SpadesTable({
         if (teamHandResult(yourTeam, summary) === 'set') {
           soloQueue.push({
             kind: 'set',
-            message: humorMode ? 'Set — contract missed' : `${teamLabel(yourTeam)} set`,
+            message: humorMode ? 'Set: contract missed' : `${teamLabel(yourTeam)} set`,
             subtitle: `${teamDetail.tricksTaken} of ${teamDetail.teamBid} books`,
           })
         }
@@ -747,7 +747,7 @@ export function SpadesTable({
             kind: 'bag',
 message: humorMode
                   ? 'Bag penalty!'
-                  : `${state.rules.bagsPerPenalty} bags — penalty off the board`,
+                  : `${state.rules.bagsPerPenalty} bags: penalty off the board`,
                 subtitle: `−${teamDetail.bagPenalty} points`,
           })
         } else if (teamDetail.bagsAdded >= 3) {
@@ -827,8 +827,8 @@ message: humorMode
   const statusText = useMemo(() => {
     if (state.phase === 'bidding') {
       if (humanBidTurn) {
-        if (hideHand) return 'Cards face-down — look at your cards or bid blind nil'
-        return humorMode ? 'Your bid — partner is sweating' : 'Your bid'
+        if (hideHand) return 'Cards face-down. Look at your cards or bid blind nil'
+        return humorMode ? 'Your bid. Partner is sweating' : 'Your bid'
       }
       const seat = state.whoseTurn
       if (seat != null) {
@@ -913,11 +913,11 @@ message: humorMode
   const ewTricks = state.players[1].tricksWon + state.players[3].tricksWon
   const matchChips: MatchStripChip[] = [
     {
-      text: `NS ${nsTricks}/${nsBid || '—'}`,
+      text: `NS ${nsTricks}/${nsBid || 'none'}`,
       tone: nsBid > 0 && nsTricks >= nsBid ? 'gold' : undefined,
     },
     {
-      text: `EW ${ewTricks}/${ewBid || '—'}`,
+      text: `EW ${ewTricks}/${ewBid || 'none'}`,
       tone: ewBid > 0 && ewTricks >= ewBid ? 'gold' : undefined,
     },
     {
@@ -1061,7 +1061,7 @@ message: humorMode
                       : String(bid.bid)
                   : biddingNow
                     ? '…'
-                    : '—'
+                    : 'none'
                 const status = bidDone
                   ? 'Bid in'
                   : biddingNow
@@ -1168,8 +1168,8 @@ message: humorMode
                 const bidder = state.players[you].name
                 setPeekToast(
                   passAndPlay
-                    ? `${bidder} peeked — blind nil is closed`
-                    : 'Cards revealed — blind nil is no longer available',
+                    ? `${bidder} peeked: blind nil is closed`
+                    : 'Cards revealed: blind nil is no longer available',
                 )
                 window.setTimeout(() => setPeekToast(null), 2800)
               }}
@@ -1205,8 +1205,8 @@ message: humorMode
             <span className="spades-blind-veil__icon">🂠</span>
             <span className="spades-blind-veil__text">
               {passAndPlay
-                ? `${state.players[you].name} — cards face-down. Peek from the bid panel.`
-                : 'Cards face-down — peek from the bid panel above'}
+                ? `${state.players[you].name}: cards face-down. Peek from the bid panel.`
+                : 'Cards face-down. Peek from the bid panel above'}
             </span>
           </div>
         )}

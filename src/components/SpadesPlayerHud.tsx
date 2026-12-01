@@ -6,7 +6,7 @@ function bidLabel(
   nil: boolean,
   blindNil: boolean,
 ): string {
-  if (bid == null) return '–'
+  if (bid == null) return 'none'
   if (blindNil) return 'B∅'
   if (nil) return '∅'
   return String(bid)
@@ -47,7 +47,7 @@ export function SpadesPlayerHud({
     : bidLabel(extras.bid, extras.nil, extras.blindNil)
   const partnerBid = partnerExtras
     ? bidLabel(partnerExtras.bid, partnerExtras.nil, partnerExtras.blindNil)
-    : '–'
+    : 'none'
   const bagsHot = teamBags >= Math.max(1, bagsPerPenalty - 2)
   const bagsCritical = teamBags >= Math.max(1, bagsPerPenalty - 1)
 
@@ -82,7 +82,7 @@ export function SpadesPlayerHud({
           ]
             .filter(Boolean)
             .join(' ')}
-          title={`Team bags — ${bagsPerPenalty} triggers a bag penalty`}
+          title={`Team bags: ${bagsPerPenalty} triggers a bag penalty`}
         >
           <span className="spades-hud__chip-label">Bags</span>
           <span className="spades-hud__chip-value">
