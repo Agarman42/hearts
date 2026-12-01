@@ -269,15 +269,16 @@
 }
 
 .seat__diff {
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.08);
-  padding: 1px 5px;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.14);
+  padding: 2px 5px;
   border-radius: 999px;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .seat__score-line {
@@ -536,11 +537,6 @@
   text-align: left;
 }
 
-.seat--north .seat__diff {
-  font-size: 7px;
-  padding: 1px 4px;
-}
-
 .seat--north .seat__score-line {
   flex-direction: row;
   align-items: center;
@@ -651,12 +647,6 @@
   max-width: 100%;
   font-size: 10px;
   text-align: center;
-}
-
-.seat--west .seat__diff,
-.seat--east .seat__diff {
-  font-size: 7px;
-  padding: 1px 4px;
 }
 
 .seat--west .seat__score-line,
@@ -828,11 +818,6 @@
     font-size: 9px;
   }
 
-  .seat--west .seat__diff,
-  .seat--east .seat__diff {
-    display: none;
-  }
-
   .seat--west .seat__score-label,
   .seat--east .seat__score-label {
     display: none;
@@ -937,11 +922,6 @@
   .seat--west .seat__score-value,
   .seat--east .seat__score-value {
     font-size: 13px;
-  }
-
-  .seat--west .seat__diff,
-  .seat--east .seat__diff {
-    display: none;
   }
 
   .seat--west .seat__score-label,

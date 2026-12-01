@@ -40,7 +40,21 @@ function noVerticalOverlap(
   return a.y + a.height <= b.y + gap || b.y + b.height <= a.y + gap
 }
 
+/** Fail only when the boxes overlap on both axes by more than the slop. */
+function boxesClear(
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+  slop = 2,
+) {
+  const x = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
+  const y = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+  return x <= slop || y <= slop
+}
+
 test.beforeEach(async ({ context, page }) => {
+  // Height is captured once, on load. Set the phone size before that,
+  // or the table stays at the desktop 720px height.
+  await page.setViewportSize({ width: 390, height: 844 })
   await context.addInitScript(() => {
     localStorage.clear()
     sessionStorage.clear()
@@ -86,5 +100,40 @@ test('phone bid turn keeps the YOU pill off the south hand', async ({ page }) =>
       cardBox.y + cardBox.height,
       `card ${i} clipped below the viewport`,
     ).toBeLessThanOrEqual(844 + 8)
+  }
+})
+
+test('order sheet stays off the kitty and the seat HUDs', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await startEuchre(page)
+  await waitForHumanBidRail(page)
+
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(vp)
+    const sheet = await page.locator('.euchre-table-stage .euchre-trump').boundingBox()
+    expect(sheet, 'order sheet').toBeTruthy()
+    if (!sheet) return
+
+    const upCard = page.locator('.euchre-kitty__card--up .card')
+    const kitty = (await upCard.count()) > 0 ? upCard.first() : page.locator('.euchre-kitty__stack')
+    const targets: Array<[string, ReturnType<Page['locator']>]> = [
+      ['kitty', kitty],
+      ['west', page.locator('.table-grid__west .seat')],
+      ['east', page.locator('.table-grid__east .seat')],
+      ['south', page.locator('.table-hand__dock .spades-hud')],
+    ]
+    for (const [name, locator] of targets) {
+      const box = await locator.boundingBox()
+      expect(box, `${name} at ${vp.width}`).toBeTruthy()
+      if (!box) continue
+      expect(
+        boxesClear(sheet, box, 2),
+        `${name} overlaps the sheet at ${vp.width}: sheet ${JSON.stringify(sheet)} box ${JSON.stringify(box)}`,
+      ).toBe(true)
+    }
   }
 })

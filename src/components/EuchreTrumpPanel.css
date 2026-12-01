@@ -830,3 +830,57 @@
     max-width: calc(100vw - 16px);
   }
 }
+
+/*
+ * Stacked dealer discard. The pickup card plus the note is taller than the
+ * felt under the opponents, so the last line was clipped onto the HUD.
+ * Card size matches .card--mini. Gaps match the 4 / 8 / 12 scale.
+ */
+@media (max-width: 799px) {
+  .table-screen--euchre-bid .euchre-trump.euchre-trump--discard {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump--discard .euchre-trump__title {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .table-screen--euchre-bid .euchre-discard__pickup {
+    gap: 4px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump--discard .card--hand {
+    --card-w: 42px;
+    --card-h: 60px;
+    --rank-size: 12px;
+    --suit-size: 11px;
+    --pip-size: 18px;
+  }
+
+  .table-screen--euchre-bid .euchre-discard__explain {
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+
+  /* Same stack. Two 48px actions sat on the south HUD. 44px still meets the tap size. */
+  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .euchre-trump__hint {
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+
+  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .euchre-trump__actions {
+    gap: 4px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .btn--lg {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+}
