@@ -57,7 +57,7 @@
   font-family: var(--font-display);
   font-size: 26px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   background: linear-gradient(115deg, #fff 0%, #e9d5ff 50%, #fde68a 100%);
   -webkit-background-clip: text;
   background-clip: text;

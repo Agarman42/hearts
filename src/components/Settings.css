@@ -120,7 +120,7 @@
   font-size: 24px;
   font-weight: 700;
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1.1;
   background: linear-gradient(100deg, #fff 10%, #fecdd3 48%, #fde68a 90%);
   -webkit-background-clip: text;
@@ -213,7 +213,7 @@ a.settings__stats-link {
   margin: 0;
   font-size: 17px;
   font-weight: 900;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .settings__card-intro p {
@@ -327,7 +327,7 @@ a.settings__stats-link {
   color: #fff;
   font-weight: 800;
   font-size: 16px;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   padding: 2px 0 6px;
   outline: none;
 }

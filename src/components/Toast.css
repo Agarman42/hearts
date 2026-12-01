@@ -81,7 +81,7 @@
 
 .toast__text {
   min-width: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 .toast__icon--heart,

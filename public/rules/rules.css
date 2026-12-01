@@ -55,7 +55,7 @@ h1 {
   font-family: Fraunces, Georgia, serif;
   font-size: clamp(2rem, 8vw, 3.1rem);
   font-weight: 650;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   line-height: 1.05;
 }
 
