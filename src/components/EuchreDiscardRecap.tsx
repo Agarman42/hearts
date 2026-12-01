@@ -28,7 +28,7 @@ export function EuchreDiscardRecap({ dealerName, makerName, trump, onContinue }:
         </h2>
         <p className="euchre-trump-recap__explain">
           {makerName} ordered <span className="euchre-trump-recap__suit-inline">{sym}</span> trump.
-          The kitty pickup stays — {dealerName} is down to five cards.
+          The kitty pickup stays. {dealerName} is down to five cards.
         </p>
         <div className="overlay__actions">
           <button type="button" className="btn btn--primary" onClick={onContinue} autoFocus>

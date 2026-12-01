@@ -349,7 +349,7 @@ export function careerImportMergeWarnings(data: CareerExport): string[] {
     if (!incoming) continue
     const local = loadGoals(id)
     if (!periodKeysMatch(local.periodKeys, incoming.periodKeys)) {
-      lines.push(`${gameMeta(id).title} daily goals will not merge — different challenge period`)
+      lines.push(`${gameMeta(id).title} daily goals will not merge. Different challenge period`)
     }
   }
   return lines

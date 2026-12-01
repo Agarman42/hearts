@@ -59,7 +59,7 @@ export function illegalReason(
   const legal = legalMoves(hand, trick, spadesBroken)
   if (legal.some((c) => c.id === card.id)) return null
   if (trick.length === 0 && !spadesBroken && card.suit === 'spades') {
-    return 'Spades are not broken yet — lead a non-spade if you can.'
+    return 'Spades are not broken yet. Lead a non-spade if you can.'
   }
   if (trick.length > 0) {
     const lead = trick[0]!.card.suit

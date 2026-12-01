@@ -1,7 +1,7 @@
 {
   "name": "Card Parlour",
   "short_name": "Parlour",
-  "description": "Hearts, Spades, and Euchre — vivid cards, sharp AI, mobile-first.",
+  "description": "Hearts, Spades, and Euchre: vivid cards, sharp AI, mobile-first.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -18,14 +18,14 @@ export function euchreBidStatus(opts: {
 }): string {
   if (opts.mustName) {
     return opts.yourTurn
-      ? 'Stick the dealer — you have to name trump'
+      ? 'Stick the dealer: you have to name trump'
       : `${opts.name} has to name trump`
   }
   if (opts.yourTurn) {
-    return opts.round === 1 ? 'Your bid — order up or pass' : 'Your bid — name trump or pass'
+    return opts.round === 1 ? 'Your bid: order up or pass' : 'Your bid: name trump or pass'
   }
   const action = opts.round === 1 ? 'order up or pass' : 'name trump or pass'
-  return `${opts.name}'s bid — ${action}`
+  return `${opts.name}'s bid: ${action}`
 }
 
 /** What the status line should say while a seat is choosing a card. */

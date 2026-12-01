@@ -48,7 +48,7 @@ export const HEARTS_PRESETS: HeartsPreset[] = [
   {
     id: 'sun',
     label: 'Sun moon',
-    description: 'Shoot the sun — others take +39',
+    description: 'Shoot the sun: others take +39',
     rules: {
       ...DEFAULT_HEARTS_RULES,
       shootTheMoon: true,

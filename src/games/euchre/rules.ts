@@ -112,7 +112,7 @@ export function illegalReason(
   if (trick.length > 0) {
     const lead = effectiveSuit(trick[0]!.card, trump)
     if (hand.some((c) => effectiveSuit(c, trump) === lead) && effectiveSuit(card, trump) !== lead) {
-      return `You must follow suit (${lead}${lead === trump ? ' — trump' : ''}).`
+      return `You must follow suit (${lead}${lead === trump ? ', trump' : ''}).`
     }
   }
   return 'That card is not a legal play.'

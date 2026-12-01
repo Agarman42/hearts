@@ -66,8 +66,8 @@ export function SpadesBidPanel({
       {handRevealed && blindNilAllowed && !prePeek && (
         <p className="spades-bid__revealed-note" role="status">
           {passAndPlay && bidderName
-            ? `${bidder} peeked — pick a number bid or nil.`
-            : 'Cards revealed — pick a number bid or nil.'}
+            ? `${bidder} peeked: pick a number bid or nil.`
+            : 'Cards revealed: pick a number bid or nil.'}
         </p>
       )}
 

@@ -84,7 +84,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
     return [
       { label: 'Matches played', value: matchesPlayed },
       { label: 'Matches won', value: matchesWon },
-      { label: 'Win rate', value: winPct != null ? `${winPct}%` : '—' },
+      { label: 'Win rate', value: winPct != null ? `${winPct}%` : 'n/a' },
       { label: 'Hands played', value: handsPlayed },
       { label: 'Best streak', value: bestStreak },
       {
@@ -151,12 +151,12 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
   const teamOverview = [
     { label: 'Matches played', value: stats.matchesPlayed },
     { label: 'Matches won', value: stats.matchesWon },
-    { label: 'Win rate', value: rate != null ? `${rate}%` : '—' },
+    { label: 'Win rate', value: rate != null ? `${rate}%` : 'n/a' },
     { label: 'Hands played', value: stats.handsPlayed },
     { label: 'Win streak', value: stats.winStreak },
     { label: 'Best streak', value: stats.bestWinStreak },
-    { label: 'Highest win', value: stats.bestWinScore ?? '—' },
-    { label: 'Lowest loss', value: stats.worstLossScore ?? '—' },
+    { label: 'Highest win', value: stats.bestWinScore ?? 'n/a' },
+    { label: 'Lowest loss', value: stats.worstLossScore ?? 'n/a' },
   ]
 
   const overview =
@@ -165,14 +165,14 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
       : [
           { label: 'Matches played', value: stats.matchesPlayed },
           { label: 'Matches won', value: stats.matchesWon },
-          { label: 'Win rate', value: rate != null ? `${rate}%` : '—' },
+          { label: 'Win rate', value: rate != null ? `${rate}%` : 'n/a' },
           { label: 'Hands played', value: stats.handsPlayed },
           { label: 'Win streak', value: stats.winStreak },
           { label: 'Best streak', value: stats.bestWinStreak },
-          { label: 'Best win score', value: stats.bestWinScore ?? '—' },
-          { label: 'Worst loss score', value: stats.worstLossScore ?? '—' },
-          { label: 'Best hand', value: stats.bestHandScore ?? '—' },
-          { label: 'Worst hand', value: stats.worstHandScore ?? '—' },
+          { label: 'Best win score', value: stats.bestWinScore ?? 'n/a' },
+          { label: 'Worst loss score', value: stats.worstLossScore ?? 'n/a' },
+          { label: 'Best hand', value: stats.bestHandScore ?? 'n/a' },
+          { label: 'Worst hand', value: stats.worstHandScore ?? 'n/a' },
         ]
 
   const nilRate = spadesNilRate(stats)
@@ -189,22 +189,22 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
       ? [
           {
             label: 'Order success rate',
-            value: orderRate != null ? `${orderRate}%` : '—',
+            value: orderRate != null ? `${orderRate}%` : 'n/a',
             hint: 'Times you ordered trump and made your point',
           },
           {
             label: 'Euchre rate',
-            value: euchreRate != null ? `${euchreRate}%` : '—',
+            value: euchreRate != null ? `${euchreRate}%` : 'n/a',
             hint: 'Hands you euchred the makers',
           },
           {
             label: 'March rate',
-            value: marchRate != null ? `${marchRate}%` : '—',
+            value: marchRate != null ? `${marchRate}%` : 'n/a',
             hint: 'Hands your team marched (all 5 tricks)',
           },
           {
             label: 'Loner success',
-            value: lonerRate != null ? `${lonerRate}%` : '—',
+            value: lonerRate != null ? `${lonerRate}%` : 'n/a',
             hint: 'Loners you called that scored',
           },
           {
@@ -232,7 +232,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             value:
               stats.matchesPlayed > 0
                 ? String(Math.round((stats.handsPlayed / stats.matchesPlayed) * 10) / 10)
-                : '—',
+                : 'n/a',
             hint: 'Average hands in completed matches',
           },
         ]
@@ -240,17 +240,17 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
       ? [
           {
             label: 'Nil success rate',
-            value: nilRate != null ? `${nilRate}%` : '—',
+            value: nilRate != null ? `${nilRate}%` : 'n/a',
             hint: 'Your nil bids that succeeded',
           },
           {
             label: 'Team bid rate',
-            value: teamBidRate != null ? `${teamBidRate}%` : '—',
+            value: teamBidRate != null ? `${teamBidRate}%` : 'n/a',
             hint: 'Hands your team made its contract',
           },
           {
             label: 'Bag penalty rate',
-            value: bagRate != null ? `${bagRate}%` : '—',
+            value: bagRate != null ? `${bagRate}%` : 'n/a',
             hint: 'Hands that triggered a −100 bag bomb',
           },
           {
@@ -278,35 +278,35 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             value:
               stats.matchesPlayed > 0
                 ? String(Math.round((stats.handsPlayed / stats.matchesPlayed) * 10) / 10)
-                : '—',
+                : 'n/a',
             hint: 'Average hands in completed matches',
           },
         ]
       : [
           {
             label: 'Moon shoot rate',
-            value: moonRate != null ? `${moonRate}%` : '—',
+            value: moonRate != null ? `${moonRate}%` : 'n/a',
             hint: 'Hands you shot the moon',
           },
           {
             label: 'Mooned rate',
-            value: moonedRate != null ? `${moonedRate}%` : '—',
+            value: moonedRate != null ? `${moonedRate}%` : 'n/a',
             hint: 'Hands an opponent mooned you',
           },
           {
             label: 'Queen taken rate',
-            value: queenPct != null ? `${queenPct}%` : '—',
+            value: queenPct != null ? `${queenPct}%` : 'n/a',
             hint: 'Hands you ate the Q♠',
           },
           {
             label: 'Clean hand rate',
-            value: cleanRate != null ? `${cleanRate}%` : '—',
+            value: cleanRate != null ? `${cleanRate}%` : 'n/a',
             hint: 'Hands with 0 points',
           },
           {
             label: 'Light hands (≤5)',
             value: stats.handsUnderFive,
-            hint: 'Hands with 1–5 points',
+            hint: 'Hands with 1-5 points',
           },
           {
             label: 'Heavy hands (20+)',
@@ -315,7 +315,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
           },
           {
             label: 'Avg pts / hand',
-            value: avgPts != null ? String(avgPts) : '—',
+            value: avgPts != null ? String(avgPts) : 'n/a',
             hint: 'Career penalty average',
           },
           {
@@ -477,7 +477,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
 
         <section className="stats-card">
           <h2 className="stats-card__title">Goals</h2>
-          <p className="stats-card__intro">Daily, weekly, and monthly challenges — always something to chase.</p>
+          <p className="stats-card__intro">Daily, weekly, and monthly challenges. Always something to chase.</p>
           <ul className="goal-list">
             {goals.active.map((g) => {
               const p = goals.progress[g.id]
@@ -524,7 +524,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
                       </>
                     )}
                     {(game === 'spades' || game === 'euchre') && m.won && (
-                      <> · won {m.yourScore}–{m.winnerScore}</>
+                      <> · won {m.yourScore}-{m.winnerScore}</>
                     )}
                   </span>
                 </li>
@@ -540,7 +540,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
               {globalTrophies.filter((t) => trophies[t.id]).length}/{globalTrophies.length}
             </span>
           </div>
-          <p className="stats-card__intro">Cross-game trophies — shared across Hearts, Spades, and Euchre.</p>
+          <p className="stats-card__intro">Cross-game trophies, shared across Hearts, Spades, and Euchre.</p>
           <ul className="ach-grid">
             {globalTrophies.map((t) => {
               const done = Boolean(trophies[t.id])

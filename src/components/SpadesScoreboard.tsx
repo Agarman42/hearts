@@ -135,7 +135,7 @@ export function SpadesScoreboard({
                       : bid.nil
                         ? 'Nil'
                         : bid.bid
-                    : '—'}{' '}
+                    : 'none'}{' '}
                   / {p.tricksWon}
                 </span>
               </div>

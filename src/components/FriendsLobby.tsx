@@ -295,7 +295,7 @@ export function FriendsLobby({
       try {
         await share.call(navigator, {
           title: `${meta.title} with friends`,
-          text: `Join my ${meta.title} table in Card Parlour. Code ${code} — open the home-screen app and tap Join with code, or use this link.`,
+          text: `Join my ${meta.title} table in Card Parlour. Code ${code}. Open the home-screen app and tap Join with code, or use this link.`,
           url,
         })
         return

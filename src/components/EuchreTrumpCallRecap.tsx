@@ -86,7 +86,7 @@ export function EuchreTrumpCallRecap({
             <p className="euchre-trump-recap__kitty-label">
               {makerName === dealerName
                 ? `${dealerName} ordered and picked up`
-                : `${makerName} ordered up — ${dealerName} picks up`}
+                : `${makerName} ordered up: ${dealerName} picks up`}
             </p>
             <div className="euchre-trump-recap__kitty-card">
               <CardView card={pickedUpCard} size="hand" />
@@ -99,7 +99,7 @@ export function EuchreTrumpCallRecap({
           <p className="euchre-trump-recap__explain">
             {turnedDownSym ? (
               <>
-                Round 2 — kitty <span className="euchre-trump-recap__suit-inline">{turnedDownSym}</span>{' '}
+                Round 2: kitty <span className="euchre-trump-recap__suit-inline">{turnedDownSym}</span>{' '}
                 was turned down. Trump is{' '}
                 <span className="euchre-trump-recap__suit-inline">{sym}</span>.
               </>

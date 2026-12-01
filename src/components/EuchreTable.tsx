@@ -564,14 +564,14 @@ export function EuchreTable({
         fxEuchreMarch(fxPrefs)
         fireDrama(
           'march',
-          humorMode ? 'March — all five!' : 'March — makers swept all five',
+          humorMode ? 'March: all five!' : 'March: makers swept all five',
           summary.loner ? 'Loner march' : undefined,
         )
       } else if (summary?.euchred) {
         fxEuchreEuchred(fxPrefs)
         fireDrama(
           'euchre',
-          humorMode ? 'Euchred!' : 'Euchred — defenders take the point',
+          humorMode ? 'Euchred!' : 'Euchred: defenders take the point',
           summary.loner ? 'Loner bid failed' : 'Makers needed three tricks',
         )
       }
@@ -612,7 +612,7 @@ export function EuchreTable({
     if (state.warning?.toLowerCase().includes('goes alone')) {
       fireDrama(
         'loner',
-        withHumor('Loner — partner sits out', humorEuchreLoner, humorMode),
+        withHumor('Loner: partner sits out', humorEuchreLoner, humorMode),
       )
     }
   }, [state.warning, fireDrama, humorMode, passAndPlay])
@@ -701,14 +701,14 @@ export function EuchreTable({
     }
     if (yourBidTurn) {
       const verb = state.dealer === you ? 'pick up' : 'order up'
-      return humorMode ? `Your bid — ${verb} or pass` : `Your bid — ${verb} or pass`
+      return humorMode ? `Your bid: ${verb} or pass` : `Your bid: ${verb} or pass`
     }
     if (yourDiscard && state.maker != null && state.trump) {
       const maker = playerNames[state.maker]
       const sym = SUIT_SYMBOL[state.trump]
       return humorMode
-        ? `${maker} ordered ${sym} — chuck one of your six. Not a pass!`
-        : `${maker} ordered ${sym} trump — discard one card`
+        ? `${maker} ordered ${sym}. Chuck one of your six. Not a pass!`
+        : `${maker} ordered ${sym} trump: discard one card`
     }
     if (yourLonerChoice) return humorMode ? 'Go alone for glory (+4 march)' : 'Go alone?'
     // Play-turn prompt is the banner between HUD and hand
@@ -1002,7 +1002,7 @@ export function EuchreTable({
               aria-label="Kitty"
             >
               <span className="euchre-kitty__label">
-                {state.upcard ? 'Kitty — order this suit?' : 'Kitty — turned down'}
+                {state.upcard ? 'Kitty: order this suit?' : 'Kitty: turned down'}
               </span>
               <div className="euchre-kitty__stack">
                 {kittyStack.map((card, i) => {

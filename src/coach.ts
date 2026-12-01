@@ -12,7 +12,7 @@ export interface CoachTip {
 export const HEARTS_COACH_TIPS: readonly CoachTip[] = [
   {
     title: 'Pass three',
-    body: 'Each hand you pass 3 cards left, right, or across — then hold. Dump dangers (Q♠, high hearts) when you can.',
+    body: 'Each hand you pass 3 cards left, right, or across. Then hold. Dump dangers (Q♠, high hearts) when you can.',
     icon: '↔',
   },
   {
@@ -30,17 +30,17 @@ export const HEARTS_COACH_TIPS: readonly CoachTip[] = [
 export const EUCHRE_COACH_TIPS: readonly CoachTip[] = [
   {
     title: 'Kitty & bidding',
-    body: 'You get 5 cards. Four sit in the kitty — the top card is face up. Round 1: order that suit as trump or pass. Round 2: name any other suit.',
+    body: 'You get 5 cards. Four sit in the kitty. The top card is face up. Round 1: order that suit as trump or pass. Round 2: name any other suit.',
     icon: '🃏',
   },
   {
     title: 'Dealer discard',
-    body: 'When someone orders up, the dealer picks up the kitty card (you will see trump at the table and the new card glowing in your hand). Discard one card — that is not a bidding pass.',
+    body: 'When someone orders up, the dealer picks up the kitty card (you will see trump at the table and the new card glowing in your hand). Discard one card. That is not a bidding pass.',
     icon: '↩',
   },
   {
     title: 'Left bower rules',
-    body: 'The jack of the trump suit is highest. The same-color jack is the left bower — it counts as trump, not its printed suit.',
+    body: 'The jack of the trump suit is highest. The same-color jack is the left bower. It counts as trump, not its printed suit.',
     icon: '♣',
   },
   {
@@ -50,7 +50,7 @@ export const EUCHRE_COACH_TIPS: readonly CoachTip[] = [
   },
   {
     title: 'Go alone',
-    body: 'After ordering trump you can go alone — your partner sits out. Make 3–4 tricks for 1 point, march alone for 4.',
+    body: 'After ordering trump you can go alone. Your partner sits out. Make 3-4 tricks for 1 point, march alone for 4.',
     icon: '🐺',
   },
 ] as const
@@ -58,7 +58,7 @@ export const EUCHRE_COACH_TIPS: readonly CoachTip[] = [
 export const SPADES_COACH_TIPS: readonly CoachTip[] = [
   {
     title: 'Bid with your partner',
-    body: 'You and the player across the table are a team. Your bids add up — cover a nil or sandbag at your peril.',
+    body: 'You and the player across the table are a team. Your bids add up. Cover a nil or sandbag at your peril.',
     icon: '🤝',
   },
   {
@@ -68,7 +68,7 @@ export const SPADES_COACH_TIPS: readonly CoachTip[] = [
   },
   {
     title: 'Bags bite',
-    body: 'Extra tricks over your team bid become bags. Hitting your bag threshold (often 10) costs a big penalty — sometimes the winning play is to duck.',
+    body: 'Extra tricks over your team bid become bags. Hitting your bag threshold (often 10) costs a big penalty. Sometimes the winning play is to duck.',
     icon: '⚠',
   },
 ] as const

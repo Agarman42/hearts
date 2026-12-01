@@ -36,7 +36,7 @@ export function EuchreLonerRecap({ makerName, partnerName, alone, onContinue }: 
               {partnerName} sits out · march alone for 4 points.
             </>
           ) : (
-            <>Both partners in — need 3 tricks to make the point.</>
+            <>Both partners in. Need 3 tricks to make the point.</>
           )}
         </p>
         <div className="overlay__actions">

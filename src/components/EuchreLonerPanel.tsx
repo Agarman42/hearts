@@ -18,7 +18,7 @@ export function EuchreLonerPanel({
       <p className="euchre-trump__hint">
         {lonerAllowed
           ? 'March alone for 4 points · partner sits out'
-          : 'Your team is close to winning — play with partner'}
+          : 'Your team is close to winning. Play with partner'}
       </p>
       <div className="euchre-trump__actions">
         {lonerAllowed && (

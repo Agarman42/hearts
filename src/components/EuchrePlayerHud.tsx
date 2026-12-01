@@ -56,7 +56,7 @@ export function EuchrePlayerHud({ state, active = false, yourSeat = 0 }: Props) 
       ]
         .filter(Boolean)
         .join(' ')}
-      aria-label={`Your seat — ${yourTricks} tricks this hand`}
+      aria-label={`Your seat: ${yourTricks} tricks this hand`}
     >
       <div className="spades-hud__identity spades-hud__identity--with-avatar">
         <Avatar characterId={you.characterId} size="md" active={active} />

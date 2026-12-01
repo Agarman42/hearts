@@ -95,7 +95,7 @@ export function installInstructions(
         steps: [
           'Tap Share (↑) in Safari',
           'Choose “Add to Home Screen”',
-          'Tap Add — plays full-screen like an app',
+          'Tap Add: plays full-screen like an app',
         ],
       }
     case 'android':

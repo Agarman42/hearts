@@ -498,17 +498,17 @@ export function Home({
                 <span className="home__career-rates">
                   {heartsStats.matchesPlayed > 0 && (
                     <span>
-                      ♥ {heartsRate ?? '—'}%
+                      ♥ {heartsRate != null ? `${heartsRate}%` : 'n/a'}
                     </span>
                   )}
                   {spadesStats.matchesPlayed > 0 && (
                     <span>
-                      ♠ {spadesRate ?? '—'}%
+                      ♠ {spadesRate != null ? `${spadesRate}%` : 'n/a'}
                     </span>
                   )}
                   {euchreStats.matchesPlayed > 0 && (
                     <span>
-                      ♦ {euchreRate ?? '—'}%
+                      ♦ {euchreRate != null ? `${euchreRate}%` : 'n/a'}
                     </span>
                   )}
                 </span>
@@ -682,7 +682,7 @@ export function Home({
             <p className="home-confirm__sub">
               {pendingNewTable.mode === 'replace'
                 ? 'Your saved match will be discarded. Career stats and achievements are kept.'
-                : `Your ${gameMeta(pendingNewTable.pausedGameId!).title} match stays saved on the home screen — resume it anytime.`}
+                : `Your ${gameMeta(pendingNewTable.pausedGameId!).title} match stays saved on the home screen. Resume it anytime.`}
             </p>
             {pendingNewTable.mode === 'replace' && saveHints[pendingNewTable.gameId] && (
               <p className="home-confirm__hint">{saveHints[pendingNewTable.gameId]}</p>

@@ -238,7 +238,7 @@ export function dealHand(state: HeartsState): HeartsState {
     whoseTurn: null,
     message:
       passDirection === 'hold'
-        ? 'No pass this hand — 2♣ leads.'
+        ? 'No pass this hand: 2♣ leads.'
         : `Pass ${passCardsLabel(state.rules.passCount)} ${passDirection}.`,
     warning: null,
     moonShooter: null,
@@ -261,7 +261,7 @@ export function dealHand(state: HeartsState): HeartsState {
     message:
       withAi.players[first].name === 'You'
         ? `Pass ${passCardsLabel(withAi.rules.passCount)} ${passDirection}.`
-        : `${withAi.players[first].name} — pass ${passCardsLabel(withAi.rules.passCount)} ${passDirection}.`,
+        : `${withAi.players[first].name}: pass ${passCardsLabel(withAi.rules.passCount)} ${passDirection}.`,
   }
 }
 
@@ -415,7 +415,7 @@ export function confirmPass(state: HeartsState): HeartsState {
       passSelections,
       whoseTurn: next,
       warning: null,
-      message: `${state.players[next].name} — pass ${passCardsLabel(state.rules.passCount)} ${dir}.`,
+      message: `${state.players[next].name}: pass ${passCardsLabel(state.rules.passCount)} ${dir}.`,
     }
   }
 
@@ -478,7 +478,7 @@ export function acceptReceived(state: HeartsState): HeartsState {
       pendingReceives: pending,
       receivedCards: pending[next] ?? [],
       whoseTurn: next,
-      message: `${state.players[next].name} — received ${passCardsLabel(state.rules.passCount)} from ${fromName}`,
+      message: `${state.players[next].name}: received ${passCardsLabel(state.rules.passCount)} from ${fromName}`,
       warning: null,
     }
   }
@@ -688,7 +688,7 @@ export function tryPlayCard(state: HeartsState, seat: Seat, card: Card): HeartsS
     phase: 'trick_reveal',
     racingOut,
     message: racingOut
-      ? 'All points out — finishing hand…'
+      ? 'All points out. Finishing hand…'
       : points > 0
         ? `${players[winner].name} takes ${points} pt${points === 1 ? '' : 's'}`
         : `${players[winner].name} wins the trick`,
