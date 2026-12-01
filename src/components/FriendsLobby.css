@@ -570,6 +570,36 @@
   }
 }
 
+/* Stopped connection. Try again and Home stay on the banner, outside this shell. */
+.table-frozen {
+  position: relative;
+}
+
+.table-frozen--on {
+  filter: saturate(0.4) brightness(0.7);
+}
+
+.table-frozen__shield {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: auto;
+  background: rgba(6, 3, 2, 0.38);
+  touch-action: none;
+}
+
+.table-frozen--on button,
+.table-frozen--on a,
+.table-frozen--on input,
+.table-frozen--on select,
+.table-frozen--on textarea,
+.table-frozen--on [role='button'],
+.table-frozen--on .hand__slot,
+.table-frozen--on .pass-ui,
+.table-frozen--on .pass-stage > * {
+  pointer-events: none !important;
+}
+
 @media (max-height: 760px) {
   .friends-lobby__felt {
     min-height: 168px;

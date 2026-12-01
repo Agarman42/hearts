@@ -110,6 +110,15 @@ describe('disconnect', () => {
       expect(paused.msg.until).toBe(5_000 + SEAT_HOLD_MS)
       expect(paused.msg.seat).toBe(1)
     }
+    const lobby = out.to.find((m) => m.msg.type === 'lobby' && m.playerId === 'p0')
+    expect(lobby?.msg.type).toBe('lobby')
+    if (lobby && lobby.msg.type === 'lobby') {
+      const chairs = lobby.msg.lobby.chairs
+      const chair = ([0, 1, 2, 3] as const)
+        .map((seat) => chairs[seat])
+        .find((occ) => occ?.playerId === 'p1')
+      expect(chair?.connected).toBe(false)
+    }
   })
 
   it('reconnect before the seat hold clears the pause and keeps the human seat', () => {

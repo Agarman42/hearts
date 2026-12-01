@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Seat } from '../core/types'
 import { SEATS } from '../core/types'
 import { gameMeta, type GameId } from '../games/registry'
@@ -33,6 +33,43 @@ const SLOT_POS: Record<Seat, ChairPos> = {
   1: 'west',
   2: 'north',
   3: 'east',
+}
+
+const FREEZE_TARGET =
+  'button, a, input, select, textarea, [role="button"], .hand__slot'
+
+/** Dim and lock the felt after the connection has stopped. The banner stays outside. */
+function FrozenTable({ frozen, children }: { frozen: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const root = ref.current
+    if (!root || !frozen) return
+    const touched: { el: HTMLElement; had: boolean; prev: string | null }[] = []
+    root.querySelectorAll<HTMLElement>(FREEZE_TARGET).forEach((el) => {
+      if (el.dataset.freezeLock === '1') return
+      if (el.getAttribute('aria-disabled') === 'true') return
+      touched.push({
+        el,
+        had: el.hasAttribute('aria-disabled'),
+        prev: el.getAttribute('aria-disabled'),
+      })
+      el.dataset.freezeLock = '1'
+      el.setAttribute('aria-disabled', 'true')
+    })
+    return () => {
+      for (const item of touched) {
+        delete item.el.dataset.freezeLock
+        if (!item.had) item.el.removeAttribute('aria-disabled')
+        else if (item.prev != null) item.el.setAttribute('aria-disabled', item.prev)
+      }
+    }
+  }, [frozen, children])
+  return (
+    <div ref={ref} className={frozen ? 'table-frozen table-frozen--on' : 'table-frozen'}>
+      {children}
+      {frozen ? <div className="table-frozen__shield" aria-hidden /> : null}
+    </div>
+  )
 }
 
 interface Props {
@@ -369,7 +406,7 @@ export function FriendsLobby({
           <p className="connection-banner__text">{dealNote}</p>
         </div>
       )}
-      {online.turnUntil != null && (
+      {online.turnUntil != null && online.fatal == null && (
         <TurnClockBanner until={online.turnUntil} hapticsEnabled={hapticsEnabled} />
       )}
       {online.clockNote && (
@@ -438,6 +475,7 @@ export function FriendsLobby({
     return (
       <>
       {banner}
+      <FrozenTable frozen={online.fatal != null}>
       <Table
         state={view.state}
         legal={getLegalHearts(view.state, mySeat)}
@@ -472,6 +510,7 @@ export function FriendsLobby({
         onAbandon={handleLeave}
         onlineWarning={online.error?.message ?? null}
       />
+      </FrozenTable>
       {watching && (
         <p className="friends-lobby__watch" role="status">
           {watchingLine()}
@@ -487,6 +526,7 @@ export function FriendsLobby({
     return (
       <>
       {banner}
+      <FrozenTable frozen={online.fatal != null}>
       <SpadesTable
         state={view.state}
         legal={getLegalSpades(view.state, mySeat)}
@@ -519,6 +559,7 @@ export function FriendsLobby({
         onAbandon={handleLeave}
         onlineWarning={online.error?.message ?? null}
       />
+      </FrozenTable>
       {watching && (
         <p className="friends-lobby__watch" role="status">
           {watchingLine()}
@@ -534,6 +575,7 @@ export function FriendsLobby({
     return (
       <>
       {banner}
+      <FrozenTable frozen={online.fatal != null}>
       <EuchreTable
         state={view.state}
         legal={getLegalEuchre(view.state, mySeat)}
@@ -574,6 +616,7 @@ export function FriendsLobby({
         onlineWarning={online.error?.message ?? null}
         onRenameSeat={renameSeat}
       />
+      </FrozenTable>
       {watching && (
         <p className="friends-lobby__watch" role="status">
           {watchingLine()}

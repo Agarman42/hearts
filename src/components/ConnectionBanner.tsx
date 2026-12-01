@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Seat } from '../core/types'
 import { fxTimeLow } from '../fx'
-import { isLowTime } from '../lowTime'
+import { isLowTime, turnClockCopy } from '../lowTime'
 import { awayLine, backLine, linkLine } from '../multiplayer/tableStatus'
 import './ConnectionBanner.css'
 
@@ -45,12 +45,12 @@ export function TurnClockBanner({
   }, [until])
   const secs = Math.max(0, Math.ceil((until - now) / 1000))
   const low = isLowTime(secs)
+  const copy = turnClockCopy(secs)
   useEffect(() => {
     if (!low || announced.current) return
     announced.current = true
     fxTimeLow({ hapticsEnabled })
   }, [low, hapticsEnabled])
-  const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
   return (
     <div
       className={
@@ -61,10 +61,10 @@ export function TurnClockBanner({
       role="timer"
       aria-label={`${secs} seconds left on this decision`}
     >
-      <p className="connection-banner__text">Time left {clock}</p>
-      {low && (
+      <p className="connection-banner__text">{copy.visible}</p>
+      {copy.announcement && (
         <p className="connection-banner__low" aria-live="assertive">
-          10 seconds left.
+          {copy.announcement}
         </p>
       )}
     </div>

@@ -2,7 +2,10 @@ export type FinalRow = {
   key: string
   label: string
   total: string
+  /** Highlight this row. */
   you: boolean
+  /** Gold "you" word. Team rows already say You, so they stay off. */
+  showTag: boolean
 }
 
 export type FinalSheet = {
@@ -31,6 +34,10 @@ export function placeLine(place: number): string {
   return `You finished ${ordinal(place)}.`
 }
 
+export function teamPlaceLine(youWon: boolean): string {
+  return youWon ? 'Your team won.' : 'Your team finished 2nd.'
+}
+
 /** Hearts: lowest score wins. */
 export function heartsFinal(opts: {
   names: [string, string, string, string]
@@ -51,6 +58,7 @@ export function heartsFinal(opts: {
       label: opts.names[seat] ?? 'Player',
       total: String(opts.totals[seat] ?? 0),
       you: seat === opts.you,
+      showTag: seat === opts.you,
     })),
   }
 }
@@ -71,16 +79,18 @@ export function teamFinal(opts: {
     label: yours,
     total: String(opts.yourScore),
     you: true,
+    showTag: false,
   }
   const theirRow: FinalRow = {
     key: 'them',
     label: theirs,
     total: String(opts.theirScore),
     you: false,
+    showTag: false,
   }
   return {
     headline: opts.youWon ? `${yours} win the match` : `${theirs} win the match`,
-    place: placeLine(opts.youWon ? 1 : 2),
+    place: teamPlaceLine(opts.youWon),
     youWon: opts.youWon,
     rows: opts.youWon ? [yourRow, theirRow] : [theirRow, yourRow],
   }

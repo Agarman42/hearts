@@ -104,11 +104,17 @@
   color: #ffe4e6;
 }
 
+/* The count is for screen readers. The clock line is the only visible time. */
 .connection-banner__low {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  color: #fecdd3;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .connection-banner .btn {

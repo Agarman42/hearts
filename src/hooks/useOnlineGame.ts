@@ -47,6 +47,7 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
   const clientRef = useRef<RoomClient | null>(null)
   const seqRef = useRef(0)
   const playerIdRef = useRef<string | null>(null)
+  const blockedRef = useRef(false)
 
   useEffect(() => {
     if (!opts.code) return
@@ -142,7 +143,10 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
     return () => window.clearTimeout(timer)
   }, [clockNote])
 
+  blockedRef.current = fatal != null
+
   const send = useCallback((msg: ClientMessage) => {
+    if (blockedRef.current) return
     clientRef.current?.send(msg)
   }, [])
 
@@ -154,6 +158,7 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
   }, [])
 
   const sendAction = useCallback((action: GameAction) => {
+    if (blockedRef.current) return
     seqRef.current += 1
     setError(null)
     clientRef.current?.send({

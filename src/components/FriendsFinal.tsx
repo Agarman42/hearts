@@ -46,7 +46,7 @@ export function FriendsFinal({
             >
               <span className="final-totals__name">
                 {row.label}
-                {row.you ? <span className="final-totals__you">you</span> : null}
+                {row.showTag ? <span className="final-totals__you">you</span> : null}
               </span>
               <strong className="final-totals__score">{row.total}</strong>
             </div>
@@ -98,7 +98,7 @@ export function FriendsFinalSheet({
   lines: string[]
 }) {
   return (
-    <OverlayFrame className={className}>
+    <OverlayFrame className={`${className} final-sheet`}>
       {sheet.youWon && <Confetti variant="win" count={72} intensity="normal" />}
       <div className="overlay__card">
         <FriendsFinal

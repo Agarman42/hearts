@@ -13,6 +13,7 @@ describe('match end copy', () => {
     expect(sheet.youWon).toBe(true)
     expect(sheet.place).toBe('You finished 1st.')
     expect(sheet.rows.map((row) => row.label)).toEqual(['Bea', 'Dee', 'Ada', 'Cam'])
+    expect(sheet.rows.find((row) => row.you)?.showTag).toBe(true)
   })
 
   it('says you and your partner won a team game', () => {
@@ -24,7 +25,9 @@ describe('match end copy', () => {
       youWon: true,
     })
     expect(sheet.headline).toBe('You and Cam win the match')
-    expect(sheet.place).toBe('You finished 1st.')
+    expect(sheet.place).toBe('Your team won.')
+    expect(sheet.rows.every((row) => !row.showTag)).toBe(true)
+    expect(sheet.rows.find((row) => row.you)?.label).toBe('You and Cam')
   })
 
   it('names the other team when they win', () => {
@@ -36,7 +39,8 @@ describe('match end copy', () => {
       youWon: false,
     })
     expect(sheet.headline).toBe('Cam and Ada win the match')
-    expect(sheet.place).toBe('You finished 2nd.')
+    expect(sheet.place).toBe('Your team finished 2nd.')
+    expect(sheet.rows.every((row) => !row.showTag)).toBe(true)
   })
 
   it('tells a guest who can start the rematch', () => {

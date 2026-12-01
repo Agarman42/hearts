@@ -493,6 +493,27 @@ body:has(.overlay) .status-bar {
   backdrop-filter: none;
 }
 
+/* New match-end sheet only. Negative tracking on Fraunces was eating word spaces. */
+.final-sheet,
+.final-sheet h1,
+.final-sheet h2,
+.final-sheet .overlay__title,
+.final-sheet .overlay__sub,
+.final-sheet .overlay__badge,
+.final-sheet .overlay__wait,
+.final-sheet .final-totals__name,
+.final-sheet .final-totals__you,
+.final-sheet .final-totals__score,
+.final-sheet .final-last {
+  letter-spacing: 0;
+  word-spacing: 0.12em;
+}
+
+.final-sheet .overlay__link {
+  letter-spacing: 0.01em;
+  word-spacing: 0.28em;
+}
+
 .final-totals {
   display: flex;
   flex-direction: column;

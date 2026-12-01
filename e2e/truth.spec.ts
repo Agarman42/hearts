@@ -30,7 +30,13 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('a Hearts guest reads their own pass, not the host name', async ({ browser, page }) => {
-  test.setTimeout(70_000)
+  test.setTimeout(120_000)
+  const sent: string[] = []
+  page.on('websocket', (ws) => {
+    ws.on('framesent', (frame) => {
+      sent.push(typeof frame.payload === 'string' ? frame.payload : '')
+    })
+  })
   const code = await hostTable(page, 'Hearts')
   const joined = await guest(browser, code, 'Bea', 'hearts')
   await expect(joined.page.getByText('Waiting for the host')).toBeVisible({ timeout: 20_000 })
@@ -45,6 +51,46 @@ test('a Hearts guest reads their own pass, not the host name', async ({ browser,
   await expect(page.getByText('Reconnecting…')).toBeVisible()
   await page.context().setOffline(false)
   await expect(page.getByText('Back at the table.')).toBeVisible({ timeout: 15_000 })
+
+  await page.clock.install({ time: Date.now() })
+  await page.context().setOffline(true)
+  await page.evaluate(() => {
+    const Native = window.WebSocket
+    window.WebSocket = class extends Native {
+      constructor(url: string | URL, protocols?: string | string[]) {
+        super(url, protocols)
+        queueMicrotask(() => this.close())
+      }
+    } as typeof WebSocket
+  })
+  await page.context().setOffline(false)
+  const lost = page.getByText('Lost the table. Check your connection or join again from Home.')
+  for (let i = 0; i < 24; i++) {
+    if (await lost.isVisible().catch(() => false)) break
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await page.clock.fastForward(35_000)
+  }
+  if (!(await lost.isVisible().catch(() => false))) {
+    const text = await page.locator('.connection-banner').allInnerTexts().catch(() => [])
+    throw new Error(`stopped banner missing: ${text.join(' | ') || 'no banner'}`)
+  }
+  await expect(lost).toBeVisible()
+  await expect(page.getByText(/Time left/)).toHaveCount(0)
+  const stoppedBanner = page.locator('.connection-banner[role="alert"]')
+  await expect(stoppedBanner.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await expect(stoppedBanner.getByRole('button', { name: 'Home' })).toBeVisible()
+  const slot = page.locator('.hand__slot').first()
+  await expect(slot).toHaveAttribute('aria-disabled', 'true')
+  const before = sent.length
+  let blocked = false
+  try {
+    await slot.click({ timeout: 1_000 })
+  } catch {
+    blocked = true
+  }
+  expect(blocked).toBe(true)
+  expect(sent.slice(before).filter((payload) => payload.includes('game_action'))).toEqual([])
+  await expect(page.locator('.hand__slot--picked-up')).toHaveCount(0)
   await joined.ctx.close()
 })
 
