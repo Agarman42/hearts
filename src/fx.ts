@@ -185,6 +185,11 @@ function fx(kind: string, pattern: number | number[], prefs: FxPrefs) {
   playSound(kind, prefs)
 }
 
+/** One short buzz. Sound stays off. Prefs still gate it. */
+export function fxTimeLow(prefs: FxPrefs) {
+  vibe([18, 40, 18], prefs)
+}
+
 export function fxPlayCard(prefs: FxPrefs) {
   fx('card', 12, prefs)
 }

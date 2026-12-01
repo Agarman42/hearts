@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Seat } from '../core/types'
 import { SEATS } from '../core/types'
 import { gameMeta, type GameId } from '../games/registry'
@@ -14,10 +14,13 @@ import { useOnlineGame } from '../hooks/useOnlineGame'
 import { createRoomOnce, emptyCreateRoomCache, postCreateRoom } from '../multiplayer/createRoom'
 import { clearLastFriendsRoom, isStandaloneDisplay, saveLastFriendsRoom } from '../multiplayer/lastRoom'
 import { formatRoomRules, snapshotRoomRules } from '../multiplayer/roomRules'
+import { clockLine, computerSeatLabel, partnerLine, watchingLine } from '../multiplayer/tableStatus'
 import type { RoomRulesSnapshot } from '../multiplayer/protocol'
 import { ensureTurnNotifications, useYourTurnNudge } from '../hooks/useYourTurnNudge'
 import type { GameSpeed } from '../prefs'
+import { tableErrorModel } from '../tableError'
 import { ConnectionBanner, TurnClockBanner } from './ConnectionBanner'
+import { TableError } from './TableError'
 import { EuchreTable } from './EuchreTable'
 import { SpadesTable } from './SpadesTable'
 import { Table } from './Table'
@@ -30,6 +33,43 @@ const SLOT_POS: Record<Seat, ChairPos> = {
   1: 'west',
   2: 'north',
   3: 'east',
+}
+
+const FREEZE_TARGET =
+  'button, a, input, select, textarea, [role="button"], .hand__slot'
+
+/** Dim and lock the felt after the connection has stopped. The banner stays outside. */
+function FrozenTable({ frozen, children }: { frozen: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const root = ref.current
+    if (!root || !frozen) return
+    const touched: { el: HTMLElement; had: boolean; prev: string | null }[] = []
+    root.querySelectorAll<HTMLElement>(FREEZE_TARGET).forEach((el) => {
+      if (el.dataset.freezeLock === '1') return
+      if (el.getAttribute('aria-disabled') === 'true') return
+      touched.push({
+        el,
+        had: el.hasAttribute('aria-disabled'),
+        prev: el.getAttribute('aria-disabled'),
+      })
+      el.dataset.freezeLock = '1'
+      el.setAttribute('aria-disabled', 'true')
+    })
+    return () => {
+      for (const item of touched) {
+        delete item.el.dataset.freezeLock
+        if (!item.had) item.el.removeAttribute('aria-disabled')
+        else if (item.prev != null) item.el.setAttribute('aria-disabled', item.prev)
+      }
+    }
+  }, [frozen, children])
+  return (
+    <div ref={ref} className={frozen ? 'table-frozen table-frozen--on' : 'table-frozen'}>
+      {children}
+      {frozen ? <div className="table-frozen__shield" aria-hidden /> : null}
+    </div>
+  )
 }
 
 interface Props {
@@ -109,7 +149,7 @@ function LobbyChairName({
         value={draft}
         maxLength={16}
         aria-label={empty ? 'Name this open seat' : `Rename ${name}`}
-        placeholder={empty ? 'AI name' : 'Name'}
+        placeholder={empty ? 'Computer name' : 'Name'}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => {
           const next = draft.trim()
@@ -124,7 +164,7 @@ function LobbyChairName({
         }}
       />
       <span className="friends-lobby__chair-tags">
-        {isYou ? 'You' : empty ? 'AI' : ''}
+        {isYou ? 'You' : empty ? computerSeatLabel() : ''}
         {host ? ' · host' : ''}
         {away ? ' · away' : ''}
       </span>
@@ -266,12 +306,9 @@ export function FriendsLobby({
     await copyText(url, 'link')
   }, [code, copyText, gameId, meta.title])
 
-  const onSms = useCallback(() => {
-    if (!code) return
-    const url = shareUrl(code, gameId)
-    const body = encodeURIComponent(`Join my ${meta.title} table. Code ${code} ${url}`)
-    window.location.href = `sms:?&body=${body}`
-  }, [code, gameId, meta.title])
+  const smsHref = code
+    ? `sms:?&body=${encodeURIComponent(`Join my ${meta.title} table. Code ${code} ${shareUrl(code, gameId)}`)}`
+    : undefined
 
   const startReady = online.lobby ? canStart(online.lobby, online.playerId ?? undefined) : false
   const emptyCount = online.lobby
@@ -284,6 +321,22 @@ export function FriendsLobby({
       ? online.lobby.pendingSwap
       : null
   const isHost = online.playerId != null && online.playerId === online.lobby?.hostId
+  const inRoom = online.lobby != null || online.view != null
+  const hostOccupant = online.lobby
+    ? (SEATS.map((seat) => online.lobby!.chairs[seat]).find(
+        (chair) => chair?.playerId === online.lobby!.hostId,
+      ) ?? null)
+    : null
+  const hostName = hostOccupant?.name?.trim() || 'the host'
+  const hostAway = Boolean(hostOccupant && !hostOccupant.connected)
+  const errorSheet = tableErrorModel({
+    inRoom,
+    fatalKind: online.fatalKind,
+    fatal: online.fatal,
+    errorCode: online.error?.code,
+    errorMessage: online.error?.message,
+    createError: !code && !creating ? createError : null,
+  })
   const [dealNote, setDealNote] = useState<string | null>(null)
   const prevHostId = useRef<string | null>(null)
   useEffect(() => {
@@ -334,18 +387,28 @@ export function FriendsLobby({
   const banner = (
     <>
       <ConnectionBanner
-        connected={online.connected || (online.lobby == null && online.view == null)}
+        connected={online.connected}
+        quiet={!code}
         stopped={online.fatal}
         paused={online.paused}
         canReplace={canReplace}
         onReplace={() => online.send({ type: 'vote_replace_ai', approve: true })}
+        onRetry={
+          online.fatalKind === 'stopped' || online.fatalKind === 'unreachable'
+            ? () => online.retry()
+            : undefined
+        }
+        onHome={online.fatal ? handleLeave : undefined}
+        onRefresh={online.fatalKind === 'update' ? () => window.location.reload() : undefined}
       />
       {dealNote && (
         <div className="connection-banner connection-banner--clock" role="status">
           <p className="connection-banner__text">{dealNote}</p>
         </div>
       )}
-      {online.turnUntil != null && <TurnClockBanner until={online.turnUntil} />}
+      {online.turnUntil != null && online.fatal == null && (
+        <TurnClockBanner until={online.turnUntil} hapticsEnabled={hapticsEnabled} />
+      )}
       {online.clockNote && (
         <div className="connection-banner connection-banner--clock" role="status">
           <p className="connection-banner__text">{online.clockNote}</p>
@@ -412,12 +475,15 @@ export function FriendsLobby({
     return (
       <>
       {banner}
+      <FrozenTable frozen={online.fatal != null}>
       <Table
         state={view.state}
         legal={getLegalHearts(view.state, mySeat)}
         mySeat={mySeat}
         online
         canRematch={isHost}
+        hostName={hostName}
+        hostAway={hostAway}
         onOnlineAction={online.sendAction}
         feltStyle={feltStyle}
         hapticsEnabled={hapticsEnabled}
@@ -442,11 +508,12 @@ export function FriendsLobby({
         onSettings={onSettings ?? noop}
         onStartOver={handleLeave}
         onAbandon={handleLeave}
-        onlineWarning={online.fatal ?? online.error?.message ?? null}
+        onlineWarning={online.error?.message ?? null}
       />
+      </FrozenTable>
       {watching && (
         <p className="friends-lobby__watch" role="status">
-          You’re watching — AI has this seat.
+          {watchingLine()}
         </p>
       )}
       </>
@@ -459,12 +526,15 @@ export function FriendsLobby({
     return (
       <>
       {banner}
+      <FrozenTable frozen={online.fatal != null}>
       <SpadesTable
         state={view.state}
         legal={getLegalSpades(view.state, mySeat)}
         mySeat={mySeat}
         online
         canRematch={isHost}
+        hostName={hostName}
+        hostAway={hostAway}
         onOnlineAction={online.sendAction}
         feltStyle={feltStyle}
         hapticsEnabled={hapticsEnabled}
@@ -487,11 +557,12 @@ export function FriendsLobby({
         onSettings={onSettings ?? noop}
         onStartOver={handleLeave}
         onAbandon={handleLeave}
-        onlineWarning={online.fatal ?? online.error?.message ?? null}
+        onlineWarning={online.error?.message ?? null}
       />
+      </FrozenTable>
       {watching && (
         <p className="friends-lobby__watch" role="status">
-          You’re watching — AI has this seat.
+          {watchingLine()}
         </p>
       )}
       </>
@@ -504,12 +575,15 @@ export function FriendsLobby({
     return (
       <>
       {banner}
+      <FrozenTable frozen={online.fatal != null}>
       <EuchreTable
         state={view.state}
         legal={getLegalEuchre(view.state, mySeat)}
         mySeat={mySeat}
         online
         canRematch={isHost}
+        hostName={hostName}
+        hostAway={hostAway}
         onOnlineAction={online.sendAction}
         feltStyle={feltStyle}
         hapticsEnabled={hapticsEnabled}
@@ -539,15 +613,36 @@ export function FriendsLobby({
         onSettings={onSettings ?? noop}
         onStartOver={handleLeave}
         onAbandon={handleLeave}
-        onlineWarning={online.fatal ?? online.error?.message ?? null}
+        onlineWarning={online.error?.message ?? null}
         onRenameSeat={renameSeat}
       />
+      </FrozenTable>
       {watching && (
         <p className="friends-lobby__watch" role="status">
-          You’re watching — AI has this seat.
+          {watchingLine()}
         </p>
       )}
       </>
+    )
+  }
+
+  if (errorSheet && !inRoom) {
+    return (
+      <TableError
+        title={meta.title}
+        model={errorSheet}
+        onHome={handleLeave}
+        onPrimary={
+          errorSheet.action === 'refresh'
+            ? () => window.location.reload()
+            : errorSheet.action === 'retry'
+              ? () => {
+                  if (createError && !code) retryCreate()
+                  else online.retry()
+                }
+              : undefined
+        }
+      />
     )
   }
 
@@ -598,12 +693,12 @@ export function FriendsLobby({
                 <button type="button" className="btn btn--ghost friends-lobby__share-btn" onClick={onCopyCode}>
                   {copied === 'code' ? 'Copied' : 'Copy'}
                 </button>
-                <button type="button" className="btn btn--ghost friends-lobby__share-btn" onClick={() => void onShare()}>
+                <button type="button" className="btn btn--primary friends-lobby__share-btn" onClick={() => void onShare()}>
                   {copied === 'link' ? 'Link copied' : 'Share'}
                 </button>
-                <button type="button" className="btn btn--ghost friends-lobby__share-btn" onClick={onSms}>
+                <a className="btn btn--ghost friends-lobby__share-btn" href={smsHref}>
                   SMS
-                </button>
+                </a>
               </div>
             </>
           ) : creating ? (
@@ -656,6 +751,12 @@ export function FriendsLobby({
               </button>
             </div>
           </div>
+        )}
+
+        {online.lobby && hasPartners && online.mySeat != null && (
+          <p className="friends-lobby__partners" role="status">
+            {partnerLine()}
+          </p>
         )}
 
         <p className="friends-lobby__seat-hint" role="status">
@@ -785,16 +886,6 @@ export function FriendsLobby({
           </div>
         )}
 
-        {online.lobby && hasPartners && online.mySeat != null && (
-          <p className="friends-lobby__partner-line" role="status">
-            You are South. Partner is North
-            {online.lobby.chairs[((online.mySeat + 2) % 4) as Seat]?.name
-              ? ` — ${online.lobby.chairs[((online.mySeat + 2) % 4) as Seat]!.name}`
-              : ' — a bot will sit'}
-            .
-          </p>
-        )}
-
         <div className="friends-lobby__actions">
           {emptyCount > 0 && (
             <p className="friends-lobby__waiting" role="status">
@@ -805,6 +896,7 @@ export function FriendsLobby({
           )}
           <div className="friends-lobby__clock" role="group" aria-label="Turn limit">
             <span className="friends-lobby__clock-label">Turn limit</span>
+            <p className="friends-lobby__clock-note">{clockLine(isHost)}</p>
             <div className="friends-lobby__clock-row">
               {(
                 [

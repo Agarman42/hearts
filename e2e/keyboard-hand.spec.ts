@@ -31,6 +31,7 @@ async function untilPlayable(page: Page) {
     const suit = page.getByRole('button', { name: /Name \w+ trump/ })
     const order = page.getByRole('button', { name: /^(Order up|Pick up|Pass)$/ })
     const lock = page.getByRole('button', { name: /Lock in/ })
+    const pick = page.locator('.spades-bid__pick').first()
     const discard = page.locator(
       '.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to discard"]',
     )
@@ -42,7 +43,10 @@ async function untilPlayable(page: Page) {
     else if (await shown(partner)) await partner.click()
     else if (await shown(suit)) await suit.first().click()
     else if (await shown(order)) await order.first().click()
-    else if (await shown(lock)) await lock.first().click()
+    else if (await shown(lock)) {
+      if (await lock.first().isEnabled()) await lock.first().click()
+      else if (await shown(pick)) await pick.click()
+    }
     await page.waitForTimeout(80)
   }
   throw new Error('no card was ready to play')

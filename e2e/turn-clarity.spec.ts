@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { appVersionLabel } from './appVersion'
 
 async function host(page: Page, game: 'Hearts' | 'Spades' | 'Euchre') {
   await page.goto('./')
@@ -22,16 +23,16 @@ test('pass, bid, and order-up read the same on a phone', async ({ page }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./')
-  await expect(page.locator('.home__version')).toContainText('v0.3.99')
+  await expect(page.locator('.home__version')).toContainText(appVersionLabel)
 
   await host(page, 'Hearts')
-  await expect(page.locator('.pass-ui__banner')).toHaveText(/pass 3 left/i)
+  await expect(page.locator('.pass-ui__banner')).toHaveText(/Your pass, 3 left/)
   await expect(page.locator('.pass-ui__round-num')).toHaveText('1')
   await expect(page.getByRole('timer', { name: /seconds left/ })).toBeVisible()
   await page.screenshot({ path: '/tmp/mp-ux-shots/pr2-hearts-pass-390.png' })
 
   await page.setViewportSize({ width: 1280, height: 800 })
-  await expect(page.locator('.pass-ui__banner')).toHaveText(/pass 3 left/i)
+  await expect(page.locator('.pass-ui__banner')).toHaveText(/Your pass, 3 left/)
   await page.screenshot({ path: '/tmp/mp-ux-shots/pr2-hearts-pass-1280.png' })
 
   await page.setViewportSize({ width: 390, height: 844 })

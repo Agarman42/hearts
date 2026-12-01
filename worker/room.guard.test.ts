@@ -69,6 +69,36 @@ describe('room guard', () => {
     vi.restoreAllMocks()
   })
 
+  it('answers a missing room on the socket instead of a failed upgrade', async () => {
+    const pair = {
+      0: {},
+      1: new FakeSocket(),
+    }
+    vi.stubGlobal('WebSocketPair', function WebSocketPair(this: typeof pair) {
+      return pair
+    })
+    const { room, sockets, stored, flags } = harness()
+    // Node's Response rejects status 101. The throw is after the socket is accepted.
+    await expect(
+      room.fetch(new Request('https://room/room/ZZZZ', { headers: { Upgrade: 'websocket' } })),
+    ).rejects.toThrow(/status/)
+    expect(sockets).toHaveLength(1)
+    expect(stored.has('session')).toBe(false)
+    await room.webSocketMessage(
+      sockets[0] as unknown as WebSocket,
+      JSON.stringify({ type: 'hello', name: 'Ada', protocol: 1 }),
+    )
+    const sent = sockets[0]?.sent[0] ?? ''
+    expect(JSON.parse(sent)).toMatchObject({
+      type: 'error',
+      code: 'room_not_found',
+      message: 'No table with that code.',
+    })
+    expect(sockets[0]?.closeCode).toBe(1000)
+    expect(sockets[0]?.closeCode).not.toBe(ROOM_CLOSED_WS_CODE)
+    expect(flags.deletedAlarm).toBe(false)
+  })
+
   it('logs the room id on an alarm', async () => {
     const lines: string[] = []
     vi.spyOn(console, 'log').mockImplementation((line?: unknown) => {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Seat } from '../core/types'
 import type { GameId } from '../games/registry'
-import { connectRoom, type RoomClient } from '../multiplayer/client'
+import { connectRoom, type FatalKind, type RoomClient } from '../multiplayer/client'
 import { sanitizeProjectedView } from '../multiplayer/project'
 import type {
   ClientMessage,
@@ -41,11 +41,13 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
   } | null>(null)
   const [error, setError] = useState<{ code: string; message: string } | null>(null)
   const [fatal, setFatal] = useState<string | null>(null)
+  const [fatalKind, setFatalKind] = useState<FatalKind | null>(null)
   const [clockNote, setClockNote] = useState<string | null>(null)
   const [turnUntil, setTurnUntil] = useState<number | null>(null)
   const clientRef = useRef<RoomClient | null>(null)
   const seqRef = useRef(0)
   const playerIdRef = useRef<string | null>(null)
+  const blockedRef = useRef(false)
 
   useEffect(() => {
     if (!opts.code) return
@@ -60,12 +62,14 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
     setPaused(null)
     setReplaceAvailable(null)
     setFatal(null)
+    setFatalKind(null)
 
     const unsubConn = client.subscribeConnection((ok) => {
       setConnected(ok)
     })
-    const unsubFatal = client.subscribeFatal((message) => {
-      setFatal(message)
+    const unsubFatal = client.subscribeFatal((next) => {
+      setFatal(next.message)
+      setFatalKind(next.kind)
       setConnected(false)
     })
 
@@ -76,6 +80,8 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
         setMySeat(msg.seat)
         setConnected(true)
         setError(null)
+        setFatal(null)
+        setFatalKind(null)
         return
       }
       if (msg.type === 'lobby') {
@@ -137,11 +143,22 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
     return () => window.clearTimeout(timer)
   }, [clockNote])
 
+  blockedRef.current = fatal != null
+
   const send = useCallback((msg: ClientMessage) => {
+    if (blockedRef.current) return
     clientRef.current?.send(msg)
   }, [])
 
+  const retry = useCallback(() => {
+    setFatal(null)
+    setFatalKind(null)
+    setError(null)
+    clientRef.current?.retry()
+  }, [])
+
   const sendAction = useCallback((action: GameAction) => {
+    if (blockedRef.current) return
     seqRef.current += 1
     setError(null)
     clientRef.current?.send({
@@ -163,6 +180,8 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
     turnUntil,
     error,
     fatal,
+    fatalKind,
+    retry,
     send,
     sendAction,
   }

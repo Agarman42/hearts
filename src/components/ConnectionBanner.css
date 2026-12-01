@@ -30,6 +30,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+.connection-banner--away {
+  flex-wrap: nowrap;
+}
+
+.connection-banner--away .connection-banner__text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .connection-banner--replace {
   color: #fff7ed;
   background: linear-gradient(135deg, rgba(120, 60, 12, 0.94), rgba(70, 28, 8, 0.96));
@@ -82,6 +93,36 @@
   background: #fdba74;
 }
 
+.connection-banner--low {
+  color: #fff1f2;
+  background: linear-gradient(135deg, rgba(136, 19, 55, 0.96), rgba(76, 5, 25, 0.98));
+  border-bottom-color: rgba(251, 113, 133, 0.7);
+  animation: clockLow 1.8s ease-in-out infinite;
+}
+
+.connection-banner--low .connection-banner__text {
+  color: #ffe4e6;
+}
+
+/* The count is for screen readers. The clock line is the only visible time. */
+.connection-banner__low {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.connection-banner .btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+}
+
 .connection-banner__action {
   min-height: 44px;
   min-width: 44px;
@@ -102,6 +143,22 @@
 
 .connection-banner__action:hover {
   background: rgba(255, 255, 255, 0.24);
+}
+
+@keyframes clockLow {
+  0%,
+  100% {
+    filter: saturate(1);
+  }
+  50% {
+    filter: saturate(1.35) brightness(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connection-banner--low {
+    animation: none;
+  }
 }
 
 @keyframes connectionPulse {

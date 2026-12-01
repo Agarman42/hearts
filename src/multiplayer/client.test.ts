@@ -1,5 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { connectRoom, readStoredToken, reconnectDelayMs, tokenStorageKey } from './client'
+import {
+  connectRoom,
+  HIDDEN_REFRESH_MS,
+  readStoredToken,
+  reconnectDelayMs,
+  tokenStorageKey,
+  STOPPED_MESSAGE,
+  UNREACHABLE_MESSAGE,
+  type RoomFatal,
+} from './client'
+import { SEAT_HOLD_MS } from './seatHold'
 import { ROOM_CLOSED_WS_CODE } from './protocol'
 
 class FakeWS {
@@ -145,7 +155,7 @@ describe('connectRoom', () => {
 
   it('gives up quickly when a join never opens', () => {
     vi.useFakeTimers()
-    const fatals: string[] = []
+    const fatals: RoomFatal[] = []
     const sockets: ScriptedWS[] = []
     const client = connectRoom({
       url: 'ws://test/room/ZZZZ',
@@ -163,7 +173,9 @@ describe('connectRoom', () => {
     sockets[1]!.onclose?.()
     vi.advanceTimersByTime(2000)
     sockets[2]!.onclose?.()
-    expect(fatals[0]).toMatch(/code/i)
+    expect(fatals[0]?.kind).toBe('unreachable')
+    expect(fatals[0]?.message).toBe(UNREACHABLE_MESSAGE)
+    expect(fatals[0]?.message).not.toMatch(/code/i)
     expect(sockets.length).toBe(3)
     client.close()
   })
@@ -243,7 +255,7 @@ describe('connectRoom', () => {
   })
 
   it('stops and asks for a refresh when the hello protocol is unsupported', () => {
-    const fatals: string[] = []
+    const fatals: RoomFatal[] = []
     const sockets: ScriptedWS[] = []
     const client = connectRoom({
       url: 'ws://test/room/K7QM',
@@ -264,7 +276,10 @@ describe('connectRoom', () => {
         message: 'Update available, tap to refresh.',
       }),
     })
-    expect(fatals[0]).toBe('Update available, tap to refresh.')
+    expect(fatals[0]).toEqual({
+      kind: 'update',
+      message: 'Update available, tap to refresh.',
+    })
     sockets[0]!.readyState = 3
     sockets[0]!.onclose?.()
     expect(sockets).toHaveLength(1)
@@ -282,7 +297,7 @@ describe('connectRoom', () => {
         listeners.delete(type)
       },
     })
-    const fatals: string[] = []
+    const fatals: RoomFatal[] = []
     const sockets: ScriptedWS[] = []
     const client = connectRoom({
       url: 'ws://test/room/K7QM',
@@ -299,7 +314,7 @@ describe('connectRoom', () => {
     sockets[0]!.onmessage?.({
       data: JSON.stringify({ type: 'error', code: 'room_closed', message: 'This table is closed.' }),
     })
-    expect(fatals[0]).toMatch(/closed/i)
+    expect(fatals[0]?.message).toMatch(/closed/i)
     sockets[0]!.readyState = 3
     sockets[0]!.onclose?.({ code: ROOM_CLOSED_WS_CODE })
     listeners.get('visibilitychange')?.(new Event('visibilitychange'))
@@ -318,7 +333,7 @@ describe('connectRoom', () => {
         listeners.delete(type)
       },
     })
-    const fatals: string[] = []
+    const fatals: RoomFatal[] = []
     const sockets: ScriptedWS[] = []
     const client = connectRoom({
       url: 'ws://test/room/K7QM',
@@ -335,7 +350,7 @@ describe('connectRoom', () => {
     sockets[0]!.readyState = 3
     sockets[0]!.onclose?.({ code: ROOM_CLOSED_WS_CODE })
     listeners.get('visibilitychange')?.(new Event('visibilitychange'))
-    expect(fatals[0]).toMatch(/closed/i)
+    expect(fatals[0]?.message).toMatch(/closed/i)
     expect(sockets).toHaveLength(1)
     client.close()
   })
@@ -352,7 +367,7 @@ describe('connectRoom', () => {
       },
     })
     const seen: unknown[] = []
-    const fatals: string[] = []
+    const fatals: RoomFatal[] = []
     const sockets: ScriptedWS[] = []
     const client = connectRoom({
       url: 'ws://test/room/K7QM',
@@ -371,7 +386,8 @@ describe('connectRoom', () => {
       data: JSON.stringify({ type: 'error', code: 'room_not_found', message: 'No table with that code.' }),
     })
     expect(seen[0]).toMatchObject({ type: 'error', code: 'room_not_found' })
-    expect(fatals[0]).toMatch(/code/i)
+    expect(fatals[0]?.kind).toBe('bad_code')
+    expect(fatals[0]?.message).toMatch(/code/i)
     sockets[0]!.readyState = 3
     sockets[0]!.onclose?.()
     listeners.get('visibilitychange')?.(new Event('visibilitychange'))
@@ -405,6 +421,197 @@ describe('connectRoom', () => {
     expect(sockets).toHaveLength(2)
     vi.advanceTimersByTime(1)
     expect(sockets).toHaveLength(3)
+    client.close()
+  })
+
+  function installBrowser() {
+    const windowListeners = new Map<string, EventListener>()
+    const docListeners = new Map<string, EventListener>()
+    const doc = {
+      visibilityState: 'visible' as DocumentVisibilityState,
+      addEventListener(type: string, fn: EventListener) {
+        docListeners.set(type, fn)
+      },
+      removeEventListener(type: string) {
+        docListeners.delete(type)
+      },
+    }
+    vi.stubGlobal('document', doc)
+    vi.stubGlobal('window', {
+      addEventListener(type: string, fn: EventListener) {
+        windowListeners.set(type, fn)
+      },
+      removeEventListener(type: string) {
+        windowListeners.delete(type)
+      },
+    })
+    vi.stubGlobal('navigator', { onLine: true })
+    return { doc, windowListeners, docListeners }
+  }
+
+  function room(sockets: ScriptedWS[]) {
+    return connectRoom({
+      url: 'ws://test/room/K7QM',
+      code: 'K7QM',
+      name: 'Ada',
+      transport: () => {
+        const next = new ScriptedWS()
+        sockets.push(next)
+        return next as unknown as WebSocket
+      },
+    })
+  }
+
+  it('says the server is unreachable when a join starts offline', () => {
+    installBrowser()
+    vi.stubGlobal('navigator', { onLine: false })
+    const fatals: RoomFatal[] = []
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    client.subscribeFatal((fatal) => fatals.push(fatal))
+    expect(fatals[0]?.kind).toBe('unreachable')
+    expect(fatals[0]?.message).toBe(UNREACHABLE_MESSAGE)
+    expect(sockets).toHaveLength(1)
+    client.close()
+  })
+
+  it('marks the link down as soon as the browser goes offline', () => {
+    const { windowListeners } = installBrowser()
+    const states: boolean[] = []
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    client.subscribeConnection((ok) => states.push(ok))
+    sockets[0]!.open()
+    windowListeners.get('offline')?.(new Event('offline'))
+    expect(states[states.length - 1]).toBe(false)
+    expect(sockets).toHaveLength(1)
+    client.close()
+  })
+
+  it('drops an open socket when the browser comes back online', () => {
+    const { windowListeners } = installBrowser()
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    sockets[0]!.open()
+    windowListeners.get('online')?.(new Event('online'))
+    expect(sockets).toHaveLength(2)
+    expect(sockets[0]!.readyState).toBe(3)
+    client.close()
+  })
+
+  it('drops an open socket after the tab was hidden for 20 seconds', () => {
+    vi.useFakeTimers()
+    const { doc, docListeners } = installBrowser()
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    sockets[0]!.open()
+    doc.visibilityState = 'hidden'
+    docListeners.get('visibilitychange')?.(new Event('visibilitychange'))
+    vi.advanceTimersByTime(HIDDEN_REFRESH_MS)
+    doc.visibilityState = 'visible'
+    docListeners.get('visibilitychange')?.(new Event('visibilitychange'))
+    expect(sockets).toHaveLength(2)
+    client.close()
+  })
+
+  it('keeps an open socket across a short hide', () => {
+    vi.useFakeTimers()
+    const { doc, docListeners } = installBrowser()
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    sockets[0]!.open()
+    doc.visibilityState = 'hidden'
+    docListeners.get('visibilitychange')?.(new Event('visibilitychange'))
+    vi.advanceTimersByTime(1000)
+    doc.visibilityState = 'visible'
+    docListeners.get('visibilitychange')?.(new Event('visibilitychange'))
+    expect(sockets).toHaveLength(1)
+    client.close()
+  })
+
+  it('does not back off while the tab is hidden', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    vi.useFakeTimers()
+    const { doc, docListeners } = installBrowser()
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    sockets[0]!.open()
+    sockets[0]!.onmessage?.({
+      data: JSON.stringify({ type: 'joined', token: 'tok', playerId: 'p0', seat: 0 }),
+    })
+    sockets[0]!.readyState = 3
+    sockets[0]!.onclose?.()
+    doc.visibilityState = 'hidden'
+    docListeners.get('visibilitychange')?.(new Event('visibilitychange'))
+    vi.advanceTimersByTime(60_000)
+    expect(sockets).toHaveLength(1)
+    doc.visibilityState = 'visible'
+    docListeners.get('visibilitychange')?.(new Event('visibilitychange'))
+    expect(sockets).toHaveLength(2)
+    client.close()
+  })
+
+  it('does not back off while the browser is offline', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    vi.useFakeTimers()
+    installBrowser()
+    vi.stubGlobal('navigator', { onLine: false })
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    sockets[0]!.open()
+    sockets[0]!.onmessage?.({
+      data: JSON.stringify({ type: 'joined', token: 'tok', playerId: 'p0', seat: 0 }),
+    })
+    sockets[0]!.readyState = 3
+    sockets[0]!.onclose?.()
+    vi.advanceTimersByTime(60_000)
+    expect(sockets).toHaveLength(1)
+    client.close()
+  })
+
+  it('keeps trying until the seat hold ends, not after 8 attempts', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    vi.useFakeTimers()
+    installBrowser()
+    const fatals: RoomFatal[] = []
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    client.subscribeFatal((fatal) => fatals.push(fatal))
+    sockets[0]!.open()
+    sockets[0]!.onmessage?.({
+      data: JSON.stringify({ type: 'joined', token: 'tok', playerId: 'p0', seat: 0 }),
+    })
+    sockets[0]!.readyState = 3
+    sockets[0]!.onclose?.()
+    let guard = 0
+    while (fatals.length === 0 && guard < 40) {
+      vi.advanceTimersByTime(30_000)
+      const latest = sockets[sockets.length - 1]
+      if (latest && latest.readyState !== 3) latest.onclose?.()
+      guard += 1
+    }
+    expect(fatals[0]?.kind).toBe('stopped')
+    expect(fatals[0]?.message).toBe(STOPPED_MESSAGE)
+    expect(sockets.length).toBeGreaterThan(8)
+    expect(SEAT_HOLD_MS).toBe(5 * 60_000 + 15_000)
+    client.close()
+  })
+
+  it('retries with one fresh socket after it has given up', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    vi.useFakeTimers()
+    const fatals: RoomFatal[] = []
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    client.subscribeFatal((fatal) => fatals.push(fatal))
+    sockets[0]!.onclose?.()
+    vi.advanceTimersByTime(1000)
+    sockets[1]!.onclose?.()
+    vi.advanceTimersByTime(2000)
+    sockets[2]!.onclose?.()
+    expect(fatals[0]?.kind).toBe('unreachable')
+    client.retry()
+    expect(sockets).toHaveLength(4)
     client.close()
   })
 })

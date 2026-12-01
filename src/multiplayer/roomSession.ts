@@ -1080,20 +1080,20 @@ export class RoomSession {
   }
 
   private presenceMessages(): { playerId: string; msg: ServerMessage }[] {
+    const ids = this.connectedIds()
+    const lobby = ids.map((playerId) => ({
+      playerId,
+      msg: { type: 'lobby' as const, lobby: this.lobby },
+    }))
     const paused = this.currentPaused()
-    if (!paused) {
-      return this.connectedIds().map((playerId) => ({
-        playerId,
-        msg: { type: 'lobby', lobby: this.lobby },
-      }))
-    }
+    if (!paused) return lobby
     const msg: ServerMessage = {
       type: 'paused',
       name: paused.name,
       until: paused.until,
       seat: paused.seat,
     }
-    return this.connectedIds().map((playerId) => ({ playerId, msg }))
+    return [...lobby, ...ids.map((playerId) => ({ playerId, msg }))]
   }
 
   private replaceAvailableMessages(): { playerId: string; msg: ServerMessage }[] {

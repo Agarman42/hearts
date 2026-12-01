@@ -548,6 +548,10 @@
   flex-shrink: 0;
 }
 
+.spades-bid__confirm:disabled {
+  opacity: 0.45;
+}
+
 .spades-status {
   text-align: center;
   padding: 0.55rem 1rem;
@@ -690,7 +694,15 @@
   color: #f8fafc;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 12px;
+  min-width: 0;
+}
+
+.spades-hand-breakdown__who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .spades-hand-breakdown__you {

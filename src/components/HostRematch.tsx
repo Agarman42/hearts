@@ -1,17 +1,24 @@
+import { rematchWait } from '../matchEnd'
+
 interface Props {
   canRematch: boolean
+  hostName?: string
+  hostAway?: boolean
   onRematch: () => void
   onLeave: () => void
   buttonClass?: string
 }
 
-/** Host starts the next match. Everyone else is told to wait. */
+/** Host starts the next match. Everyone else is told who they are waiting on. */
 export function HostRematch({
   canRematch,
+  hostName = 'the host',
+  hostAway = false,
   onRematch,
   onLeave,
   buttonClass = 'btn btn--primary',
 }: Props) {
+  const leaveClass = hostAway && !canRematch ? 'btn btn--primary' : 'btn btn--ghost'
   return (
     <>
       {canRematch ? (
@@ -20,10 +27,10 @@ export function HostRematch({
         </button>
       ) : (
         <p className="overlay__wait" role="status">
-          Waiting for the host to start a rematch.
+          {rematchWait(hostName, hostAway)}
         </p>
       )}
-      <button type="button" className="btn btn--ghost" onClick={onLeave}>
+      <button type="button" className={leaveClass} onClick={onLeave}>
         Leave
       </button>
     </>

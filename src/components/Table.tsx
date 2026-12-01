@@ -34,6 +34,7 @@ import { Toast } from './Toast'
 import { LastTrickModal } from './LastTrickModal'
 import { TableMenu } from './TableMenu'
 import { Scoreboard } from './Scoreboard'
+import { noticeTone } from '../noticeTone'
 import { Overlay } from './Overlay'
 import {
   fxDeal,
@@ -118,6 +119,8 @@ interface Props {
   onOnlineAction?: (action: GameAction) => void
   /** Host-only rematch after an online match ends. */
   canRematch?: boolean
+  hostName?: string
+  hostAway?: boolean
   /** Server `error` while the table is mounted (illegal play, not your turn). */
   onlineWarning?: string | null
 }
@@ -171,6 +174,8 @@ export function Table({
   online = false,
   onOnlineAction,
   canRematch = false,
+  hostName = 'the host',
+  hostAway = false,
   onlineWarning = null,
 }: Props) {
   const [showLast, setShowLast] = useState(false)
@@ -559,10 +564,17 @@ export function Table({
   // Illegal play toast → haptic/sound
   useEffect(() => {
     const msg = onlineWarning ?? state.warning
-    if (msg) fxIllegal(fxPrefs)
+    if (!msg) return
+    if (!onlineWarning && noticeTone(state.warning) === 'info') return
+    fxIllegal(fxPrefs)
   }, [state.warning, onlineWarning, fxPrefs])
 
   const startFlight = useCallback((next: FlightState) => {
+    if (showPass) {
+      flightBusy.current = false
+      if (!online && (next.kind === 'pass' || next.kind === 'play-in')) emitCard(next.card)
+      return
+    }
     flightBusy.current = true
     setInFlightIds((prev) => {
       const n = new Set(prev)
@@ -570,10 +582,14 @@ export function Table({
       return n
     })
     setFlight(next)
-  }, [])
+  }, [showPass, online, emitCard])
 
   const startBatchFlights = useCallback(
     (flights: FlightState[], onAllDone?: () => void) => {
+      if (showPass) {
+        onAllDone?.()
+        return
+      }
       if (flights.length === 0) {
         onAllDone?.()
         return
@@ -587,7 +603,7 @@ export function Table({
       })
       setBatchFlights(flights)
     },
-    [],
+    [showPass],
   )
 
   const finishBatchFlight = useCallback((cardId: string) => {
@@ -1091,6 +1107,11 @@ export function Table({
             reveal={trickReveal}
             hiddenCardIds={flyingIds}
             holdMs={pace.holdMs}
+            phase={state.phase}
+            isYourTurn={state.whoseTurn === you}
+            waitingName={
+              state.whoseTurn != null ? state.players[state.whoseTurn].name : undefined
+            }
           />
         </div>
 
@@ -1186,6 +1207,7 @@ export function Table({
             activePlayerName={
               state.whoseTurn != null ? state.players[state.whoseTurn].name : undefined
             }
+            online={online}
             canInteract={
               online
                 ? passYourTurn || receiveYourTurn
@@ -1280,17 +1302,19 @@ export function Table({
 
       <Toast
         message={
-          onlineWarning
-            ? humorMode && /illegal|not a legal/i.test(onlineWarning)
-              ? `${humorIllegal()} ${onlineWarning}`
-              : onlineWarning
-            : state.warning
-              ? humorMode
-                ? `${humorIllegal()} ${state.warning}`
-                : state.warning
-              : null
+          !onlineWarning && noticeTone(state.warning) === 'info'
+            ? state.warning
+            : onlineWarning
+              ? humorMode && /illegal|not a legal/i.test(onlineWarning)
+                ? `${humorIllegal()} ${onlineWarning}`
+                : onlineWarning
+              : state.warning
+                ? humorMode
+                  ? `${humorIllegal()} ${state.warning}`
+                  : state.warning
+                : null
         }
-        tone="warn"
+        tone={!onlineWarning && noticeTone(state.warning) === 'info' ? 'info' : 'warn'}
       />
       {passAndPlay && state.awaitingPassAck && (
         <HeartsPassRecap
@@ -1340,6 +1364,8 @@ export function Table({
         passPlay={pp}
         online={online}
         canRematch={canRematch}
+        hostName={hostName}
+        hostAway={hostAway}
         viewerSeat={you}
         skipRecaps={skipRecaps}
         onNextHand={onNextHand}

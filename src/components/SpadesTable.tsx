@@ -84,6 +84,7 @@ import {
   fxTrickWin,
   fxYourTurn,
 } from '../fx'
+import { noticeTone } from '../noticeTone'
 import './Table.css'
 import './SpadesTable.css'
 
@@ -125,6 +126,8 @@ interface Props {
   onOnlineAction?: (action: GameAction) => void
   /** Host-only rematch after an online match ends. */
   canRematch?: boolean
+  hostName?: string
+  hostAway?: boolean
   /** Server `error` while the table is mounted (illegal play, not your turn). */
   onlineWarning?: string | null
 }
@@ -171,6 +174,8 @@ export function SpadesTable({
   online = false,
   onOnlineAction,
   canRematch = false,
+  hostName = 'the host',
+  hostAway = false,
   onlineWarning = null,
 }: Props) {
   const [showLast, setShowLast] = useState(false)
@@ -426,6 +431,10 @@ export function SpadesTable({
   }, [state.whoseTurn, state.phase, you, fxPrefs])
 
   const startFlight = useCallback((next: FlightState) => {
+    if (showPass) {
+      flightBusy.current = false
+      return
+    }
     flightBusy.current = true
     setInFlightIds((prev) => {
       const n = new Set(prev)
@@ -433,10 +442,11 @@ export function SpadesTable({
       return n
     })
     setFlight(next)
-  }, [])
+  }, [showPass])
 
   const enqueueOrStart = useCallback(
     (next: FlightState) => {
+      if (showPass) return
       if (flightBusy.current) {
         if (flightQueue.current.some((f) => f.card.id === next.card.id)) return
         flightQueue.current.push(next)
@@ -449,7 +459,7 @@ export function SpadesTable({
       }
       startFlight(next)
     },
-    [startFlight],
+    [showPass, startFlight],
   )
 
   const claimPlay = useOnlinePlayLock(state, () => setPendingOnlineId(null))
@@ -1029,6 +1039,11 @@ message: humorMode
             hiddenCardIds={inFlightIds}
             holdMs={pace.holdMs}
             resolveWinner={resolveWinner}
+            phase={state.phase}
+            isYourTurn={state.whoseTurn === you}
+            waitingName={
+              state.whoseTurn != null ? state.players[state.whoseTurn].name : undefined
+            }
           />
           )}
           {biddingPhase && !humanBidTurn && (
@@ -1232,15 +1247,17 @@ message: humorMode
 
       <Toast
         message={
-          onlineWarning
-            ? humorMode && /illegal|not a legal/i.test(onlineWarning)
-              ? humorSpadesIllegal()
-              : onlineWarning
-            : state.warning && humorMode && /illegal|not a legal/i.test(state.warning)
-              ? humorSpadesIllegal()
-              : state.warning
+          !onlineWarning && noticeTone(state.warning) === 'info'
+            ? state.warning
+            : onlineWarning
+              ? humorMode && /illegal|not a legal/i.test(onlineWarning)
+                ? humorSpadesIllegal()
+                : onlineWarning
+              : state.warning && humorMode && /illegal|not a legal/i.test(state.warning)
+                ? humorSpadesIllegal()
+                : state.warning
         }
-        tone="warn"
+        tone={!onlineWarning && noticeTone(state.warning) === 'info' ? 'info' : 'warn'}
       />
       <Toast message={bidToast} tone="info" />
       <Toast message={peekToast} tone="info" />
@@ -1291,6 +1308,8 @@ message: humorMode
         humorMode={humorMode}
         online={online}
         canRematch={canRematch}
+        hostName={hostName}
+        hostAway={hostAway}
         viewerSeat={you}
         skipRecaps={skipRecaps}
         onNextHand={onNextHand}

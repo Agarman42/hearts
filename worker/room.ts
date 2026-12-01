@@ -83,10 +83,10 @@ export class RoomDurableObject {
     if (request.headers.get('Upgrade') !== 'websocket') {
       return new Response('Expected WebSocket', { status: 426 })
     }
-    if (!this.session || this.session.isClosed()) {
-      return new Response(this.session?.isClosed() ? 'Room closed' : 'Room not found', {
-        status: this.session?.isClosed() ? 410 : 404,
-      })
+    // A missing room still accepts the socket so hello can answer room_not_found.
+    // An HTTP 404 looks the same as a dead network to the browser.
+    if (this.session?.isClosed()) {
+      return new Response('Room closed', { status: 410 })
     }
 
     const pair = new WebSocketPair()
@@ -113,7 +113,9 @@ export class RoomDurableObject {
         }),
       )
       try {
-        ws.close(ROOM_CLOSED_WS_CODE, 'room closed')
+        // 1000, not the room-closed code. The error message is the bad code.
+        // A 4001 close can arrive first and hide that message.
+        ws.close(1000, 'room not found')
       } catch {
         /* already gone */
       }

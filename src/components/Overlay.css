@@ -492,3 +492,70 @@ body:has(.overlay) .seat,
 body:has(.overlay) .status-bar {
   backdrop-filter: none;
 }
+
+/* New match-end sheet only. Negative tracking on Fraunces was eating word spaces. */
+.final-sheet,
+.final-sheet h1,
+.final-sheet h2,
+.final-sheet .overlay__title,
+.final-sheet .overlay__sub,
+.final-sheet .overlay__badge,
+.final-sheet .overlay__wait,
+.final-sheet .final-totals__name,
+.final-sheet .final-totals__you,
+.final-sheet .final-totals__score,
+.final-sheet .final-last {
+  letter-spacing: 0;
+  word-spacing: 0.12em;
+}
+
+.final-sheet .overlay__link {
+  letter-spacing: 0.01em;
+  word-spacing: 0.28em;
+}
+
+.final-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
+.final-totals__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.final-totals__row--you {
+  background: rgba(253, 230, 138, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(253, 230, 138, 0.35);
+}
+
+.final-totals__name {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.final-totals__you {
+  margin-left: 6px;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.final-totals__score {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.final-last {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
