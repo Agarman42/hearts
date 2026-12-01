@@ -104,10 +104,16 @@ test('phone bid turn keeps the YOU pill off the south hand', async ({ page }) =>
 })
 
 test('order sheet stays off the kitty and the seat HUDs', async ({ page }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
-  await startEuchre(page)
-  await waitForHumanBidRail(page)
+  const orderCopy = page.getByText('Kitty: order this suit?')
+  for (let attempt = 0; attempt < 6; attempt++) {
+    if (attempt > 0) await page.goto('./')
+    await startEuchre(page)
+    await waitForHumanBidRail(page)
+    if (await orderCopy.isVisible({ timeout: 1000 }).catch(() => false)) break
+    if (attempt === 5) await expect(orderCopy).toBeVisible()
+  }
 
   for (const vp of [
     { width: 390, height: 844 },

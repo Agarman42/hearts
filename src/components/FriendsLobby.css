@@ -626,6 +626,24 @@
   }
 }
 
+/*
+ * Wide and short (1280x800). The third felt row was empty green and pushed
+ * Deal now past the bottom. West and east share the north and south rows.
+ */
+@media (min-width: 800px) and (max-height: 900px) {
+  .friends-lobby__felt {
+    grid-template-areas:
+      'w n e'
+      'w s e';
+    grid-template-rows: auto auto;
+  }
+
+  .friends-lobby__chair-wrap--west,
+  .friends-lobby__chair-wrap--east {
+    align-self: center;
+  }
+}
+
 /* The banner takes its own row. The table fills what is left, so the hand stays on screen. */
 .friends-play {
   display: flex;

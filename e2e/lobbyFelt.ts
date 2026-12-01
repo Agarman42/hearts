@@ -35,8 +35,16 @@ export async function chairsInsideFelt(page: Page) {
       chairs,
       hit,
       scrollX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      scrollY: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+      dealTop: dr ? dr.top : null,
       dealBottom: dr ? dr.bottom : null,
+      dealLeft: dr ? dr.left : null,
+      dealRight: dr ? dr.right : null,
+      innerWidth: window.innerWidth,
       innerHeight: window.innerHeight,
+      appHeight: Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--app-height'),
+      ),
     }
   })
   expect(result, 'lobby felt').toBeTruthy()
@@ -47,10 +55,20 @@ export async function chairsInsideFelt(page: Page) {
   }
   expect(result.hit, 'south name hits that chair').toBe(true)
   expect(result.scrollX, 'horizontal scroll').toBeLessThanOrEqual(1)
-  if (result.innerHeight >= 844 && result.dealBottom != null) {
-    expect(result.dealBottom, 'Deal now stays on a 844-tall phone').toBeLessThanOrEqual(
-      result.innerHeight + 1,
-    )
+  const ctaMustFit =
+    result.innerHeight >= 844 ||
+    (result.innerWidth >= 1280 && result.innerHeight >= 800 && result.innerHeight < 844)
+  if (ctaMustFit) {
+    expect(result.dealTop, 'Deal now or Waiting for the host').not.toBeNull()
+    expect(result.dealTop ?? 0, 'call to action top').toBeGreaterThanOrEqual(-1)
+    expect(result.dealBottom ?? 0, 'call to action bottom').toBeLessThanOrEqual(result.innerHeight + 1)
+    expect(result.dealLeft ?? 0, 'call to action left').toBeGreaterThanOrEqual(-1)
+    expect(result.dealRight ?? 0, 'call to action right').toBeLessThanOrEqual(result.innerWidth + 1)
+  }
+  if (result.innerWidth >= 1280 && result.innerHeight >= 800 && result.innerHeight < 844) {
+    // Height is captured once, on load. A resize from 844 leaves that min-height.
+    const extra = Math.max(0, (result.appHeight || result.innerHeight) - result.innerHeight)
+    expect(result.scrollY, 'vertical scroll').toBeLessThanOrEqual(extra + 1)
   }
 }
 
