@@ -18,7 +18,9 @@ import { clockLine, computerSeatLabel, partnerLine, watchingLine } from '../mult
 import type { RoomRulesSnapshot } from '../multiplayer/protocol'
 import { ensureTurnNotifications, useYourTurnNudge } from '../hooks/useYourTurnNudge'
 import type { GameSpeed } from '../prefs'
+import { tableErrorModel } from '../tableError'
 import { ConnectionBanner, TurnClockBanner } from './ConnectionBanner'
+import { TableError } from './TableError'
 import { EuchreTable } from './EuchreTable'
 import { SpadesTable } from './SpadesTable'
 import { Table } from './Table'
@@ -282,6 +284,22 @@ export function FriendsLobby({
       ? online.lobby.pendingSwap
       : null
   const isHost = online.playerId != null && online.playerId === online.lobby?.hostId
+  const inRoom = online.lobby != null || online.view != null
+  const hostOccupant = online.lobby
+    ? (SEATS.map((seat) => online.lobby!.chairs[seat]).find(
+        (chair) => chair?.playerId === online.lobby!.hostId,
+      ) ?? null)
+    : null
+  const hostName = hostOccupant?.name?.trim() || 'the host'
+  const hostAway = Boolean(hostOccupant && !hostOccupant.connected)
+  const errorSheet = tableErrorModel({
+    inRoom,
+    fatalKind: online.fatalKind,
+    fatal: online.fatal,
+    errorCode: online.error?.code,
+    errorMessage: online.error?.message,
+    createError: !code && !creating ? createError : null,
+  })
   const [dealNote, setDealNote] = useState<string | null>(null)
   const prevHostId = useRef<string | null>(null)
   useEffect(() => {
@@ -338,13 +356,22 @@ export function FriendsLobby({
         paused={online.paused}
         canReplace={canReplace}
         onReplace={() => online.send({ type: 'vote_replace_ai', approve: true })}
+        onRetry={
+          online.fatalKind === 'stopped' || online.fatalKind === 'unreachable'
+            ? () => online.retry()
+            : undefined
+        }
+        onHome={online.fatal ? handleLeave : undefined}
+        onRefresh={online.fatalKind === 'update' ? () => window.location.reload() : undefined}
       />
       {dealNote && (
         <div className="connection-banner connection-banner--clock" role="status">
           <p className="connection-banner__text">{dealNote}</p>
         </div>
       )}
-      {online.turnUntil != null && <TurnClockBanner until={online.turnUntil} />}
+      {online.turnUntil != null && (
+        <TurnClockBanner until={online.turnUntil} hapticsEnabled={hapticsEnabled} />
+      )}
       {online.clockNote && (
         <div className="connection-banner connection-banner--clock" role="status">
           <p className="connection-banner__text">{online.clockNote}</p>
@@ -417,6 +444,8 @@ export function FriendsLobby({
         mySeat={mySeat}
         online
         canRematch={isHost}
+        hostName={hostName}
+        hostAway={hostAway}
         onOnlineAction={online.sendAction}
         feltStyle={feltStyle}
         hapticsEnabled={hapticsEnabled}
@@ -441,7 +470,7 @@ export function FriendsLobby({
         onSettings={onSettings ?? noop}
         onStartOver={handleLeave}
         onAbandon={handleLeave}
-        onlineWarning={online.fatal ?? online.error?.message ?? null}
+        onlineWarning={online.error?.message ?? null}
       />
       {watching && (
         <p className="friends-lobby__watch" role="status">
@@ -464,6 +493,8 @@ export function FriendsLobby({
         mySeat={mySeat}
         online
         canRematch={isHost}
+        hostName={hostName}
+        hostAway={hostAway}
         onOnlineAction={online.sendAction}
         feltStyle={feltStyle}
         hapticsEnabled={hapticsEnabled}
@@ -486,7 +517,7 @@ export function FriendsLobby({
         onSettings={onSettings ?? noop}
         onStartOver={handleLeave}
         onAbandon={handleLeave}
-        onlineWarning={online.fatal ?? online.error?.message ?? null}
+        onlineWarning={online.error?.message ?? null}
       />
       {watching && (
         <p className="friends-lobby__watch" role="status">
@@ -509,6 +540,8 @@ export function FriendsLobby({
         mySeat={mySeat}
         online
         canRematch={isHost}
+        hostName={hostName}
+        hostAway={hostAway}
         onOnlineAction={online.sendAction}
         feltStyle={feltStyle}
         hapticsEnabled={hapticsEnabled}
@@ -538,7 +571,7 @@ export function FriendsLobby({
         onSettings={onSettings ?? noop}
         onStartOver={handleLeave}
         onAbandon={handleLeave}
-        onlineWarning={online.fatal ?? online.error?.message ?? null}
+        onlineWarning={online.error?.message ?? null}
         onRenameSeat={renameSeat}
       />
       {watching && (
@@ -550,30 +583,23 @@ export function FriendsLobby({
     )
   }
 
-  if (online.fatal && !online.lobby) {
-    const update = online.fatal === 'Update available, tap to refresh.'
+  if (errorSheet && !inRoom) {
     return (
-      <div className="friends-lobby">
-        <main className="friends-lobby__stage friends-lobby__dead">
-          <p className="friends-lobby__kicker">Friends table</p>
-          <h1 className="friends-lobby__title">{meta.title}</h1>
-          <p className="friends-lobby__error" role="alert">
-            {online.fatal}
-          </p>
-          {update && (
-            <button type="button" className="btn btn--primary btn--lg" onClick={() => window.location.reload()}>
-              Refresh
-            </button>
-          )}
-          <button
-            type="button"
-            className={update ? 'btn btn--ghost friends-lobby__dead-btn' : 'btn btn--primary btn--lg'}
-            onClick={handleLeave}
-          >
-            Back home
-          </button>
-        </main>
-      </div>
+      <TableError
+        title={meta.title}
+        model={errorSheet}
+        onHome={handleLeave}
+        onPrimary={
+          errorSheet.action === 'refresh'
+            ? () => window.location.reload()
+            : errorSheet.action === 'retry'
+              ? () => {
+                  if (createError && !code) retryCreate()
+                  else online.retry()
+                }
+              : undefined
+        }
+      />
     )
   }
 

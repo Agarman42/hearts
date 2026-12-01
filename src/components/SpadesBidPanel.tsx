@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { bidLockState, type BidLockMode } from '../bidLock'
 import './SpadesTable.css'
 
 export type BidChoice = { bid: number; nil: boolean; blindNil: boolean }
@@ -15,8 +16,6 @@ interface Props {
   onSubmit: (choice: BidChoice) => void
 }
 
-type BidMode = 'number' | 'nil' | 'blind_nil'
-
 export function SpadesBidPanel({
   nilAllowed,
   blindNilAllowed,
@@ -27,18 +26,16 @@ export function SpadesBidPanel({
   onPeek,
   onSubmit,
 }: Props) {
-  const [bid, setBid] = useState(3)
-  const [mode, setMode] = useState<BidMode>('number')
+  const [bid, setBid] = useState<number | null>(null)
+  const [mode, setMode] = useState<BidLockMode>(null)
 
   const prePeek = blindNilAllowed && !handRevealed
   const showBidPicker = !prePeek
   const bidder = bidderName?.trim() || 'You'
-
-  const lockLabel =
-    mode === 'blind_nil' ? 'Blind Nil' : mode === 'nil' ? 'Nil' : String(bid)
+  const lock = bidLockState(mode, bid)
 
   useEffect(() => {
-    if (handRevealed && mode === 'blind_nil') setMode('number')
+    if (handRevealed && mode === 'blind_nil') setMode(null)
   }, [handRevealed, mode])
 
   return (
@@ -87,7 +84,7 @@ export function SpadesBidPanel({
             <button
               type="button"
               className={`spades-bid__nil spades-bid__nil--blind ${mode === 'blind_nil' ? 'is-active' : ''}`}
-              onClick={() => setMode(mode === 'blind_nil' ? 'number' : 'blind_nil')}
+              onClick={() => setMode(mode === 'blind_nil' ? null : 'blind_nil')}
             >
               Blind Nil
               <span className="spades-bid__nil-hint">+200 if you take zero tricks</span>
@@ -116,7 +113,7 @@ export function SpadesBidPanel({
                 <button
                   type="button"
                   className={`spades-bid__nil ${mode === 'nil' ? 'is-active' : ''}`}
-                  onClick={() => setMode(mode === 'nil' ? 'number' : 'nil')}
+                  onClick={() => setMode(mode === 'nil' ? null : 'nil')}
                 >
                   Nil
                   <span className="spades-bid__nil-hint">+100 if you take zero tricks</span>
@@ -131,15 +128,17 @@ export function SpadesBidPanel({
         <button
           type="button"
           className="btn btn--primary btn--lg spades-bid__confirm"
-          onClick={() =>
+          disabled={!lock.enabled}
+          onClick={() => {
+            if (!lock.enabled || mode == null) return
             onSubmit({
-              bid: mode === 'number' ? bid : 0,
+              bid: mode === 'number' ? (bid ?? 0) : 0,
               nil: mode === 'nil' || mode === 'blind_nil',
               blindNil: mode === 'blind_nil',
             })
-          }
+          }}
         >
-          {`Lock in ${lockLabel}`}
+          {lock.label}
         </button>
       )}
     </div>

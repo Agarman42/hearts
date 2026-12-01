@@ -77,7 +77,7 @@ test('host match-end sheet sits above the table at 390', async ({ browser, page 
   await guest.getByRole('button', { name: 'Menu' }).waitFor({ timeout: 20_000 })
 
   const rematch = page.getByRole('button', { name: 'Rematch' })
-  const waiting = guest.getByText('Waiting for the host to start a rematch.')
+  const waiting = guest.getByText('Waiting for Ada to start a rematch.')
   const started = Date.now()
   while (Date.now() - started < 150_000) {
     if ((await rematch.isVisible().catch(() => false)) && (await waiting.isVisible().catch(() => false))) {
@@ -89,6 +89,10 @@ test('host match-end sheet sits above the table at 390', async ({ browser, page 
   }
   await expect(rematch).toBeVisible()
   await expect(waiting).toBeVisible()
+  await expect(page.locator('[data-final-totals]')).toBeVisible()
+  await expect(guest.locator('[data-final-totals]')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /wins the table/ })).toBeVisible()
+  await expect(guest.getByRole('heading', { name: /wins the table/ })).toBeVisible()
 
   const hit = await page.evaluate(() => {
     const button = [...document.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Rematch')

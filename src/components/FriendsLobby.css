@@ -355,10 +355,10 @@
   padding: 12px 16px;
 }
 
-.friends-lobby__dead {
+.friends-lobby__stage.friends-lobby__dead {
   justify-content: center;
   gap: 16px;
-  padding: 28px 16px 32px;
+  padding: 28px 16px max(32px, env(safe-area-inset-bottom));
 }
 
 .friends-lobby__partners {

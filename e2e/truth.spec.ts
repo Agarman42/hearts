@@ -1,0 +1,149 @@
+import { expect, test, type Browser, type Page } from '@playwright/test'
+
+async function sit(page: Page, name: string) {
+  const field = page.getByLabel('Your name at the table')
+  await expect(field).toBeVisible({ timeout: 20_000 })
+  await field.fill(name)
+  await page.getByRole('button', { name: 'Sit down' }).click()
+}
+
+async function hostTable(page: Page, game: 'Hearts' | 'Spades' | 'Euchre') {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Host friends table' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: new RegExp(game) }).click()
+  await page.locator('.home-confirm__card').getByRole('button', { name: /^Kitchen/ }).click()
+  await sit(page, 'Ada')
+  await expect(page.locator('.friends-lobby__code')).toBeVisible({ timeout: 20_000 })
+  return (await page.locator('.friends-lobby__code').innerText()).trim()
+}
+
+async function guest(browser: Browser, code: string, name: string, game: string) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const page = await ctx.newPage()
+  await page.goto(`./?room=${code}&game=${game}`)
+  await sit(page, name)
+  return { ctx, page }
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+})
+
+test('a Hearts guest reads their own pass, not the host name', async ({ browser, page }) => {
+  test.setTimeout(70_000)
+  const code = await hostTable(page, 'Hearts')
+  const joined = await guest(browser, code, 'Bea', 'hearts')
+  await expect(joined.page.getByText('Waiting for the host')).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Deal now' }).click()
+  const banner = joined.page.locator('.pass-ui__banner')
+  await expect(banner).toBeVisible({ timeout: 20_000 })
+  await expect(banner).toHaveText(/Your pass, 3/)
+  await expect(banner).not.toContainText('Ada')
+  await page.context().setOffline(true)
+  await expect(page.getByText('Reconnecting…')).toBeVisible({ timeout: 5_000 })
+  await page.waitForTimeout(15_000)
+  await expect(page.getByText('Reconnecting…')).toBeVisible()
+  await page.context().setOffline(false)
+  await expect(page.getByText('Back at the table.')).toBeVisible({ timeout: 15_000 })
+  await joined.ctx.close()
+})
+
+test('a dead network is not a bad room code', async ({ page }) => {
+  test.setTimeout(40_000)
+  await page.goto('./')
+  await page.context().setOffline(true)
+  await page.getByLabel('Room code').fill('ZZZZ')
+  await page.getByRole('button', { name: 'Join' }).click()
+  await sit(page, 'Ada')
+  await expect(page.getByText("Can't reach the table server. Check your connection.")).toBeVisible({
+    timeout: 20_000,
+  })
+  await expect(page.getByText(/No table with that code/i)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Back home' })).toBeVisible()
+  await expect(page.locator('.friends-lobby__felt')).toHaveCount(0)
+})
+
+test('joining after the deal explains that the hand already started', async ({ browser, page }) => {
+  test.setTimeout(40_000)
+  const code = await hostTable(page, 'Hearts')
+  await page.getByRole('button', { name: 'Deal now' }).click()
+  await page.getByRole('button', { name: 'Menu' }).waitFor({ timeout: 20_000 })
+  const joined = await guest(browser, code, 'Bea', 'hearts')
+  await expect(
+    joined.page.getByText('This hand already started. Ask the host for a new table.'),
+  ).toBeVisible({ timeout: 20_000 })
+  await expect(joined.page.locator('.friends-lobby__felt')).toHaveCount(0)
+  await expect(joined.page.getByRole('button', { name: 'Back home' })).toBeVisible()
+  await joined.ctx.close()
+})
+
+test('a fifth player sees a full table and no empty chairs', async ({ browser, page }) => {
+  test.setTimeout(90_000)
+  const code = await hostTable(page, 'Hearts')
+  const seats = []
+  for (const name of ['Bea', 'Cam', 'Dee']) {
+    seats.push(await guest(browser, code, name, 'hearts'))
+    await expect(seats[seats.length - 1]!.page.locator('.friends-lobby__code')).toBeVisible({
+      timeout: 20_000,
+    })
+  }
+  const extra = await guest(browser, code, 'Eve', 'hearts')
+  await expect(extra.page.getByText(/This table is full/)).toBeVisible({ timeout: 20_000 })
+  await expect(extra.page.locator('.friends-lobby__felt')).toHaveCount(0)
+  await extra.ctx.close()
+  for (const seat of seats) await seat.ctx.close()
+})
+
+test('Spades lock in stays off until a bid is picked', async ({ page }) => {
+  test.setTimeout(40_000)
+  await hostTable(page, 'Spades')
+  await page.getByRole('button', { name: 'Deal now' }).click()
+  const look = page.getByRole('button', { name: 'Look at my cards' })
+  const lock = page.getByRole('button', { name: 'Lock in', exact: true })
+  await expect(look.or(lock)).toBeVisible({ timeout: 20_000 })
+  if (await look.isVisible().catch(() => false)) await look.click()
+  await expect(lock).toBeVisible()
+  await expect(lock).toBeDisabled()
+  await page.locator('.spades-bid__pick').first().click()
+  await expect(page.getByRole('button', { name: 'Lock in 1' })).toBeEnabled()
+})
+
+test('the pass-and-play banner covers the cards', async ({ page }) => {
+  test.setTimeout(40_000)
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'cardtable.prefs.hearts.v3',
+      JSON.stringify({
+        gameSpeed: 'instant',
+        reduceMotion: true,
+        coachTipsEnabled: false,
+        soundEnabled: false,
+        passAndPlay: true,
+        humanSeats: { 0: true, 1: true, 2: false, 3: false },
+        rules: { passCount: 0 },
+      }),
+    )
+  })
+  await page.goto('./')
+  await page.locator('.home__game-tile--hearts').click()
+  const banner = page.locator('.pass-device')
+  const deadline = Date.now() + 20_000
+  while (Date.now() < deadline) {
+    if (await banner.isVisible().catch(() => false)) break
+    const hit = page.locator('.table-hand button.hand__hit:enabled')
+    if ((await hit.count()) > 0) {
+      await hit.first().focus()
+      await page.keyboard.press('Enter')
+    }
+    await page.waitForTimeout(80)
+  }
+  await expect(banner).toBeVisible()
+  const covered = await page.evaluate(() => {
+    const el = document.querySelector('.pass-device')
+    if (!el) return false
+    const top = document.elementFromPoint(window.innerWidth / 2, 80)
+    return top === el || el.contains(top)
+  })
+  expect(covered).toBe(true)
+})

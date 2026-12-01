@@ -3,6 +3,7 @@ import { Seat, SUIT_SYMBOL } from '../core/types'
 import { TrickPlay } from '../games/types'
 import type { TrickWinnerResolver } from '../core/trick'
 import { trickWinner as heartsTrickWinner } from '../games/hearts/rules'
+import { trickHintText } from '../trickHint'
 import { CardView } from './CardView'
 import './TrickArea.css'
 
@@ -22,6 +23,9 @@ interface Props {
   /** How long all 4 cards sit before scoop (from speed setting) */
   holdMs?: number
   resolveWinner?: TrickWinnerResolver
+  phase?: string
+  isYourTurn?: boolean
+  waitingName?: string
 }
 
 export function TrickArea({
@@ -32,6 +36,9 @@ export function TrickArea({
   hiddenCardIds,
   holdMs = 650,
   resolveWinner = heartsTrickWinner,
+  phase,
+  isYourTurn,
+  waitingName,
 }: Props) {
   const winnerSeat =
     plays.length > 0 && highlightWinner ? resolveWinner(plays) : null
@@ -52,6 +59,8 @@ export function TrickArea({
   }, [reveal, plays.length, winnerPos, holdMs, playIdsKey])
 
   const showCollect = Boolean(reveal && collecting && winnerPos)
+  const hint =
+    plays.length === 0 ? trickHintText({ phase, isYourTurn, waitingName }) : null
   const showWinnerPulse = Boolean(
     reveal && !collecting && plays.length === 4 && winnerSeat != null,
   )
@@ -69,10 +78,10 @@ export function TrickArea({
         .join(' ')}
     >
       <div className="trick__felt" data-trick-felt>
-        {plays.length === 0 && (
+        {hint && (
           <div className="trick__hint">
             <span className="trick__hint-icon">♠♥♦♣</span>
-            <span>Play a card</span>
+            <span>{hint}</span>
           </div>
         )}
 

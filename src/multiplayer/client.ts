@@ -1,10 +1,19 @@
 import { cleanDisplayName } from '../displayName'
+import { SEAT_HOLD_MS } from './seatHold'
 import {
   PROTOCOL_VERSION,
   ROOM_CLOSED_WS_CODE,
   type ClientMessage,
   type ServerMessage,
 } from './protocol'
+
+export type FatalKind = 'bad_code' | 'unreachable' | 'stopped' | 'update' | 'closed'
+
+export type RoomFatal = { kind: FatalKind; message: string }
+
+export const UNREACHABLE_MESSAGE = "Can't reach the table server. Check your connection."
+export const STOPPED_MESSAGE = 'Lost the table. Check your connection or join again from Home.'
+export const HIDDEN_REFRESH_MS = 20_000
 
 export type TransportFactory = (url: string) => WebSocket
 
@@ -20,7 +29,9 @@ export type RoomClient = {
   send(msg: ClientMessage): void
   subscribe(fn: (msg: ServerMessage) => void): () => void
   subscribeConnection(fn: (connected: boolean) => void): () => void
-  subscribeFatal(fn: (message: string) => void): () => void
+  subscribeFatal(fn: (fatal: RoomFatal) => void): () => void
+  /** One fresh attach after the client has stopped. */
+  retry(): void
   close(): void
 }
 
@@ -28,7 +39,6 @@ const WS_CONNECTING = 0
 const WS_OPEN = 1
 const WS_CLOSING = 2
 const WS_CLOSED = 3
-const MAX_RECONNECT_ATTEMPTS = 8
 const FIRST_JOIN_ATTEMPTS = 3
 
 /** Exponential backoff with jitter. The first retry waits at least one second. */
@@ -90,13 +100,16 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
   const transport = opts.transport ?? ((url: string) => new WebSocket(url))
   const listeners = new Set<(msg: ServerMessage) => void>()
   const connectionListeners = new Set<(connected: boolean) => void>()
-  const fatalListeners = new Set<(message: string) => void>()
+  const fatalListeners = new Set<(fatal: RoomFatal) => void>()
   let closed = false
   let ws: WebSocket | null = null
   let attempts = 0
   let everJoined = false
   let gaveUp = false
+  let lastFatal: RoomFatal | null = null
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+  let holdUntil = 0
+  let hiddenAt: number | null = null
   let token = opts.token ?? readStoredToken(opts.code)
 
   function emit(msg: ServerMessage): void {
@@ -114,27 +127,48 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     }
   }
 
-  function emitFatal(message: string): void {
-    for (const fn of fatalListeners) fn(message)
+  function emitFatal(fatal: RoomFatal): void {
+    for (const fn of fatalListeners) fn(fatal)
   }
 
-  function giveUp(message: string): void {
+  function giveUp(fatal: RoomFatal): void {
     if (gaveUp) return
     gaveUp = true
+    lastFatal = fatal
     clearReconnectTimer()
-    emitFatal(message)
+    emitFatal(fatal)
     emitConnection(false)
+  }
+
+  function tabVisible(): boolean {
+    if (typeof document === 'undefined') return true
+    return document.visibilityState === 'visible'
+  }
+
+  function browserOnline(): boolean {
+    if (typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean') return true
+    return navigator.onLine
+  }
+
+  function noteHold(): void {
+    if (everJoined && holdUntil === 0) holdUntil = Date.now() + SEAT_HOLD_MS
+  }
+
+  function holdExpired(): boolean {
+    return everJoined && holdUntil !== 0 && Date.now() >= holdUntil
   }
 
   function scheduleReconnect(): void {
     if (closed || gaveUp) return
-    attempts += 1
-    if (!everJoined && attempts >= FIRST_JOIN_ATTEMPTS) {
-      giveUp('No table with that code. Check the code or start a new one.')
+    noteHold()
+    if (holdExpired()) {
+      giveUp({ kind: 'stopped', message: STOPPED_MESSAGE })
       return
     }
-    if (everJoined && attempts >= MAX_RECONNECT_ATTEMPTS) {
-      giveUp('Lost the table. Check your connection or join again from Home.')
+    if (!tabVisible() || !browserOnline()) return
+    attempts += 1
+    if (!everJoined && attempts >= FIRST_JOIN_ATTEMPTS) {
+      giveUp({ kind: 'unreachable', message: UNREACHABLE_MESSAGE })
       return
     }
     token = token ?? readStoredToken(opts.code)
@@ -143,6 +177,11 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null
       if (closed || gaveUp) return
+      if (!tabVisible() || !browserOnline()) return
+      if (holdExpired()) {
+        giveUp({ kind: 'stopped', message: STOPPED_MESSAGE })
+        return
+      }
       attach(transport(opts.url))
     }, delay)
   }
@@ -156,6 +195,8 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       token = msg.token
       everJoined = true
       attempts = 0
+      holdUntil = 0
+      lastFatal = null
     }
     if (
       msg.type === 'error' &&
@@ -164,11 +205,13 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
         msg.code === 'update_required')
     ) {
       emit(msg)
-      giveUp(
-        msg.code === 'update_required'
-          ? 'Update available, tap to refresh.'
-          : msg.message || 'This table is closed.',
-      )
+      if (msg.code === 'update_required') {
+        giveUp({ kind: 'update', message: 'Update available, tap to refresh.' })
+      } else if (msg.code === 'room_not_found') {
+        giveUp({ kind: 'bad_code', message: msg.message || 'No table with that code.' })
+      } else {
+        giveUp({ kind: 'closed', message: msg.message || 'This table is closed.' })
+      }
       return
     }
     emit(msg)
@@ -192,6 +235,11 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
   }
 
   function attach(socket: WebSocket): void {
+    if (!everJoined && !browserOnline()) {
+      discardSocket(socket)
+      giveUp({ kind: 'unreachable', message: UNREACHABLE_MESSAGE })
+      return
+    }
     if (ws && ws !== socket) discardSocket(ws)
     ws = socket
     socket.onopen = () => {
@@ -206,23 +254,58 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       if (closed || gaveUp) return
       if (ws !== socket) return
       if (ev?.code === ROOM_CLOSED_WS_CODE) {
-        giveUp('This table is closed.')
+        giveUp({ kind: 'closed', message: 'This table is closed.' })
         return
       }
       scheduleReconnect()
     }
   }
 
+  function dropAndAttach(): void {
+    if (closed || gaveUp) return
+    clearReconnectTimer()
+    const current = ws
+    ws = null
+    if (current) discardSocket(current)
+    attach(transport(opts.url))
+  }
+
   function onVisibility(): void {
     if (closed || gaveUp) return
-    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return
+    if (!tabVisible()) {
+      hiddenAt = Date.now()
+      clearReconnectTimer()
+      return
+    }
+    const hiddenFor = hiddenAt == null ? 0 : Date.now() - hiddenAt
+    hiddenAt = null
+    if (hiddenFor >= HIDDEN_REFRESH_MS) {
+      dropAndAttach()
+      return
+    }
     if (ws && (ws.readyState === WS_OPEN || ws.readyState === WS_CONNECTING)) return
     if (reconnectTimer != null) return
+    if (!browserOnline()) return
     attach(transport(opts.url))
+  }
+
+  function onOffline(): void {
+    if (closed || gaveUp) return
+    clearReconnectTimer()
+    emitConnection(false)
+  }
+
+  function onOnline(): void {
+    if (closed || gaveUp || !tabVisible()) return
+    dropAndAttach()
   }
 
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', onVisibility)
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('offline', onOffline)
+    window.addEventListener('online', onOnline)
   }
 
   attach(transport(opts.url))
@@ -247,15 +330,29 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     },
     subscribeFatal(fn) {
       fatalListeners.add(fn)
+      if (lastFatal) fn(lastFatal)
       return () => {
         fatalListeners.delete(fn)
       }
+    },
+    retry() {
+      if (closed) return
+      gaveUp = false
+      lastFatal = null
+      attempts = 0
+      holdUntil = 0
+      clearReconnectTimer()
+      attach(transport(opts.url))
     },
     close() {
       closed = true
       clearReconnectTimer()
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibility)
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('offline', onOffline)
+        window.removeEventListener('online', onOnline)
       }
       ws?.close()
     },

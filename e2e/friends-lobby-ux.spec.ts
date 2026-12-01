@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { appVersionLabel } from './appVersion'
 
 async function box(page: Page, selector: string) {
   const rect = await page.locator(selector).first().boundingBox()
@@ -25,7 +26,7 @@ test.describe('friends lobby join and seats', () => {
   test('home stamp, unique names, one bad-code alert, and 44px seats', async ({ browser, page }) => {
     test.setTimeout(60_000)
     await page.goto('./')
-    await expect(page.locator('.home__version')).toContainText('v0.3.100')
+    await expect(page.locator('.home__version')).toContainText(appVersionLabel)
     await page.screenshot({ path: '/tmp/mp-ux-shots/pr1-home-390.png' })
 
     const codeField = page.getByLabel('Room code')

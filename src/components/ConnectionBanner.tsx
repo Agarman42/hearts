@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Seat } from '../core/types'
+import { fxTimeLow } from '../fx'
+import { isLowTime } from '../lowTime'
 import { awayLine, backLine, linkLine } from '../multiplayer/tableStatus'
 import './ConnectionBanner.css'
 
@@ -18,25 +20,53 @@ interface Props {
   onReplace?: () => void
   /** Set when reconnecting has stopped for good. */
   stopped?: string | null
+  onRetry?: () => void
+  onHome?: () => void
+  onRefresh?: () => void
 }
 
-export function TurnClockBanner({ until }: { until: number }) {
+export function TurnClockBanner({
+  until,
+  hapticsEnabled = false,
+}: {
+  until: number
+  hapticsEnabled?: boolean
+}) {
   const [now, setNow] = useState(() => Date.now())
+  const announced = useRef(false)
   useEffect(() => {
     const tick = () => setNow(Date.now())
     tick()
     const timer = window.setInterval(tick, 250)
     return () => window.clearInterval(timer)
   }, [until])
+  useEffect(() => {
+    announced.current = false
+  }, [until])
   const secs = Math.max(0, Math.ceil((until - now) / 1000))
+  const low = isLowTime(secs)
+  useEffect(() => {
+    if (!low || announced.current) return
+    announced.current = true
+    fxTimeLow({ hapticsEnabled })
+  }, [low, hapticsEnabled])
   const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
   return (
     <div
-      className="connection-banner connection-banner--clock"
+      className={
+        low
+          ? 'connection-banner connection-banner--clock connection-banner--low'
+          : 'connection-banner connection-banner--clock'
+      }
       role="timer"
       aria-label={`${secs} seconds left on this decision`}
     >
       <p className="connection-banner__text">Time left {clock}</p>
+      {low && (
+        <p className="connection-banner__low" aria-live="assertive">
+          10 seconds left.
+        </p>
+      )}
     </div>
   )
 }
@@ -48,6 +78,9 @@ export function ConnectionBanner({
   canReplace = false,
   onReplace,
   stopped = null,
+  onRetry,
+  onHome,
+  onRefresh,
 }: Props) {
   const [now, setNow] = useState(() => Date.now())
   const [back, setBack] = useState(false)
@@ -84,6 +117,21 @@ export function ConnectionBanner({
     return (
       <div className="connection-banner" role="alert">
         <p className="connection-banner__text">{stopped}</p>
+        {onRefresh && (
+          <button type="button" className="btn btn--primary" onClick={onRefresh}>
+            Refresh
+          </button>
+        )}
+        {onRetry && !onRefresh && (
+          <button type="button" className="btn btn--primary" onClick={onRetry}>
+            Try again
+          </button>
+        )}
+        {onHome && (
+          <button type="button" className="btn btn--ghost" onClick={onHome}>
+            Home
+          </button>
+        )}
       </div>
     )
   }

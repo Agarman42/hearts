@@ -19,6 +19,8 @@ import {
 } from '../passAndPlay'
 import { peekGoalTick } from '../goals'
 import { dailyShareText } from '../dailyResult'
+import { partnershipFinal } from '../matchEnd'
+import { FriendsFinalSheet } from './FriendsFinal'
 import { DailyShareNote, HostRematch } from './HostRematch'
 import { buildShareText, shareOrCopy, spadesHandRecapLines } from '../shareScore'
 import { Confetti } from './Confetti'
@@ -34,6 +36,8 @@ interface Props {
   /** Online: hide next-hand / rematch; server auto-advances recaps. */
   online?: boolean
   canRematch?: boolean
+  hostName?: string
+  hostAway?: boolean
   viewerSeat?: Seat
   onNextHand: () => void
   onShowMatchResults?: () => void
@@ -143,6 +147,8 @@ export function SpadesOverlay({
   humorMode = false,
   online = false,
   canRematch = false,
+  hostName = 'the host',
+  hostAway = false,
   viewerSeat,
   onNextHand,
   onShowMatchResults,
@@ -210,6 +216,35 @@ export function SpadesOverlay({
       })
     : []
   const goalTick = peekGoalTick()
+  const youSeat = viewerSeat ?? 0
+
+  if (online && (gameOver || matchEndingHand)) {
+    const yourTeamId = yourTeam
+    const sheet = partnershipFinal({
+      you: youSeat,
+      names: [
+        state.players[0].name,
+        state.players[1].name,
+        state.players[2].name,
+        state.players[3].name,
+      ],
+      yourScore: state.teamScores[yourTeamId],
+      theirScore: state.teamScores[yourTeamId === 'ns' ? 'ew' : 'ns'],
+      youWon: state.winner != null && state.winner === yourTeamId,
+    })
+    return (
+      <FriendsFinalSheet
+        className="overlay overlay--spades overlay--game-over"
+        sheet={sheet}
+        canRematch={canRematch}
+        hostName={hostName}
+        hostAway={hostAway}
+        onRematch={onNewGame}
+        onLeave={onHome}
+        lines={recapLines}
+      />
+    )
+  }
 
   return (
     <OverlayFrame

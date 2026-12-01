@@ -22,6 +22,11 @@ async function poke(page: Page) {
     await lock.first().click().catch(() => {})
     return
   }
+  const pick = page.locator('.spades-bid__pick').first()
+  if ((await pick.count()) > 0 && (await pick.isEnabled().catch(() => false))) {
+    await pick.click().catch(() => {})
+    return
+  }
   const bid = page.getByRole('button', { name: /^(Pass|Order up|Pick up|Clubs|Diamonds|Hearts|Spades|Alone|Go alone)$/ })
   if ((await bid.count()) > 0 && (await bid.first().isEnabled().catch(() => false))) {
     await bid.first().click().catch(() => {})
@@ -92,7 +97,7 @@ test('Spades and Euchre hand rows keep a 12px portrait gap', async ({ browser, p
       return top === el || el.contains(top)
     })
     expect(hit).toBe(true)
-    await expect(guest.getByText('Waiting for the host to start a rematch.')).toHaveCount(0)
+    await expect(guest.getByText(/Waiting for .+ to start a rematch/)).toHaveCount(0)
 
     await page.setViewportSize({ width: 1280, height: 800 })
     expect(await gap(page, row, name)).toBeGreaterThanOrEqual(12)

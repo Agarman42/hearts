@@ -5,6 +5,8 @@ import { humanWonHearts, isYourSeat, primaryHumanSeat, type PassPlayPrefs } from
 import { Avatar } from './Avatar'
 import { peekGoalTick } from '../goals'
 import { dailyShareText } from '../dailyResult'
+import { heartsFinal } from '../matchEnd'
+import { FriendsFinalSheet } from './FriendsFinal'
 import { DailyShareNote, HostRematch } from './HostRematch'
 import { moonResultSentence } from '../games/hearts/rules'
 import { buildShareText, heartsHandRecapLines, shareOrCopy } from '../shareScore'
@@ -18,6 +20,8 @@ interface Props {
   /** Online: hide next-hand / rematch; server auto-advances recaps. */
   online?: boolean
   canRematch?: boolean
+  hostName?: string
+  hostAway?: boolean
   viewerSeat?: Seat
   onNextHand: () => void
   onShowMatchResults?: () => void
@@ -41,6 +45,8 @@ export function Overlay({
   humorLine,
   online = false,
   canRematch = false,
+  hostName = 'the host',
+  hostAway = false,
   viewerSeat,
   skipRecaps = false,
   passPlay = { passAndPlay: false, humanSeats: { 0: true, 1: false, 2: false, 3: false } },
@@ -111,6 +117,37 @@ export function Overlay({
     moonShooter: state.moonShooter,
   })
   const goalTick = peekGoalTick()
+
+  if (online && (gameOver || matchEndingHand)) {
+    const sheet = heartsFinal({
+      names: [
+        state.players[0].name,
+        state.players[1].name,
+        state.players[2].name,
+        state.players[3].name,
+      ],
+      totals: [
+        state.players[0].totalScore,
+        state.players[1].totalScore,
+        state.players[2].totalScore,
+        state.players[3].totalScore,
+      ],
+      winner: state.winner,
+      you,
+    })
+    return (
+      <FriendsFinalSheet
+        className="overlay overlay--game-over"
+        sheet={sheet}
+        canRematch={canRematch}
+        hostName={hostName}
+        hostAway={hostAway}
+        onRematch={onNewGame}
+        onLeave={onHome}
+        lines={recapLines}
+      />
+    )
+  }
 
   return (
     <OverlayFrame

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Card } from '../core/types'
+import { passPrompt } from '../passPrompt'
 import { CardView } from './CardView'
 import './PassTray.css'
 
@@ -15,6 +16,8 @@ interface Props {
   activePlayerName?: string
   /** False when another human is passing — tray is view-only. */
   canInteract?: boolean
+  /** Friends table: the prompt is yours, not the engine turn. */
+  online?: boolean
   onConfirm: () => void
   onRemove?: (card: Card) => void
   nextSlotIndex?: number
@@ -166,22 +169,24 @@ export function PassTray({
   receivedFromName,
   activePlayerName,
   canInteract = true,
+  online = false,
   onConfirm,
   onRemove,
   nextSlotIndex,
 }: Props) {
   const ready = selected.length === passCount
-  const waiting = !canInteract && !receiving
   const slots = Array.from({ length: passCount }, (_, i) => selected[i] ?? null)
   const dirKey = direction in DIR_PHRASE ? direction : 'left'
 
-  const receiveBanner = (() => {
-    if (!receivedFromName) return 'Cards you received'
-    if (dirKey === 'across') return `From ${receivedFromName} · across`
-    if (dirKey === 'right') return `From ${receivedFromName} · on your left`
-    if (dirKey === 'left') return `From ${receivedFromName} · on your right`
-    return `From ${receivedFromName}`
-  })()
+  const banner = passPrompt({
+    online,
+    receiving: Boolean(receiving),
+    canInteract,
+    passCount,
+    direction,
+    activeName: activePlayerName,
+    receivedFromName,
+  })
 
   return (
     <div
@@ -207,15 +212,7 @@ export function PassTray({
         }`}
         role="status"
       >
-        {receiving
-          ? receiveBanner
-          : waiting && activePlayerName
-            ? `Waiting for ${activePlayerName} to pass`
-            : dirKey === 'hold'
-              ? 'Hold — no pass this hand'
-              : activePlayerName && canInteract
-                ? `${activePlayerName} — pass ${passCount} ${DIR_PHRASE[dirKey]}`
-                : `Pass ${passCount} ${DIR_PHRASE[dirKey]}`}
+        {banner}
       </div>
 
       {!receiving && <DirArrows dir={dirKey} />}
