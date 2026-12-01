@@ -6,7 +6,8 @@ Times are US Eastern. The live site is https://agarman42.github.io/hearts/. The 
 
 | When (ET) | Version | PR | Merge commit | What shipped | Live smoke |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 11:44 PM | 0.3.100 | #60 | | Friends tables tell the truth. Folds #59 and #58. Draft PR, not merged, not live. | |
+| 2026-12-01 11:30 AM | 0.3.101 | | | Word spaces stay open on banners, toasts, and the Spades bid line. A stopped table keeps the hand on screen. Draft PR, not merged, not live. | |
+| 2026-11-30 11:44 PM | 0.3.100 | #60 | 1cbe1c0120ae17c3fb42706c250e6d0cf68fb666 | Friends tables tell the truth. Folds #59 and #58. | Live was not smoked. |
 | 2026-10-26 2:48 PM | 0.3.99 | | | The match-end sheet sits above the table on a phone. Standings leave room between the portrait and the name. Hearts says solo vs computer. An away seat shows a Seat held pill, separate from Time left. | Draft only. Not merged and not deployed. Live site not smoked. |
 | 2026-10-26 12:50 PM | 0.3.98 | | | At the end of a friends match, everyone but the host is told to wait for the rematch. A moon says how the points move, and a daily share says it is score and streak only. | Draft only. Not merged and not deployed. Live site not smoked. |
 | 2026-10-26 12:45 PM | 0.3.97 | | | A second tap cannot play two cards. An away seat says it is held and that the computer may play. The next host is told when that role moves. | Draft only. Not merged and not deployed. Live site not smoked. |

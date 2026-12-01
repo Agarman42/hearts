@@ -254,7 +254,7 @@ export function submitBid(
     return { ...state, warning: 'Nil bids are disabled.' }
   }
   if (!nil && (bid < 1 || bid > 13)) {
-    return { ...state, warning: 'Bid must be 1–13 (or nil).' }
+    return { ...state, warning: 'Bid must be 1-13 (or nil).' }
   }
   if (nil || blindNil) {
     nil = true

@@ -148,7 +148,7 @@
   font-size: 26px;
   font-weight: 700;
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1.15;
   flex-shrink: 0;
 }
@@ -377,7 +377,7 @@
 .score-list__name {
   font-weight: 800;
   font-size: 16px;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -400,7 +400,7 @@
   font-variant-numeric: tabular-nums;
   min-width: 40px;
   text-align: right;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1;
 }
 
@@ -420,7 +420,7 @@
   font-variant-numeric: tabular-nums;
   min-width: 36px;
   text-align: right;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1;
 }
 

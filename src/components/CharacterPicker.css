@@ -60,7 +60,7 @@
   font-size: 22px;
   font-weight: 700;
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .char-sheet__sub {

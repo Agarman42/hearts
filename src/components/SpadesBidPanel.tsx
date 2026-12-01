@@ -58,8 +58,8 @@ export function SpadesBidPanel({
             : handRevealed && blindNilAllowed
               ? ' · blind nil is closed after peeking'
               : nilAllowed
-                ? ' · pick 1–13 or nil'
-                : ' · pick 1–13'}
+                ? ' · pick 1-13 or nil'
+                : ' · pick 1-13'}
         </p>
       </div>
 

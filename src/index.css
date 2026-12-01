@@ -26,7 +26,9 @@
   font-family: var(--font);
   line-height: 1.45;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  /* Negative tracking was closing the space between words at UI sizes. */
+  letter-spacing: 0;
+  word-spacing: 0.16em;
   color: var(--ink);
   background-color: var(--bg-void);
   font-synthesis: none;
@@ -42,7 +44,7 @@ h1,
 h2 {
   font-family: var(--font-display);
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 *,

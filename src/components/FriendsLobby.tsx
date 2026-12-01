@@ -473,7 +473,7 @@ export function FriendsLobby({
     const view = online.view
     const noop = () => {}
     return (
-      <>
+      <div className="friends-play">
       {banner}
       <FrozenTable frozen={online.fatal != null}>
       <Table
@@ -516,7 +516,7 @@ export function FriendsLobby({
           {watchingLine()}
         </p>
       )}
-      </>
+      </div>
     )
   }
 
@@ -524,7 +524,7 @@ export function FriendsLobby({
     const view = online.view
     const noop = () => {}
     return (
-      <>
+      <div className="friends-play">
       {banner}
       <FrozenTable frozen={online.fatal != null}>
       <SpadesTable
@@ -565,7 +565,7 @@ export function FriendsLobby({
           {watchingLine()}
         </p>
       )}
-      </>
+      </div>
     )
   }
 
@@ -573,7 +573,7 @@ export function FriendsLobby({
     const view = online.view
     const noop = () => {}
     return (
-      <>
+      <div className="friends-play">
       {banner}
       <FrozenTable frozen={online.fatal != null}>
       <EuchreTable
@@ -622,7 +622,7 @@ export function FriendsLobby({
           {watchingLine()}
         </p>
       )}
-      </>
+      </div>
     )
   }
 

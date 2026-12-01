@@ -88,7 +88,7 @@
   font-family: var(--font-display);
   font-size: 1.7rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   line-height: 1;
 }
 
@@ -614,4 +614,37 @@
     padding: 4px 6px;
     gap: 4px;
   }
+}
+
+/* The banner takes its own row. The table fills what is left, so the hand stays on screen. */
+.friends-play {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  height: 100svh;
+  height: var(--app-height, 100svh);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.friends-play > .table-frozen {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.friends-play .table-screen {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+}
+
+.friends-play .connection-banner {
+  position: relative;
+  top: auto;
+  flex: 0 0 auto;
 }

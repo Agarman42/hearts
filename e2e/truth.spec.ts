@@ -91,6 +91,35 @@ test('a Hearts guest reads their own pass, not the host name', async ({ browser,
   expect(blocked).toBe(true)
   expect(sent.slice(before).filter((payload) => payload.includes('game_action'))).toEqual([])
   await expect(page.locator('.hand__slot--picked-up')).toHaveCount(0)
+
+  const view = page.viewportSize()
+  expect(view?.width).toBe(390)
+  const bannerBox = await stoppedBanner.boundingBox()
+  const handBox = await page.locator('.table-hand').boundingBox()
+  const slotBox = await slot.boundingBox()
+  expect(bannerBox).not.toBeNull()
+  expect(handBox).not.toBeNull()
+  expect(slotBox).not.toBeNull()
+  expect(bannerBox!.y + bannerBox!.height).toBeLessThanOrEqual(handBox!.y + 0.5)
+  expect(bannerBox!.y + bannerBox!.height).toBeLessThanOrEqual(slotBox!.y + 0.5)
+  expect(handBox!.y + handBox!.height).toBeLessThanOrEqual((view?.height ?? 844) + 1)
+  expect(slotBox!.y + slotBox!.height).toBeLessThanOrEqual((view?.height ?? 844) + 1)
+  expect(handBox!.height).toBeGreaterThan(48)
+  for (const name of ['Try again', 'Home']) {
+    const button = stoppedBanner.getByRole('button', { name })
+    await expect(button).toBeVisible()
+    await expect(button).toBeEnabled()
+    const box = await button.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.height).toBeGreaterThanOrEqual(44)
+    expect(box!.width).toBeGreaterThanOrEqual(44)
+    expect(box!.y).toBeGreaterThanOrEqual(0)
+    expect(box!.y + box!.height).toBeLessThanOrEqual((view?.height ?? 844) + 1)
+  }
+  const fits = await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+  )
+  expect(fits).toBe(true)
   await joined.ctx.close()
 })
 
@@ -151,6 +180,25 @@ test('Spades lock in stays off until a bid is picked', async ({ page }) => {
   if (await look.isVisible().catch(() => false)) await look.click()
   await expect(lock).toBeVisible()
   await expect(lock).toBeDisabled()
+  const sub = page.locator('.spades-bid__sub')
+  await expect(sub).toBeVisible()
+  const spacing = await sub.evaluate((el) => {
+    const style = getComputedStyle(el)
+    return {
+      letter: style.letterSpacing,
+      word: Number.parseFloat(style.wordSpacing),
+      text: el.textContent ?? '',
+    }
+  })
+  expect(spacing.text).toMatch(/Partner \S+/)
+  if (spacing.text.includes('pick')) {
+    expect(spacing.text).toMatch(/pick 1-13/)
+    expect(spacing.text).toMatch(/ or /)
+  }
+  expect(spacing.letter === 'normal' || Number.parseFloat(spacing.letter) >= 0).toBe(true)
+  expect(spacing.word).toBeGreaterThan(1)
+  const bodyWord = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.body).wordSpacing))
+  expect(bodyWord).toBeGreaterThan(1)
   await page.locator('.spades-bid__pick').first().click()
   await expect(page.getByRole('button', { name: 'Lock in 1' })).toBeEnabled()
 })
