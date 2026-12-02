@@ -22,7 +22,7 @@ interface Props {
 
 const DIFF_LABEL = {
   easy: 'Easy',
-  medium: 'Med',
+  medium: 'Medium',
   hard: 'Hard',
 }
 

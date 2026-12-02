@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { appVersionLabel } from './appVersion'
+import { checkFeltAtSizes } from './lobbyFelt'
 
 async function box(page: Page, selector: string) {
   const rect = await page.locator(selector).first().boundingBox()
@@ -34,6 +35,8 @@ test.describe('friends lobby join and seats', () => {
     await expect(codeField).toHaveAttribute('enterkeyhint', 'go')
 
     const code = await host(page, 'Hearts', 'Ada')
+    await checkFeltAtSizes(page)
+    await page.setViewportSize({ width: 390, height: 844 })
     const share = page.getByRole('button', { name: 'Share' })
     await expect(share).toHaveClass(/btn--primary/)
     const shareBox = await share.boundingBox()
@@ -98,6 +101,8 @@ test.describe('friends lobby join and seats', () => {
 
   test('partner buttons are 44px and a desktop lobby does not overflow', async ({ browser, page }) => {
     const code = await host(page, 'Euchre', 'Ada')
+    await checkFeltAtSizes(page)
+    await page.setViewportSize({ width: 390, height: 844 })
     const guest = await browser.newContext({ viewport: { width: 390, height: 844 } })
     const guestPage = await guest.newPage()
     await guestPage.goto(`./?room=${code}&game=euchre`)
@@ -130,6 +135,8 @@ test.describe('friends lobby join and seats', () => {
 
   test('a spades guest sees the partner line and a computer seat', async ({ browser, page }) => {
     const code = await host(page, 'Spades', 'Ada')
+    await checkFeltAtSizes(page)
+    await page.setViewportSize({ width: 390, height: 844 })
     await expect(page.getByText('Computer').first()).toBeVisible()
     const guest = await browser.newContext({ viewport: { width: 1280, height: 800 } })
     const guestPage = await guest.newPage()
