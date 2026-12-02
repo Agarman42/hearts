@@ -644,6 +644,39 @@
   }
 }
 
+/*
+ * Phone Spades and Euchre. The partner line used the last spare under
+ * Deal now at 390x844. Tighten the code card, the felt, and the chairs.
+ * Seat buttons sit in the open middle so Waiting for the host stays on screen.
+ */
+@media (max-width: 799px) and (max-height: 900px) {
+  .friends-lobby__stage:has(.friends-lobby__partners) .friends-lobby__code-card {
+    padding: 4px 12px;
+  }
+
+  .friends-lobby__stage:has(.friends-lobby__partners) .friends-lobby__code {
+    margin: 0 0 4px;
+  }
+
+  .friends-lobby__stage:has(.friends-lobby__partners) .friends-lobby__felt {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .friends-lobby__stage:has(.friends-lobby__partners) .friends-lobby__chair {
+    padding: 4px 6px;
+  }
+
+  .friends-lobby__rel {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 50%;
+    width: min(9.5rem, 38%);
+    transform: translate(-50%, -50%);
+  }
+}
+
 /* The banner takes its own row. The table fills what is left, so the hand stays on screen. */
 .friends-play {
   display: flex;
