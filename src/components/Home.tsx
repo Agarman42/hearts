@@ -23,7 +23,6 @@ import { ensureTurnNotifications } from '../hooks/useYourTurnNudge'
 import { EuchreNight } from './EuchreNight'
 import { HomeCardFan } from './HomeCardFan'
 import { PwaInstallTip } from './PwaInstallTip'
-import { PwaUpdateTip } from './PwaUpdateTip'
 import './Home.css'
 
 interface Props {
@@ -657,7 +656,6 @@ export function Home({
             </button>
           )}
 
-          <PwaUpdateTip />
           <PwaInstallTip />
         </div>
       </main>

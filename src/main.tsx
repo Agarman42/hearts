@@ -4,7 +4,7 @@ import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { publicUrl } from './assetUrl'
 import { initPwaInstallListeners } from './pwaInstall'
-import { watchPwaUpdates } from './pwaUpdate'
+import { watchDeployedVersion, watchPwaUpdates } from './pwaUpdate'
 import { installViewportHeight } from './viewport'
 import './index.css'
 
@@ -25,6 +25,8 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>,
 )
+
+watchDeployedVersion()
 
 // Tiny SW so Chromium treats this as installable. Skip in dev — stale SW cache
 // can serve broken bundles and cause a black screen on refresh.

@@ -187,6 +187,16 @@
   min-height: 0;
 }
 
+/* The YOU bar leaves this row at the end of a hand. Keep the row or the trick drops. */
+@media (max-width: 799px) {
+  .table-screen--spades:not(.table-screen--bidding) .table-grid__south {
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    overflow: visible;
+  }
+}
+
 .drama-banner--celebrate {
   min-width: min(300px, calc(100vw - 24px));
   max-width: min(400px, calc(100vw - 16px));
@@ -557,6 +567,25 @@
   padding: 0.55rem 1rem;
   font-size: 0.92rem;
   color: rgba(255, 255, 255, 0.82);
+}
+
+/* Same slot as Euchre: a wrapping bid or turn line must not shove the trick. */
+.table-screen--spades:not(.table-screen--bidding) .table-grid__center > .spades-status {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: 0.15rem;
+  z-index: 2;
+  margin: 0;
+  height: 1.15rem;
+  min-height: 1.15rem;
+  max-height: 1.15rem;
+  line-height: 1.15rem;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 
 .spades-status--turn {

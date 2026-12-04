@@ -170,9 +170,81 @@
   padding-bottom: 0.35rem;
 }
 
+/*
+ * Play status is a fixed slot. It used to sit in the end-aligned
+ * center, so a new line or a vanished line slid the trick.
+ */
+.table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center {
+  padding-bottom: 1.9rem;
+}
+
+.table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: 0.2rem;
+  z-index: 2;
+  margin: 0;
+  height: 1.15rem;
+  min-height: 1.15rem;
+  max-height: 1.15rem;
+  line-height: 1.15rem;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
 .table-screen--euchre .table-grid__center .trick {
   margin-top: 1.1rem;
   transform: translateY(14px);
+}
+
+/* Phone play: one constant lift so the south card clears the YOU bar. */
+@media (max-width: 799px) {
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick {
+    transform: translateY(-62px);
+  }
+
+  /*
+   * The fan is taller than the rail, so an in-flow YOU bar was pushed up
+   * onto the trick. Pin the bar to the top of the rail.
+   */
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand {
+    position: relative;
+  }
+
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
+    pointer-events: auto;
+  }
+
+  /*
+   * Undo and Your turn sit above the YOU bar. Stacking them in the rail
+   * covered the hand on a short phone.
+   */
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .your-turn-banner,
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 4px);
+    margin: 0;
+    transform: translateX(-50%);
+    animation: none;
+  }
+
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
+    bottom: calc(100% + 38px);
+  }
 }
 
 .table-screen--euchre .spades-status {
@@ -742,7 +814,7 @@
     grid-template-areas:
       'north north north north'
       'west center stage east';
-    align-content: start;
+    align-content: end;
     align-items: center;
     overflow: visible;
   }

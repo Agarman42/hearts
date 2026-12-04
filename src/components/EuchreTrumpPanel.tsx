@@ -44,11 +44,21 @@ export function EuchreTrumpPanel({
         {round === 1 ? 'Round 1' : 'Round 2'}
       </p>
       <h2 className="euchre-trump__title">
-        {!canPass
-          ? 'Stick the dealer'
-          : round === 1 && upcardSuit
-            ? `${orderLabel} ${SUIT_SYMBOL[upcardSuit]}?`
-            : 'Name trump'}
+        {!canPass ? (
+          'Stick the dealer'
+        ) : round === 1 && upcardSuit ? (
+          <>
+            {orderLabel}{' '}
+            <span className={`euchre-trump__suit-btn--${SUIT_COLOR[upcardSuit]}`}>
+              <span className="euchre-trump__suit-symbol" aria-hidden>
+                {SUIT_SYMBOL[upcardSuit]}
+              </span>
+            </span>
+            ?
+          </>
+        ) : (
+          'Name trump'
+        )}
       </h2>
       <div className="euchre-trump__actions">
         {round === 1 && canOrder && onOrderUp && (
