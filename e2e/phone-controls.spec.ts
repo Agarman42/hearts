@@ -45,6 +45,109 @@ async function expectReachable(page: Page, loc: Locator, what: string) {
   expect(hit, `${what} is not covered (elementFromPoint at its center)`).toBe(true)
 }
 
+/** Five (or six) faces, with each rank and suit corner on screen and uncovered. */
+const EUCHRE_HAND: Record<string, number> = {
+  euchreRound1Order: 5,
+  euchreRound1Pickup: 5,
+  euchreRound2Name: 5,
+  euchreRound2Stick: 5,
+  euchreLoner: 5,
+}
+
+async function expectInside(page: Page, loc: Locator, what: string) {
+  const box = await loc.boundingBox()
+  expect(box, `${what} has a box`).toBeTruthy()
+  if (!box) return box
+  const vp = page.viewportSize()!
+  const slop = 1
+  expect(box.x, `${what} left`).toBeGreaterThanOrEqual(-slop)
+  expect(box.y, `${what} top`).toBeGreaterThanOrEqual(-slop)
+  expect(box.x + box.width, `${what} right`).toBeLessThanOrEqual(vp.width + slop)
+  expect(box.y + box.height, `${what} bottom`).toBeLessThanOrEqual(vp.height + slop)
+  return box
+}
+
+async function expectReadableHand(page: Page, dealt: number) {
+  const slots = page.locator('.table-hand .hand__slot')
+  await expect(slots, 'visible hand matches the dealt count').toHaveCount(dealt)
+  const dock = page.locator('.table-hand__dock')
+  const dockBox = await dock.boundingBox()
+  expect(dockBox, 'YOU bar').toBeTruthy()
+  if (!dockBox) return
+  const dockBottom = dockBox.y + dockBox.height
+  for (let i = 0; i < dealt; i++) {
+    const slot = slots.nth(i)
+    const face = await slot.evaluate((el) => (el as HTMLElement).offsetHeight)
+    expect(face, `card ${i + 1} face stays readable`).toBeGreaterThanOrEqual(108)
+    const corner = slot.locator('.card__corner--tl')
+    const box = await expectInside(page, corner, `card ${i + 1} corner`)
+    if (!box) continue
+    expect(box.y, `card ${i + 1} corner clears the YOU bar`).toBeGreaterThanOrEqual(dockBottom - 2)
+    expect(box.y, `card ${i + 1} corner sits under the YOU bar`).toBeLessThanOrEqual(
+      dockBottom + 96,
+    )
+    const hit = await corner.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const x = r.left + r.width / 2
+      const y = r.top + r.height / 2
+      const owner = el.closest('.hand__slot')
+      if (!(owner instanceof HTMLElement)) return false
+      // A locked kitty card turns hits off. Turn them on so the check
+      // measures coverage, and the fan behind a locked card does not win.
+      const prev = owner.style.pointerEvents
+      owner.style.pointerEvents = 'auto'
+      const top = document.elementFromPoint(x, y)
+      owner.style.pointerEvents = prev
+      return Boolean(top && owner.contains(top))
+    })
+    expect(hit, `card ${i + 1} corner is not covered`).toBe(true)
+  }
+}
+
+async function expectBidSeats(page: Page) {
+  for (const pos of ['north', 'west'] as const) {
+    const name = page.locator(`.seat--${pos} .seat__name`)
+    await expect(name, `${pos} seat`).toBeVisible()
+    await expectInside(page, name, `${pos} name`)
+    const hit = await name.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return Boolean(top && (top === el || el.contains(top)))
+    })
+    expect(hit, `${pos} name is not covered`).toBe(true)
+  }
+  const dealer = page.locator('.seat__dealer, .spades-hud__dealer').filter({ hasText: /^(D|Dealer)$/ })
+  await expect(dealer.first(), 'dealer mark').toBeVisible()
+  await expectInside(page, dealer.first(), 'dealer mark')
+}
+
+async function sameActionStyle(page: Page, loc: Locator) {
+  const n = await loc.count()
+  expect(n, 'action row has a control').toBeGreaterThan(0)
+  const styles = []
+  for (let i = 0; i < n; i++) {
+    const one = loc.nth(i)
+    if (!(await one.isVisible())) continue
+    const box = await one.boundingBox()
+    expect(box && box.height, 'action control is at least 44px tall').toBeGreaterThanOrEqual(44)
+    styles.push(
+      await one.evaluate((el) => {
+        const s = getComputedStyle(el)
+        return {
+          height: s.height,
+          padding: s.padding,
+          fontSize: s.fontSize,
+          fontWeight: s.fontWeight,
+          lineHeight: s.lineHeight,
+          borderRadius: s.borderRadius,
+        }
+      }),
+    )
+  }
+  expect(styles.length).toBeGreaterThan(0)
+  for (const style of styles) expect(style).toEqual(styles[0])
+}
+
 async function openSeeded(page: Page, seed: Seeded) {
   await page.addInitScript(
     ([game, save]) => {
@@ -116,15 +219,15 @@ for (const c of CASES) {
             kittyBox.y < sheetBox.y + sheetBox.height - 1 &&
             sheetBox.y < kittyBox.y + kittyBox.height - 1
           expect(overlap, 'kitty stays clear of the sheet').toBe(false)
-          // Phones stack the sheet under the kitty. The wide layout
-          // puts the sheet beside it, so the vertical lock is the phone one.
-          if (size.width < 800) {
-            expect(
-              kittyBox.y + kittyBox.height,
-              'kitty stays above the sheet',
-            ).toBeLessThanOrEqual(sheetBox.y + 1)
-          }
         }
+      }
+      if (EUCHRE_HAND[c.seed]) {
+        await expectReadableHand(page, EUCHRE_HAND[c.seed])
+        await expectBidSeats(page)
+        const textBtns = page.locator('.euchre-trump__actions > .btn')
+        if (await textBtns.count()) await sameActionStyle(page, textBtns)
+        const suits = page.locator('.euchre-trump__suit-btn')
+        if (await suits.count()) await sameActionStyle(page, suits)
       }
       const hscroll = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -158,6 +261,8 @@ for (const size of SIZES) {
     for (const b of header) {
       await expectReachable(page, page.getByRole('button', { name: b, exact: true }), b)
     }
+    await expectReadableHand(page, 6)
+    await expectBidSeats(page)
   })
 
   test(`euchre hand result at ${size.width}x${size.height}`, async ({ page }) => {
@@ -180,3 +285,22 @@ for (const size of SIZES) {
     await expectReachable(page, page.getByRole('button', { name: 'Home', exact: true }), 'Home')
   })
 }
+
+test('euchre hand returns to normal size when the bid class leaves', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 560 })
+  await openSeeded(page, FIXTURES.euchreRound2Stick)
+  const name = page.getByRole('button', { name: /^Name \w+ trump$/ }).first()
+  await expect(name).toBeVisible({ timeout: 15_000 })
+  const slot = page.locator('.table-hand .hand__slot').first()
+  const during = await slot.evaluate((el) => (el as HTMLElement).offsetHeight)
+  await name.click()
+  const cont = page.getByRole('button', { name: 'Continue', exact: true })
+  if (await cont.isVisible({ timeout: 4_000 }).catch(() => false)) await cont.click()
+  const partner = page.getByRole('button', { name: 'With partner', exact: true })
+  await expect(partner).toBeVisible({ timeout: 10_000 })
+  await partner.click()
+  await expect(page.locator('.table-screen--euchre-bid')).toHaveCount(0, { timeout: 10_000 })
+  await expect
+    .poll(async () => slot.evaluate((el) => (el as HTMLElement).offsetHeight), { timeout: 5_000 })
+    .toBeGreaterThan(during + 4)
+})

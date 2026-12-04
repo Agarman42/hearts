@@ -988,12 +988,32 @@
   }
 
   .table-screen--euchre-bid .euchre-trump__actions .btn.btn--lg {
-    flex: 1 1 0;
+    flex: 1 1 72px;
     height: 44px;
     min-height: 44px;
     max-height: 44px;
+    min-width: 44px;
     padding: 0 8px;
     line-height: 1.1;
     white-space: nowrap;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__suit-btn {
+    flex: 1 1 72px;
+    min-width: 44px;
+  }
+
+  /* The question lives on the sheet. Keep the kitty label inside its column and above the card. */
+  .table-screen--euchre-bid .euchre-kitty--center-stage {
+    max-width: 84px;
+    gap: 6px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
+    white-space: normal;
+    max-width: 80px;
+    text-align: center;
+    line-height: 1.15;
+    font-size: 0.58rem;
   }
 }
