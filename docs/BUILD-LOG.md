@@ -6,6 +6,7 @@ Times are US Eastern. The live site is https://agarman42.github.io/hearts/. The 
 
 | When (ET) | Version | PR | Merge commit | What shipped | Live smoke |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 5:16 PM | 0.3.105 | #65 | | The trick stays put during a phone hand. The Euchre bid sheet, Hearts pass label, and played cards sit clear of the bars, and an update notice appears when version.json is newer. | Not smoked. Adam approves the merge. |
 | 2026-12-04 1:46 PM | 0.3.104 | #64 | | Euchre Order up, Pass, Pick up, Name trump and Go alone stay on screen on phones, and the hand stays readable under the YOU bar with Angie, Scott, and the dealer mark still visible. A browser test guards the buttons, the hand corners, and the hand growing again after the bid. | Not smoked. Adam approves the merge. |
 | 2026-12-01 5:05 PM | 0.3.103 | #63 | `b37de67a5bfb0223d1bbeb27d69125a7a571fddf` | Lobby chairs stay fully on the felt, and at 1280x800 Deal now and Waiting for the host stay on screen. At 390x844 the Spades and Euchre partner line leaves Deal now and Waiting for the host on screen. The Euchre order sheet leaves the kitty card in view, and the computer badge reads Medium. Merged as b37de67 (PR #63). That release hid the Euchre bid buttons on phones. | |
 | 2026-12-01 2:04 PM | 0.3.102 | #62 | f55cdf909fa7ff5bbaa827490cc47708bffdc8e2 | The 0.3.101 log row records the merge. Player-facing dashes become plain punctuation. | |
