@@ -95,7 +95,15 @@ export function Hand({
     const measure = () => {
       const raw = document.documentElement.getAttribute('data-card-size')
       const size: HandFanSize = raw === 'small' || raw === 'large' ? raw : 'medium'
-      const next = layoutHandFan(el.clientWidth, cards.length, Boolean(passMode), size)
+      const bidding = Boolean(el.closest('.table-screen--euchre-bid'))
+      const maxCardH = bidding ? Math.floor(window.innerHeight * 0.16) : undefined
+      const next = layoutHandFan(
+        el.clientWidth,
+        cards.length,
+        Boolean(passMode),
+        size,
+        maxCardH,
+      )
       setLayout({ cardW: next.cardW, step: next.step, cardH: next.cardH })
     }
 

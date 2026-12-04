@@ -34,6 +34,17 @@ describe('layoutHandFan', () => {
     expect(layout.fanWidth).toBeLessThanOrEqual(390)
   })
 
+  it('caps card height when a short Euchre bid screen passes a max', () => {
+    const open = layoutHandFan(375, 5, false)
+    const maxCardH = Math.floor(560 * 0.16)
+    const capped = layoutHandFan(375, 5, false, 'medium', maxCardH)
+    expect(open.cardH).toBeGreaterThan(maxCardH)
+    expect(capped.cardH).toBeLessThanOrEqual(maxCardH)
+    expect(capped.cardW).toBeLessThan(open.cardW)
+    const overhang = Math.sin(handFanTiltRad(5)) * capped.cardH
+    expect(capped.fanWidth + overhang * 2).toBeLessThanOrEqual(375.5)
+  })
+
   it('keeps a short hand inside the rail after the end cards tilt', () => {
     for (const count of [5, 7, 9]) {
       for (const width of [360, 390, 430]) {

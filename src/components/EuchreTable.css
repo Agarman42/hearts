@@ -672,3 +672,60 @@
     padding-bottom: 0;
   }
 }
+
+/* Short phones. Loner and dealer discard have no kitty, so the empty
+ * middle row pushed those sheets under the hand. Park them between the
+ * side seats. Order, pick up, and name trump keep the kitty row. */
+@media (max-height: 800px) and (max-width: 799px) {
+  .table-screen--euchre-loner .table-grid,
+  .table-screen--euchre-discard .table-grid {
+    grid-template-rows: auto minmax(min-content, 1fr);
+    grid-template-areas:
+      'north north north'
+      'west stage east';
+  }
+
+  .table-screen--euchre-loner .table-grid__center,
+  .table-screen--euchre-discard .table-grid__center {
+    display: none;
+  }
+
+  .table-screen--euchre-loner .euchre-table-stage,
+  .table-screen--euchre-discard .euchre-table-stage {
+    width: 100%;
+    align-self: center;
+    overflow: visible;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+
+  .table-screen--euchre-bid .table-hand {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  /* Side "Medium" chips stay on Spades and on a tall phone. During a short
+     Euchre bid they make the side seats taller than the kitty row. */
+  .table-screen--euchre-bid .seat--west .seat__diff,
+  .table-screen--euchre-bid .seat--east .seat__diff {
+    display: none;
+  }
+}
+
+/* 375x560: the 28px rail pad pushed the sheet past the grid and cut the
+ * bottom of the 44px buttons. The cards sit closer to the screen edge. */
+@media (max-height: 600px) and (max-width: 799px) {
+  .table-screen--euchre-bid .table-hand {
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 4px;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

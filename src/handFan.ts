@@ -42,6 +42,7 @@ export function layoutHandFan(
   count: number,
   passMode: boolean,
   size: HandFanSize = 'medium',
+  maxCardH?: number,
 ): HandFanLayout {
   const n = Math.max(count, 0)
   if (n === 0) return { cardW: 0, step: 0, cardH: 0, fanWidth: 0 }
@@ -99,6 +100,15 @@ export function layoutHandFan(
       cardH = Math.round(cardW * 1.42)
       fanWidth = n === 1 ? cardW : cardW + (n - 1) * step
     }
+  }
+  // A Euchre bid sheet on a short phone asks for a shorter face so the
+  // Pass row stays above the rail. Width-only layout ignores that budget.
+  if (maxCardH != null && maxCardH > 0 && cardH > maxCardH) {
+    const scale = maxCardH / cardH
+    cardW = Math.round(cardW * scale * 10) / 10
+    step = Math.round(step * scale * 10) / 10
+    cardH = Math.min(maxCardH, Math.round(cardW * 1.42))
+    fanWidth = n === 1 ? cardW : cardW + (n - 1) * step
   }
   return { cardW, step, cardH, fanWidth }
 }
