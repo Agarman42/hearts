@@ -672,3 +672,130 @@
     padding-bottom: 0;
   }
 }
+
+/* Short phones. Loner and dealer discard have no kitty, so the empty
+ * middle row pushed those sheets under the hand. Park them between the
+ * side seats. Order, pick up, and name trump keep the kitty row. */
+@media (max-height: 800px) and (max-width: 799px) {
+  .table-screen--euchre-loner .table-grid,
+  .table-screen--euchre-discard .table-grid {
+    grid-template-rows: auto minmax(min-content, 1fr);
+    grid-template-areas:
+      'north north north'
+      'west stage east';
+  }
+
+  .table-screen--euchre-loner .table-grid__center,
+  .table-screen--euchre-discard .table-grid__center {
+    display: none;
+  }
+
+  .table-screen--euchre-loner .euchre-table-stage,
+  .table-screen--euchre-discard .euchre-table-stage {
+    width: 100%;
+    align-self: center;
+    overflow: visible;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+
+  .table-screen--euchre-bid .table-hand {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  /* Side "Medium" chips stay on Spades and on a tall phone. During a short
+     Euchre bid they make the side seats taller than the kitty row. */
+  .table-screen--euchre-bid .seat--west .seat__diff,
+  .table-screen--euchre-bid .seat--east .seat__diff {
+    display: none;
+  }
+}
+
+/* 375x560: the 28px rail pad pushed the sheet past the grid and cut the
+ * bottom of the 44px buttons. The cards sit closer to the screen edge. */
+@media (max-height: 600px) and (max-width: 799px) {
+  .table-screen--euchre-bid .table-hand {
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 4px;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+/*
+ * Phone bid: kitty and the sheet share one row, and the rows stay
+ * content-sized. A 1fr kitty row was eating the viewport, so the fan
+ * was clipped under the screen and the side seats collapsed.
+ */
+@media (max-height: 800px) and (max-width: 799px) {
+  .table-screen--euchre-bid .table-grid {
+    grid-template-columns: minmax(48px, max-content) minmax(64px, max-content) minmax(0, 1fr) minmax(48px, max-content);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'north north north north'
+      'west center stage east';
+    align-content: start;
+    align-items: center;
+    overflow: visible;
+  }
+
+  .table-screen--euchre-loner .table-grid,
+  .table-screen--euchre-discard .table-grid {
+    grid-template-columns: minmax(48px, max-content) minmax(0, 1fr) minmax(48px, max-content);
+    grid-template-areas:
+      'north north north'
+      'west stage east';
+  }
+
+  .table-screen--euchre-bid .table-grid__north,
+  .table-screen--euchre-bid .table-grid__west,
+  .table-screen--euchre-bid .table-grid__east,
+  .table-screen--euchre-bid .table-grid__center,
+  .table-screen--euchre-bid .euchre-table-stage {
+    min-height: min-content;
+    min-width: 0;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    width: 100%;
+    max-width: none;
+    align-self: center;
+    justify-self: stretch;
+    overflow: visible;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .table-screen--euchre-bid .table-grid__center {
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .table-screen--euchre-bid .seat--west,
+  .table-screen--euchre-bid .seat--east {
+    width: 58px;
+    max-width: 58px;
+    padding: 4px 3px;
+  }
+
+  .table-screen--euchre-bid .seat--west .avatar--sm,
+  .table-screen--euchre-bid .seat--east .avatar--sm,
+  .table-screen--euchre-bid .seat--north .avatar,
+  .table-screen--euchre-bid .seat--north .avatar--lg {
+    --avatar-size: 36px;
+    --avatar-emoji: 16px;
+  }
+
+  .table-screen--euchre-bid .seat--west .seat__score-line,
+  .table-screen--euchre-bid .seat--east .seat__score-line {
+    display: none;
+  }
+}

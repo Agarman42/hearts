@@ -95,7 +95,19 @@ export function Hand({
     const measure = () => {
       const raw = document.documentElement.getAttribute('data-card-size')
       const size: HandFanSize = raw === 'small' || raw === 'large' ? raw : 'medium'
-      const next = layoutHandFan(el.clientWidth, cards.length, Boolean(passMode), size)
+      const bidding = Boolean(el.closest('.table-screen--euchre-bid'))
+      // Readable floor while the bid sheet is up. It stays under a normal
+      // five-card fan so the hand can grow once that class leaves.
+      const maxCardH = bidding
+        ? Math.max(136, Math.floor(window.innerHeight * 0.16))
+        : undefined
+      const next = layoutHandFan(
+        el.clientWidth,
+        cards.length,
+        Boolean(passMode),
+        size,
+        maxCardH,
+      )
       setLayout({ cardW: next.cardW, step: next.step, cardH: next.cardH })
     }
 
@@ -107,6 +119,13 @@ export function Hand({
       attributes: true,
       attributeFilter: ['data-card-size'],
     })
+    const screen = el.closest('.table-screen')
+    if (screen) {
+      mo.observe(screen, {
+        attributes: true,
+        attributeFilter: ['class'],
+      })
+    }
     window.addEventListener('resize', measure)
     return () => {
       ro.disconnect()
@@ -372,7 +391,7 @@ export function Hand({
                   left,
                   width: layout.cardW,
                   height: layout.cardH,
-                  zIndex: dragging ? 50 : highlighted ? 42 : i + 1,
+                  zIndex: dragging ? 50 : i + 1,
                   transform: dragging
                     ? `translate3d(${dragTx}px, ${dragTy}px, 0) translateY(${lift}px) rotate(${rotate * 0.2}deg) scale(1.08)`
                     : highlighted

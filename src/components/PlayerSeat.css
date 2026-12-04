@@ -924,6 +924,11 @@
     font-size: 13px;
   }
 
+  .seat--west .seat__diff,
+  .seat--east .seat__diff {
+    display: none;
+  }
+
   .seat--west .seat__score-label,
   .seat--east .seat__score-label {
     display: none;

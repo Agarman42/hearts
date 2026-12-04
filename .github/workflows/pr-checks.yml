@@ -1,0 +1,35 @@
+# Runs on every pull request. No deploy, no secrets. deploy.yml only runs on a push to main,
+# so before this file a PR had no CI at all and the browser tests only ran after the merge.
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_WS_URL: ws://127.0.0.1:8799
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests against the local Worker
+        env:
+          VITE_WS_URL: ws://127.0.0.1:8799
+        run: npm run test:e2e

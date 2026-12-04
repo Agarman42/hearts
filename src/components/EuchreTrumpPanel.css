@@ -816,6 +816,101 @@
   }
 }
 
+/*
+ * Short phones: one row of actions, a smaller kitty, no Round eyebrow.
+ * The kitty row stays min-content, so the sheet still cannot cover the card.
+ * 44px is the minimum tap size. Comes after the 600px rules so it wins.
+ */
+@media (max-height: 800px) and (max-width: 799px) {
+  .table-screen--euchre-bid .euchre-trump {
+    padding: 6px 10px 8px;
+    gap: 4px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__eyebrow {
+    display: none;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__title {
+    font-size: 0.95rem;
+    line-height: 1.15;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__hint,
+  .table-screen--euchre-bid .euchre-trump__stuck {
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__suit-grid {
+    display: contents;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__suit-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+    gap: 0;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__suit-name {
+    display: none;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__suit-symbol {
+    font-size: 1.6rem;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__actions .btn--lg {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__stuck {
+    flex: 1 0 100%;
+    order: -1;
+    margin: 0;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage {
+    padding: 0.2rem 0.4rem 0.25rem;
+    gap: 0.2rem;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 54px;
+    --card-h: 76px;
+    --rank-size: 14px;
+    --suit-size: 12px;
+    --pip-size: 22px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 54px;
+    height: 76px;
+  }
+}
+
+/* 375x560: the loner hint wraps to two lines and pushes Go alone under the hand. */
+@media (max-height: 600px) {
+  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .euchre-trump__hint {
+    display: none;
+  }
+}
+
 @media (max-width: 320px) {
   .euchre-table-stage {
     width: calc(100% - 8px);
@@ -882,5 +977,43 @@
   .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .btn--lg {
     min-height: 44px;
     padding: 8px 16px;
+  }
+}
+
+/* One line, 44px. "With partner" was wrapping and growing past the grid. */
+@media (max-height: 800px) and (max-width: 799px) {
+  .table-screen--euchre-bid .euchre-trump {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__actions .btn.btn--lg {
+    flex: 1 1 72px;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__suit-btn {
+    flex: 1 1 72px;
+    min-width: 44px;
+  }
+
+  /* The question lives on the sheet. Keep the kitty label inside its column and above the card. */
+  .table-screen--euchre-bid .euchre-kitty--center-stage {
+    max-width: 84px;
+    gap: 6px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
+    white-space: normal;
+    max-width: 80px;
+    text-align: center;
+    line-height: 1.15;
+    font-size: 0.58rem;
   }
 }

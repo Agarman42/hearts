@@ -119,10 +119,6 @@
   filter: saturate(0.85) brightness(0.95);
 }
 
-.hand__slot--picked-up {
-  z-index: 42 !important;
-}
-
 .hand__slot--picked-up .card {
   border-radius: 8px;
   box-shadow:

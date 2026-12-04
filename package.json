@@ -1,7 +1,7 @@
 {
   "name": "hearts",
   "private": true,
-  "version": "0.3.103",
+  "version": "0.3.104",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,7 +18,8 @@
     "sim:hearts": "SELFPLAY=1 GAME=hearts MATCHES=50 vitest run src/sim/selfPlay.full.test.ts",
     "sim:all": "SELFPLAY=1 GAME=all MATCHES=50 vitest run src/sim/selfPlay.full.test.ts",
     "worker:dev": "wrangler dev",
-    "worker:deploy": "wrangler deploy"
+    "worker:deploy": "wrangler deploy",
+    "fixtures:phone": "vite-node scripts/gen-phone-fixtures.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

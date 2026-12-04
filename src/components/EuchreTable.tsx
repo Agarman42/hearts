@@ -903,6 +903,8 @@ export function EuchreTable({
         state.phase === 'bidding' || yourDiscard || yourLonerChoice
           ? 'table-screen--euchre-bid'
           : '',
+        yourLonerChoice ? 'table-screen--euchre-loner' : '',
+        yourDiscard ? 'table-screen--euchre-discard' : '',
         yourTurn || yourBidTurn || yourDiscard || yourLonerChoice
           ? 'table-screen--your-turn'
           : '',
