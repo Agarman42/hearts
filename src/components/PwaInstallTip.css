@@ -108,6 +108,15 @@
   white-space: nowrap;
 }
 
+@media (min-width: 800px) {
+  .pwa-tip--update {
+    max-width: 420px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
 .pwa-tip__close {
   width: 28px;
   height: 28px;

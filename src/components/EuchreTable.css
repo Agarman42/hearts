@@ -240,30 +240,75 @@
   }
 
   /*
-   * Undo and Your turn sit above the YOU bar. Stacking them in the rail
-   * covered the hand on a short phone.
+   * Same row as Hearts and Spades: Undo on the left, Your turn on the right,
+   * directly above the YOU bar. A second stacked row covered the trick pills.
    */
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .your-turn-banner,
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
     position: absolute;
-    left: 50%;
     bottom: calc(100% + 4px);
     margin: 0;
-    transform: translateX(-50%);
+    transform: none;
     animation: none;
   }
 
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .your-turn-banner {
+    left: calc(50% + 6px);
+    right: auto;
+  }
+
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
-    bottom: calc(100% + 38px);
+    right: calc(50% + 6px);
+    left: auto;
+  }
+
+  /*
+   * That row still shares the bottom of the felt with the lead line and the
+   * Lead / Winning pills at 375x560. Hide both while Your turn is up. The
+   * banner already says whose turn it is, and the pill slot keeps its height
+   * so the felt does not move.
+   */
+  .table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .trick__status,
+  .table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
+    visibility: hidden;
   }
 
   /*
    * The dock is pinned over the top of the rail. Start the fan under it
    * so a shorter hand does not rise into the YOU bar.
+   * 64px left about 45px of empty cloth and only 63px of card at 375x560.
+   * The dock measures 54px there and 64px once the partner line fits, so
+   * dock plus 6px would not lift the fan. The lift below is the one that
+   * keeps every rank 4 to 30px under the YOU bar. One card grows upward,
+   * so it gets a little of that padding back.
    */
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail {
     justify-content: flex-start;
-    padding-top: 64px;
+    padding-top: 34px;
+  }
+
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail:has(.hand__slot:only-child) {
+    padding-top: 44px;
+  }
+}
+
+@media (max-width: 799px) and (max-height: 600px) {
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail {
+    padding-top: 27px;
+  }
+
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail:has(.hand__slot:only-child) {
+    padding-top: 34px;
+  }
+}
+
+@media (max-width: 380px) and (min-height: 601px) {
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail {
+    padding-top: 30px;
+  }
+
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail:has(.hand__slot:only-child) {
+    padding-top: 36px;
   }
 }
 
