@@ -1,0 +1,527 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+type Seeded = { game: 'hearts' | 'spades' | 'euchre'; state: Record<string, unknown> }
+const FIXTURES = JSON.parse(
+  readFileSync(join(process.cwd(), 'e2e', 'fixtures', 'phone-states.json'), 'utf8'),
+) as Record<string, Seeded>
+
+function saveFor(seed: Seeded) {
+  return { version: 2, gameId: seed.game, savedAt: Date.now(), state: seed.state }
+}
+
+async function openSeeded(page: Page, seed: Seeded, felt?: string) {
+  await page.addInitScript(
+    ([game, save, cloth]) => {
+      localStorage.clear()
+      for (const g of ['hearts', 'spades', 'euchre']) localStorage.setItem(`cardtable.coach.${g}.v1`, '1')
+      localStorage.setItem('cardtable.coach.passAndPlay.v1', '1')
+      localStorage.setItem(
+        'cardtable.prefs.hearts.v3',
+        JSON.stringify({
+          gameSpeed: 'instant',
+          soundEnabled: false,
+          hapticsEnabled: false,
+          autoFinishHand: true,
+          ...(cloth ? { feltStyle: cloth } : {}),
+        }),
+      )
+      localStorage.setItem(`cardtable.game.${game}.v2`, JSON.stringify(save))
+    },
+    [seed.game, saveFor(seed), felt ?? ''] as const,
+  )
+  await page.goto('./')
+  await page.locator(`.home__game-tile--${seed.game}`).first().click()
+  await expect(page.locator('.table-screen')).toBeVisible()
+}
+
+function shot(page: Page, name: string) {
+  const which = process.env.LAYOUT_SHOTS
+  if (which !== 'before' && which !== 'after') return Promise.resolve()
+  const dir = join(process.cwd(), 'docs', 'releases', '0.3.106', 'layout', which)
+  mkdirSync(dir, { recursive: true })
+  return page.screenshot({ path: join(dir, name) })
+}
+
+async function boxHits(page: Page, subject: string, targets: string) {
+  return page.evaluate(
+    ([subjectSel, targetSel]) => {
+      const a = document.querySelector(subjectSel)?.getBoundingClientRect()
+      if (!a || a.width < 1 || a.height < 1) return { missing: true, hits: [] as string[] }
+      const hits: string[] = []
+      for (const el of document.querySelectorAll(targetSel)) {
+        const b = el.getBoundingClientRect()
+        if (b.width < 1 || b.height < 1) continue
+        const style = getComputedStyle(el)
+        if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue
+        const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+        const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+        if (x > 1 && y > 1) hits.push((el.getAttribute('aria-label') || el.className.toString()).slice(0, 48))
+      }
+      return { missing: false, hits }
+    },
+    [subject, targets] as const,
+  )
+}
+
+async function shown(locator: Locator) {
+  if ((await locator.count()) === 0) return false
+  return locator.first().isVisible().catch(() => false)
+}
+
+async function act(page: Page) {
+  const playable = page.locator('.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to play"]')
+  const discard = page.locator('.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to discard"]')
+  const passCard = page.locator('.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to select"]')
+  const skip = page.getByRole('button', { name: 'Skip tips' })
+  const cont = page.getByRole('button', { name: /^(Continue|Ready to play|Next hand|Play again|Add to hand)$/ })
+  const partner = page.getByRole('button', { name: 'With partner', exact: true })
+  const suit = page.getByRole('button', { name: /Name \w+ trump/ })
+  const order = page.getByRole('button', { name: /^(Order up|Pick up|Pass)$/ })
+  const passDir = page.getByRole('button', { name: /^Pass (Left|Right|Across)$/ })
+  const lock = page.getByRole('button', { name: /^Lock in/ })
+  const pick = page.locator('.spades-bid__pick').first()
+  if (await shown(skip)) await skip.click()
+  else if ((await playable.count()) > 0) {
+    await playable.first().focus()
+    await page.keyboard.press('Enter')
+  } else if ((await discard.count()) > 0) {
+    await discard.first().focus()
+    await page.keyboard.press('Enter')
+  } else if ((await passCard.count()) > 0 && (await shown(passDir)) && (await passDir.first().isEnabled())) {
+    await passDir.first().click()
+  } else if ((await passCard.count()) > 0) {
+    await passCard.first().focus()
+    await page.keyboard.press('Enter')
+  } else if (await shown(cont)) await cont.first().click()
+  else if (await shown(partner)) await partner.click()
+  else if (await shown(suit)) await suit.first().click()
+  else if (await shown(order)) await order.first().click()
+  else if (await shown(lock)) {
+    if (await lock.first().isEnabled()) await lock.first().click()
+    else if (await shown(pick)) await pick.click()
+  }
+}
+
+test.describe('layout 0.3.106', () => {
+  test('wood and card back return 200', async ({ page }) => {
+    test.setTimeout(90_000)
+    const seen: string[] = []
+    page.on('response', (res) => {
+      const url = res.url()
+      if (!/wood\.jpg|back\.jpg/.test(url)) return
+      const type = res.headers()['content-type'] ?? ''
+      seen.push(`${res.status()} ${type} ${url}`)
+    })
+    await openSeeded(page, FIXTURES.euchreRound1Order)
+    await expect(page.locator('.table-screen')).toBeVisible()
+    await page.waitForTimeout(600)
+    const bad = seen.filter(
+      (line) => !line.startsWith('200 image/') || line.includes('/assets/textures/') || line.includes('/assets/cards/'),
+    )
+    console.log(`assets ${JSON.stringify(seen)}`)
+    await shot(page, 'assets-table.png')
+    expect(seen.some((line) => line.includes('wood.jpg')), 'wood.jpg was never requested').toBe(true)
+    expect(seen.some((line) => line.includes('back.jpg')), 'back.jpg was never requested').toBe(true)
+    expect(bad, 'wood or card back 404').toEqual([])
+  })
+
+  test.describe('achievement toast stays off the header', () => {
+    for (const size of [
+      { width: 360, height: 640 },
+      { width: 375, height: 560 },
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ]) {
+      test(`header controls at ${size.width}x${size.height}`, async ({ page }) => {
+        test.setTimeout(90_000)
+        await page.setViewportSize(size)
+        await openSeeded(page, FIXTURES.euchreRound1Order)
+        await page.evaluate(() => {
+          const el = document.createElement('div')
+          el.className = 'ach-toast ach-toast--gold'
+          el.style.animation = 'none'
+          el.innerHTML = '<span class="ach-toast__icon">🃏</span><div class="ach-toast__body"><span class="ach-toast__label">Achievement unlocked</span><strong class="ach-toast__title">Dealt In</strong><span class="ach-toast__desc">Complete your first hand.</span></div>'
+          document.body.appendChild(el)
+        })
+        const geom = await boxHits(
+          page,
+          '.ach-toast',
+          '.table-top button',
+        )
+        console.log(`ach ${size.width} ${JSON.stringify(geom)}`)
+        await shot(page, `ach-${size.width}x${size.height}.png`)
+        expect(geom.missing, 'toast missing').toBe(false)
+        expect(geom.hits, 'toast covers a header control').toEqual([])
+        await page.getByRole('button', { name: 'Menu' }).click()
+        await expect(page.getByRole('dialog', { name: 'Game menu' })).toBeVisible()
+      })
+    }
+  })
+
+  test.describe('update notice', () => {
+    test.use({ serviceWorkers: 'block' })
+
+    test.beforeEach(async ({ page }) => {
+      await page.route('**/version.json', (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ version: '9.9.9' }),
+        }),
+      )
+    })
+
+    for (const size of [
+      { width: 360, height: 640, name: 'phone' },
+      { width: 375, height: 560, name: 'phone' },
+      { width: 390, height: 844, name: 'phone' },
+      { width: 768, height: 1024, name: 'tablet' },
+      { width: 1280, height: 800, name: 'desk' },
+    ]) {
+      test(`table at ${size.width}x${size.height}`, async ({ page }) => {
+        test.setTimeout(90_000)
+        await page.setViewportSize(size)
+        await openSeeded(page, FIXTURES.euchreRound1Order)
+        await expect(page.locator('.pwa-tip--update')).toBeVisible()
+        const targets =
+          size.name === 'desk'
+            ? '.match-strip__kicker, .drama-banner'
+            : size.name === 'tablet'
+              ? '.match-strip__kicker, .match-strip__chip'
+              : '.match-strip, .seat--north'
+        const geom = await boxHits(page, '.pwa-tip--update', targets)
+        const hand = await boxHits(
+          page,
+          '.pwa-tip--update',
+          '.table-hand .card, .hand__slot, .table-top button, .table-top__title',
+        )
+        console.log(`notice ${size.width} ${JSON.stringify(geom)} hand ${JSON.stringify(hand)}`)
+        await shot(page, `notice-${size.width}x${size.height}.png`)
+        expect(geom.hits, 'notice covers the strip, Scott, chips, or a banner').toEqual([])
+        expect(hand.hits, 'notice covers the hand or the header').toEqual([])
+        const title = page.locator('.pwa-tip--update .pwa-tip__title')
+        await expect(title).toHaveText('Update ready')
+        const clipped = await title.evaluate((el) => el.scrollWidth > el.clientWidth + 1)
+        expect(clipped, 'notice title is clipped').toBe(false)
+      })
+    }
+
+    test('home version stamp', async ({ page }) => {
+      test.setTimeout(60_000)
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto('./')
+      const stamp = page.locator('.home__version')
+      await expect(stamp).toBeVisible()
+      await stamp.scrollIntoViewIfNeeded()
+      const geom = await boxHits(page, '.pwa-tip--update', '.home__version, .home__career')
+      console.log(`notice home ${JSON.stringify(geom)}`)
+      await shot(page, 'notice-home.png')
+      expect(geom.hits, 'notice covers the version stamp or the career strip').toEqual([])
+    })
+  })
+
+  test('info toast stays off the header and says You pass', async ({ page }) => {
+    test.setTimeout(90_000)
+    await page.setViewportSize({ width: 375, height: 560 })
+    await openSeeded(page, FIXTURES.euchreRound1Order)
+    await page.getByRole('button', { name: 'Pass', exact: true }).click()
+    const toast = page.locator('.toast')
+    await expect(toast).toBeVisible()
+    await toast.evaluate((el) => {
+      const node = el as HTMLElement
+      node.style.animation = 'none'
+      node.style.opacity = '1'
+    })
+    const text = (await toast.innerText()).replace(/\s+/g, ' ')
+    console.log(`toast text ${text}`)
+    await shot(page, 'toast-375x560.png')
+    const geom = await boxHits(page, '.toast', '.table-top button, .table-top__title')
+    console.log(`toast hits ${JSON.stringify(geom)}`)
+    expect(text).not.toMatch(/You bids|You leads|You passes|You picks/)
+    expect(geom.hits, 'toast covers the header').toEqual([])
+  })
+
+  test('spades undo row stays off the HUD', async ({ page }) => {
+    test.setTimeout(120_000)
+    for (const size of [
+      { width: 360, height: 640 },
+      { width: 768, height: 1024 },
+    ]) {
+      await page.setViewportSize(size)
+      await openSeeded(page, FIXTURES.spadesBid)
+      const deadline = Date.now() + 70_000
+      let saw = false
+      while (Date.now() < deadline && !saw) {
+        const undo = page.locator('.undo-play-btn')
+        if (await shown(undo)) {
+          const geom = await boxHits(page, '.undo-play-btn', '.spades-hud__score, .spades-hud__chip, .your-turn-banner')
+          const turn = await boxHits(page, '.your-turn-banner', '.spades-hud__score, .spades-hud__chip')
+          console.log(`spades undo ${size.width} ${JSON.stringify({ undo: geom, turn })}`)
+          await shot(page, `spades-undo-${size.width}x${size.height}.png`)
+          expect(geom.hits.filter((h) => !h.includes('your-turn')), 'undo covers the HUD').toEqual([])
+          expect(turn.hits, 'your turn covers the HUD').toEqual([])
+          saw = true
+          break
+        }
+        await act(page)
+        await page.waitForTimeout(40)
+      }
+      expect(saw, `undo never showed at ${size.width}`).toBe(true)
+    }
+  })
+
+  test('hearts pass button stays off the hand', async ({ page }) => {
+    test.setTimeout(90_000)
+    await page.setViewportSize({ width: 375, height: 560 })
+    await openSeeded(page, FIXTURES.heartsPass)
+    const button = page.getByRole('button', { name: /^Pass (Left|Right|Across)$/ })
+    await expect(button).toBeVisible()
+    const geom = await page.evaluate(() => {
+      const btn = document.querySelector('.pass-ui__cta')!.getBoundingClientRect()
+      const slots = [...document.querySelectorAll('.hand__slot')].map((el) => el.getBoundingClientRect())
+      const hits = slots.filter((b) => {
+        const x = Math.min(btn.right, b.right) - Math.max(btn.left, b.left)
+        const y = Math.min(btn.bottom, b.bottom) - Math.max(btn.top, b.top)
+        return x > 1 && y > 1
+      })
+      const viewH = window.innerHeight
+      const viewW = window.innerWidth
+      return {
+        btnTop: Math.round(btn.top),
+        btnBottom: Math.round(btn.bottom),
+        handTop: slots.length ? Math.round(Math.min(...slots.map((b) => b.top))) : null,
+        offscreen: btn.bottom > viewH + 1 || btn.right > viewW + 1 || btn.top < -1,
+        hits: hits.length,
+      }
+    })
+    const banner = await boxHits(page, '.pass-ui__banner', '.table-top__title, .table-top button')
+    const round = await boxHits(page, '.pass-ui__round', '.table-top__title')
+    const strip = (await page.locator('.match-strip').innerText()).replace(/\s+/g, ' ')
+    console.log(`pass ${JSON.stringify(geom)} banner ${JSON.stringify(banner)} round ${JSON.stringify(round)} strip ${strip}`)
+    await shot(page, 'hearts-pass-375x560.png')
+    expect(geom.hits, 'pass button covers the hand').toBe(0)
+    expect(geom.offscreen, 'pass button is off screen').toBe(false)
+    expect(banner.hits, 'pass banner covers the title').toEqual([])
+    expect(round.missing || round.hits.length === 0, 'hand badge covers the title').toBe(true)
+    expect(strip, 'hand number left the match strip').toMatch(/Hand/i)
+  })
+
+  test('hearts fan does not cover undo', async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.setViewportSize({ width: 375, height: 560 })
+    await openSeeded(page, FIXTURES.heartsPass)
+    const deadline = Date.now() + 80_000
+    let saw = false
+    while (Date.now() < deadline && !saw) {
+      if (await shown(page.locator('.undo-play-btn'))) {
+        const geom = await boxHits(page, '.hand__slot', '.undo-play-btn, .your-turn-banner')
+        console.log(`hearts undo ${JSON.stringify(geom)}`)
+        await shot(page, 'hearts-turn-375x560.png')
+        expect(geom.hits, 'hand covers undo or your turn').toEqual([])
+        saw = true
+        break
+      }
+      await act(page)
+      await page.waitForTimeout(40)
+    }
+    expect(saw, 'hearts undo never showed').toBe(true)
+  })
+
+  test('desktop lead and winning pills stay off the YOU bar', async ({ page }) => {
+    test.setTimeout(180_000)
+    for (const game of ['hearts', 'spades', 'euchre'] as const) {
+      const seed = game === 'hearts' ? FIXTURES.heartsPass : game === 'spades' ? FIXTURES.spadesBid : FIXTURES.euchreRound1Order
+      for (const width of [1024, 1280]) {
+        await page.setViewportSize({ width, height: width === 1024 ? 768 : 800 })
+        await openSeeded(page, seed)
+        const deadline = Date.now() + 50_000
+        let saw = false
+        while (Date.now() < deadline && !saw) {
+          const count = await page.locator('.trick__lead, .trick__winning').count()
+          if (count > 0) {
+            const geom = await boxHits(page, '.trick__status', '.spades-hud, .table-grid__south .status-bar')
+            const dim = await page.locator('.trick__winning').evaluateAll((els) =>
+              els.map((el) => Number(getComputedStyle(el).opacity)),
+            )
+            console.log(`pills ${game} ${width} ${JSON.stringify(geom)} dim ${JSON.stringify(dim)}`)
+            await shot(page, `pills-${game}-${width}.png`)
+            expect(geom.hits, `${game} pills cover the YOU bar`).toEqual([])
+            expect(dim.every((n) => n > 0.9), `${game} winning pill is dim`).toBe(true)
+            saw = true
+            break
+          }
+          await act(page)
+          await page.waitForTimeout(40)
+        }
+        expect(saw, `${game} pills never showed at ${width}`).toBe(true)
+      }
+    }
+  })
+
+  test('euchre phone lead line stays hidden on your turn', async ({ page }) => {
+    test.setTimeout(180_000)
+    for (const size of [
+      { width: 360, height: 640 },
+      { width: 375, height: 560 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+    ]) {
+      await page.setViewportSize(size)
+      await openSeeded(page, FIXTURES.euchreRound1Order)
+      const deadline = Date.now() + 70_000
+      let saw = false
+      while (Date.now() < deadline && !saw) {
+        const playing = page.locator(
+          '.table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .trick__status',
+        )
+        if ((await playing.count()) > 0 && (await page.locator('.trick__lead, .trick__winning').count()) > 0) {
+          const geom = await page.evaluate(() => {
+            const status = document.querySelector('.trick__status') as HTMLElement | null
+            if (!status) return { missing: true }
+            const nodes = [status, ...document.querySelectorAll('.trick__lead, .trick__winning')] as HTMLElement[]
+            const prev = nodes.map((el) => el.style.visibility)
+            for (const el of nodes) el.style.visibility = 'visible'
+            const targets = document.querySelectorAll(
+              '.table-hand__dock, .undo-play-btn, .your-turn-banner, .hand__slot, .seat--south, .table-grid__center > .spades-status',
+            )
+            const hits: string[] = []
+            const rects = nodes.map((el) => {
+              const a = el.getBoundingClientRect()
+              return { name: el.className.toString().slice(0, 24), top: Math.round(a.top), bottom: Math.round(a.bottom) }
+            })
+            for (const aEl of nodes) {
+              const a = aEl.getBoundingClientRect()
+              if (a.width < 1 || a.height < 1) continue
+              for (const el of targets) {
+                const b = el.getBoundingClientRect()
+                if (b.width < 1 || b.height < 1) continue
+                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+                if (x > 1 && y > 1) hits.push((el.getAttribute('aria-label') || el.className.toString()).slice(0, 40))
+              }
+            }
+            nodes.forEach((el, i) => {
+              el.style.visibility = prev[i]
+            })
+            return {
+              missing: false,
+              hidden: getComputedStyle(status).visibility,
+              rects,
+              hits: [...new Set(hits)],
+            }
+          })
+          console.log(`euchre phone pills ${size.width}x${size.height} ${JSON.stringify(geom)}`)
+          await shot(page, `euchre-pills-${size.width}x${size.height}.png`)
+          saw = true
+          expect(geom.hidden, `lead line stays hidden on a phone your-turn at ${size.width}`).toBe('hidden')
+          break
+        }
+        await act(page)
+        await page.waitForTimeout(40)
+      }
+      expect(saw, `euchre your turn never showed at ${size.width}`).toBe(true)
+    }
+  })
+
+  test('hearts racing bar stays on screen', async ({ page }) => {
+    test.setTimeout(90_000)
+    const seed: Seeded = JSON.parse(JSON.stringify(FIXTURES.heartsPass))
+    seed.state.phase = 'playing'
+    seed.state.racingOut = true
+    for (const width of [360, 375, 390]) {
+      await page.setViewportSize({ width, height: width === 375 ? 560 : 640 })
+      await openSeeded(page, seed)
+      const bar = page.locator('.status-bar--racing')
+      await expect(bar).toBeVisible()
+      const geom = await bar.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const bits = [...el.querySelectorAll('.status-bar__score, .status-bar__pill')].map((node) => {
+          const b = node.getBoundingClientRect()
+          return {
+            name: node.className.toString().slice(0, 40),
+            left: Math.round(b.left),
+            right: Math.round(b.right),
+            inside: b.left >= r.left - 1 && b.right <= r.right + 1 && b.right <= window.innerWidth + 1,
+          }
+        })
+        return {
+          barRight: Math.round(r.right),
+          view: window.innerWidth,
+          off: r.right > window.innerWidth + 1 || r.left < -1,
+          bits,
+        }
+      })
+      console.log(`racing ${width} ${JSON.stringify(geom)}`)
+      await shot(page, `racing-${width}.png`)
+      expect(geom.off, 'racing bar runs off the screen').toBe(false)
+      expect(geom.bits.every((b) => b.inside), 'score or a suit pill is clipped').toBe(true)
+    }
+  })
+
+  test('hearts house rules stay inside the card', async ({ page }) => {
+    test.setTimeout(90_000)
+    for (const width of [360, 375]) {
+      await page.setViewportSize({ width, height: 640 })
+      await page.goto('./')
+      await page.getByRole('button', { name: 'Settings' }).click()
+      await page.getByRole('tab', { name: /Hearts/ }).click()
+      const moon = page.getByText('Shoot the moon', { exact: true })
+      await moon.scrollIntoViewIfNeeded()
+      const geom = await page.evaluate(() => {
+        const card = document.querySelector('.settings__card:has(.settings__inset)') as HTMLElement | null
+        const labels = [...document.querySelectorAll('.settings__inset .settings__label')].map((el) => {
+          const node = el as HTMLElement
+          const r = node.getBoundingClientRect()
+          return {
+            text: node.textContent,
+            left: Math.round(r.left),
+            clipped: node.scrollWidth > node.clientWidth + 1,
+          }
+        })
+        const cardBox = card?.getBoundingClientRect()
+        const selects = [...document.querySelectorAll('.settings__inset .settings__select')].map((el) => {
+          const r = el.getBoundingClientRect()
+          return {
+            right: Math.round(r.right),
+            past: cardBox ? r.right > cardBox.right + 1 : true,
+          }
+        })
+        const pageWide = document.documentElement.scrollWidth > window.innerWidth + 1
+        return { labels, selects, pageWide, cardRight: cardBox ? Math.round(cardBox.right) : null }
+      })
+      console.log(`settings ${width} ${JSON.stringify(geom)}`)
+      await shot(page, `settings-${width}.png`)
+      expect(geom.pageWide, 'settings page scrolls sideways').toBe(false)
+      expect(geom.labels.every((l) => !l.clipped), 'a house rule label is clipped').toBe(true)
+      expect(geom.selects.every((s) => !s.past), 'a dropdown pokes past the card').toBe(true)
+    }
+  })
+
+  test('spot sizes and sand and black felts', async ({ page }) => {
+    test.setTimeout(120_000)
+    for (const size of [
+      { width: 430, height: 932 },
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+      { width: 1920, height: 1080 },
+    ]) {
+      await page.setViewportSize(size)
+      await openSeeded(page, FIXTURES.euchreRound1Order)
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+      console.log(`spot ${size.width}x${size.height} wide ${wide}`)
+      await shot(page, `spot-${size.width}x${size.height}.png`)
+      expect(wide, `page scrolls sideways at ${size.width}`).toBe(false)
+      await expect(page.locator('.table-top__title')).toBeVisible()
+    }
+    for (const felt of ['sand', 'black'] as const) {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await openSeeded(page, FIXTURES.euchreRound1Order, felt)
+      const got = await page.locator('.table-screen').getAttribute('data-felt')
+      console.log(`felt ${felt} ${got}`)
+      await shot(page, `felt-${felt}-1280.png`)
+      expect(got, `${felt} felt did not apply`).toBe(felt)
+    }
+  })
+})

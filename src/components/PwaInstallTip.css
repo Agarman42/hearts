@@ -62,12 +62,15 @@
 .pwa-tip--update {
   position: fixed;
   z-index: 70;
-  left: 10px;
-  right: 10px;
-  top: max(60px, calc(env(safe-area-inset-top) + 52px));
-  bottom: auto;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
   width: auto;
+  max-width: none;
   margin: 0;
+  transform: none;
+  border-radius: 16px 16px 0 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -108,12 +111,42 @@
   white-space: nowrap;
 }
 
+/* Phones and the Home stamp: a bottom bar. Wide tables keep a short top bar so it does not cover the hand. */
+@media (max-width: 799px) {
+  body:has(.pwa-tip--update) .table-screen,
+  body:has(.pwa-tip--update) .home {
+    box-sizing: border-box;
+    padding-bottom: 76px;
+  }
+
+  body:has(.pwa-tip--update) .home {
+    height: 100svh;
+    max-height: 100svh;
+  }
+}
+
+/* Play lifts the hand into the bar. 667 needs a modest pad. 560 still overlapped by 9px at 118. */
+@media (max-width: 799px) and (max-height: 700px) {
+  body:has(.pwa-tip--update) .table-screen {
+    padding-bottom: 108px;
+  }
+}
+
+@media (max-width: 799px) and (max-height: 620px) {
+  body:has(.pwa-tip--update) .table-screen {
+    padding-bottom: 136px;
+  }
+}
+
 @media (min-width: 800px) {
   .pwa-tip--update {
-    max-width: 420px;
     left: 50%;
     right: auto;
+    top: max(60px, calc(env(safe-area-inset-top) + 52px));
+    bottom: auto;
+    width: min(420px, calc(100% - 24px));
     transform: translateX(-50%);
+    border-radius: 16px;
   }
 }
 

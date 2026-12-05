@@ -204,6 +204,13 @@
   transform: translateY(14px);
 }
 
+/* Desktop: lift only the pills. Moving the whole trick missed the 0.3.104 card spots. */
+@media (min-width: 800px) {
+  .table-screen--euchre .table-grid__center .trick__status {
+    transform: translateY(-42px);
+  }
+}
+
 /* Phone play: one constant lift. Clears Scott and still clears the YOU bar. */
 @media (max-width: 799px) {
   /*
@@ -263,10 +270,11 @@
   }
 
   /*
-   * That row still shares the bottom of the felt with the lead line and the
-   * Lead / Winning pills at 375x560. Hide both while Your turn is up. The
-   * banner already says whose turn it is, and the pill slot keeps its height
-   * so the felt does not move.
+   * The lead line is pinned to the bottom of the felt, so it crosses Your
+   * turn from 375x560 through 430x740 (about 9 to 18px). Extra phone height
+   * grows the felt upward and does not open a gap. Hide the line and the
+   * pills while that banner is up. The banner says whose turn it is, and the
+   * slot keeps its height so the felt does not move.
    */
   .table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .trick__status,
   .table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
