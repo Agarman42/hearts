@@ -14,32 +14,40 @@ function buildId(): string {
   return `${d.getUTCFullYear()}.${p(d.getUTCMonth() + 1)}.${p(d.getUTCDate())}.${p(d.getUTCHours())}${p(d.getUTCMinutes())}`
 }
 
-function precacheFromDist(): string[] {
-  const assets = new Set(['./', './index.html', './manifest.webmanifest'])
+function precacheFromHtml(htmlPath: string): string[] {
+  const assets = new Set(['./', './index.html', './manifest.webmanifest', './version.json'])
   try {
-    const html = readFileSync(join(root, 'dist/index.html'), 'utf8')
+    const html = readFileSync(htmlPath, 'utf8')
     for (const m of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)) {
       assets.add(m[1])
     }
   } catch {
-    /* dist missing during dev */
+    /* index missing during dev */
   }
   return [...assets]
 }
 
 function injectSwCache(build: string): Plugin {
+  let outDir = join(root, 'dist')
   return {
     name: 'inject-sw-cache',
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
     closeBundle() {
       const cacheName = `card-parlour-${pkg.version}-${build}`
-      const precache = precacheFromDist()
+      const precache = precacheFromHtml(join(outDir, 'index.html'))
       const src = readFileSync(join(root, 'public/sw.js'), 'utf8')
       let out = src.replace(/const CACHE = '[^']+'/, `const CACHE = '${cacheName}'`)
       out = out.replace(
         /const PRECACHE = \[[^\]]*\]/,
         `const PRECACHE = ${JSON.stringify(precache)}`,
       )
-      writeFileSync(join(root, 'dist/sw.js'), out)
+      writeFileSync(join(outDir, 'sw.js'), out)
+      writeFileSync(
+        join(outDir, 'version.json'),
+        `${JSON.stringify({ version: pkg.version })}\n`,
+      )
     },
   }
 }

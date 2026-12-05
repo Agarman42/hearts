@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { applyPwaUpdate, hasPwaUpdate, isPwaUpdateDismissed, onPwaUpdateReady } from '../pwaUpdate'
 
 interface Props {
   open: boolean
@@ -31,10 +32,21 @@ export function TableMenu({
   connectionStopped = false,
 }: Props) {
   const [pendingQuit, setPendingQuit] = useState<PendingQuit | null>(null)
+  const [updateReady, setUpdateReady] = useState(
+    () => hasPwaUpdate() && !isPwaUpdateDismissed(),
+  )
 
   useEffect(() => {
     if (!open) setPendingQuit(null)
   }, [open])
+
+  useEffect(
+    () =>
+      onPwaUpdateReady(() => {
+        setUpdateReady(hasPwaUpdate() && !isPwaUpdateDismissed())
+      }),
+    [],
+  )
 
   if (!open) return null
 
@@ -136,6 +148,18 @@ export function TableMenu({
             <button type="button" className="btn btn--primary btn--lg" onClick={onClose}>
               Keep playing
             </button>
+            {updateReady && (
+              <button
+                type="button"
+                className="btn btn--ghost btn--lg table-menu__row"
+                onClick={() => applyPwaUpdate()}
+              >
+                <span className="table-menu__row-icon" aria-hidden>
+                  ↻
+                </span>
+                Update available
+              </button>
+            )}
             <button
               type="button"
               className="btn btn--ghost btn--lg table-menu__row"

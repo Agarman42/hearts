@@ -1,4 +1,4 @@
-import { APP_BUILD } from './appVersion'
+import { APP_BUILD, APP_VERSION } from './appVersion'
 
 import { APP_SLUG } from './appBrand'
 
@@ -35,10 +35,31 @@ export function dismissPwaUpdate(): void {
   } catch {
     /* ignore */
   }
+  notifyUpdate()
+}
+
+/**
+ * Deployed version.json differs from this page. A rebuild of the same
+ * version (new build id only) does not count.
+ */
+export function noteDeployedVersion(version: string | null | undefined, _buildId?: string): void {
+  if (!version || version === APP_VERSION) return
+  if (updateWaiting) return
+  updateWaiting = true
+  notifyUpdate()
+}
+
+function reloadPage(): void {
+  const loc = (globalThis as { location?: { reload?: () => void } }).location
+  loc?.reload?.()
 }
 
 export function applyPwaUpdate(): void {
-  if (typeof navigator === 'undefined' || !navigator.serviceWorker) return
+  const sw = (globalThis as { navigator?: Navigator }).navigator?.serviceWorker
+  if (!sw) {
+    reloadPage()
+    return
+  }
 
   const activate = (worker: ServiceWorker | null | undefined) => {
     if (!worker) return false
@@ -46,34 +67,40 @@ export function applyPwaUpdate(): void {
     return true
   }
 
+  const reloadWhenControlling = () => {
+    sw.addEventListener('controllerchange', () => reloadPage(), { once: true })
+  }
+
   if (activate(pendingRegistration?.waiting)) {
-    navigator.serviceWorker.addEventListener(
-      'controllerchange',
-      () => {
-        window.location.reload()
-      },
-      { once: true },
-    )
+    reloadWhenControlling()
     return
   }
 
-  void navigator.serviceWorker.getRegistration().then((reg) => {
+  void sw.getRegistration().then((reg) => {
     if (activate(reg?.waiting)) {
-      navigator.serviceWorker.addEventListener(
-        'controllerchange',
-        () => {
-          window.location.reload()
-        },
-        { once: true },
-      )
+      reloadWhenControlling()
       return
     }
-    // Fallback: controller may already be the new worker
-    if (navigator.serviceWorker.controller) {
-      navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' })
-      window.location.reload()
-    }
-  })
+    if (sw.controller) sw.controller.postMessage({ type: 'SKIP_WAITING' })
+    reloadPage()
+  }).catch(() => reloadPage())
+}
+
+/** Fetch version.json now, and again whenever the page comes forward. */
+export function watchDeployedVersion(): void {
+  const doc = (globalThis as { document?: Document }).document
+  const pull = () => {
+    if (doc && doc.visibilityState === 'hidden') return
+    const base = import.meta.env.BASE_URL || './'
+    void fetch(`${base}version.json`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { version?: string; build?: string } | null) => {
+        if (body && typeof body.version === 'string') noteDeployedVersion(body.version, body.build)
+      })
+      .catch(() => undefined)
+  }
+  pull()
+  doc?.addEventListener('visibilitychange', pull)
 }
 
 /** Register for new service worker versions after initial registration. */
@@ -92,23 +119,12 @@ export function watchPwaUpdates(registration: ServiceWorkerRegistration): void {
   const track = (worker: ServiceWorker | null) => {
     if (!worker) return
     worker.addEventListener('statechange', () => {
-      if (
-        worker.state === 'installed' &&
-        navigator.serviceWorker.controller &&
-        !updateWaiting
-      ) {
-        pendingRegistration = registration
-        updateWaiting = true
-        notifyUpdate()
-      }
+      if (worker.state === 'installed') pendingRegistration = registration
     })
   }
 
   track(registration.installing)
-  if (registration.waiting && navigator.serviceWorker.controller) {
-    updateWaiting = true
-    notifyUpdate()
-  }
+  if (registration.waiting) pendingRegistration = registration
   registration.addEventListener('updatefound', () => {
     track(registration.installing)
   })

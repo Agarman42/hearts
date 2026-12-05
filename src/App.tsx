@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { noteSoundGesture, setSoundVolumeScale } from './fx'
 import { setHumorConfig } from './humor'
 import { useCardTable } from './hooks/useCardTable'
@@ -9,9 +9,19 @@ import { Table } from './components/Table'
 import { SpadesTable } from './components/SpadesTable'
 import { EuchreTable } from './components/EuchreTable'
 import { Settings } from './components/Settings'
+import { PwaUpdateTip } from './components/PwaUpdateTip'
 import { roomServerUrl } from './multiplayer/publicWs'
 import { snapshotRoomRules } from './multiplayer/roomRules'
 import './App.css'
+
+function withUpdateTip(node: ReactNode) {
+  return (
+    <>
+      {node}
+      <PwaUpdateTip />
+    </>
+  )
+}
 
 export default function App() {
   const app = useCardTable()
@@ -60,7 +70,7 @@ export default function App() {
   }, [app.prefs.humorMode, app.prefs.humorIntensity])
 
   if (app.screen === 'home') {
-    return (
+    return withUpdateTip(
       <Home
         saves={app.saves}
         homeEpoch={app.homeEpoch}
@@ -81,7 +91,7 @@ export default function App() {
   }
 
   if (app.screen === 'friends') {
-    return (
+    return withUpdateTip(
       <>
         <FriendsLobby
           wsUrl={roomServerUrl()}
@@ -143,7 +153,7 @@ export default function App() {
   }
 
   if (app.screen === 'stats') {
-    return (
+    return withUpdateTip(
       <Stats
         key={`${app.statsGame}-${app.statsFocus}`}
         initialGame={app.statsGame}
@@ -154,7 +164,7 @@ export default function App() {
   }
 
   if (app.screen === 'settings') {
-    return (
+    return withUpdateTip(
       <Settings
         prefs={app.prefs}
         activeGame={app.activeGame}
@@ -191,7 +201,7 @@ export default function App() {
   }
 
   if (app.activeGame === 'euchre') {
-    return (
+    return withUpdateTip(
       <EuchreTable
         state={app.euchre.state}
         legal={app.euchre.legal}
@@ -230,7 +240,7 @@ export default function App() {
   }
 
   if (app.activeGame === 'spades') {
-    return (
+    return withUpdateTip(
       <SpadesTable
         state={app.spades.state}
         legal={app.spades.legal}
@@ -262,7 +272,7 @@ export default function App() {
     )
   }
 
-  return (
+  return withUpdateTip(
     <Table
       state={app.hearts.state}
       legal={app.hearts.legal}

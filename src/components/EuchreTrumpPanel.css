@@ -31,6 +31,14 @@
   letter-spacing: 0;
 }
 
+/* Same suit glyph as the suit buttons, sized to the title cap. */
+.euchre-trump__title .euchre-trump__suit-symbol {
+  display: inline-block;
+  font-size: 1.4em;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
+
 .euchre-trump__hint,
 .euchre-trump__stuck {
   margin: 0;
@@ -85,8 +93,8 @@
     box-shadow 0.15s ease;
 }
 
-.euchre-trump__suit-btn--red,
-.euchre-trump__suit-btn--black {
+.euchre-trump__suit-btn.euchre-trump__suit-btn--red,
+.euchre-trump__suit-btn.euchre-trump__suit-btn--black {
   border-color: rgba(255, 255, 255, 0.14);
   background: linear-gradient(180deg, rgba(28, 36, 56, 0.98), rgba(12, 16, 28, 0.99));
   box-shadow:
@@ -869,6 +877,11 @@
 
   .table-screen--euchre-bid .euchre-trump__suit-symbol {
     font-size: 1.6rem;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__title .euchre-trump__suit-symbol {
+    font-size: 1.4em;
+    line-height: 1;
   }
 
   .table-screen--euchre-bid .euchre-trump__actions .btn--lg {

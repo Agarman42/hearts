@@ -1,11 +1,12 @@
 # Cosmetic backlog
 
-Found while checking phone controls on 0.3.103. Not fixed in 0.3.104. None of these block a bid or a play.
+Phone polish checked for 0.3.105. None of these block a bid or a play.
 
 | Game | State | Size | Issue | Severity |
 | --- | --- | --- | --- | --- |
-| Hearts | Passing, cards selected | 375x560, 375x667, 390x664, 430x740 | The "Hand" / "1" label (`.pass-ui__round-label`) sits over the felt and the stats strip. Same on 0.3.102. | looks broken |
-| Spades, Euchre | Bid and trick states | 375x560 | A toast such as "Heather bids 5" overlaps the top of the bid sheet for about 2 seconds. | cosmetic |
-| Euchre | Trick play | 375x560 | The trick circle is cramped against the side seats. Controls are not clipped. | cosmetic |
-| Euchre | Trick play, human to follow | 375x560 | The YOU bar covers about 39 px of the bottom of the played cards. The bid-sheet height fix does not apply once the hand is in play. | looks broken |
-| All | Hand fans | Phone widths | The lower corners of a fanned hand run past the bottom edge so the rank stays visible. A hit on a card center can land on the neighbor because the fan overlaps. | cosmetic |
+| All | Hand fans | Phone widths | The lower corners of a fanned hand run past the bottom edge so the rank stays visible. A hit on a card center can land on the neighbor because the fan overlaps. A tap on the visible top-left index selects that card. | cosmetic |
+| All | Update notice | Any | Dismiss is stored for the running build, so a later deploy stays hidden until the player reloads. | cosmetic |
+| All | Review | Any | Real iOS Safari, light mode, landscape, online friends, and Compact and Large card sizes are still unchecked. | cosmetic |
+| All | Update notice | Phone widths | The update notice covers the HAND / Makers / Def chips, the TRUMP badge, and the top of Scott's seat until it is dismissed or the page reloads. It does not cover the hand. | cosmetic |
+| Euchre | Bid sheet | Desktop | The bid sheet title shows a red suit glyph on desktop too. That is intended. Every other desktop surface is unchanged. | cosmetic |
+| All | Update notice | Desktop | The centered update notice is capped at 420px and clears the HAND chips and the hand. It still crosses the top of Scott's seat. Moving it down covers the kitty. | cosmetic |

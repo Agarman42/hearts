@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import {
   applyPwaUpdate,
   dismissPwaUpdate,
@@ -13,19 +13,13 @@ export function PwaUpdateTip() {
     () => hasPwaUpdate() && !isPwaUpdateDismissed(),
   )
 
-  useEffect(
-    () =>
-      onPwaUpdateReady(() => {
-        if (!isPwaUpdateDismissed()) setVisible(hasPwaUpdate())
-      }),
-    [],
-  )
-
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !navigator.serviceWorker) return
-    const reload = () => window.location.reload()
-    navigator.serviceWorker.addEventListener('controllerchange', reload)
-    return () => navigator.serviceWorker.removeEventListener('controllerchange', reload)
+  useLayoutEffect(() => {
+    const sync = () => {
+      if (!isPwaUpdateDismissed()) setVisible(hasPwaUpdate())
+    }
+    // A fast version.json can resolve before the listener exists.
+    sync()
+    return onPwaUpdateReady(sync)
   }, [])
 
   if (!visible) return null

@@ -594,6 +594,24 @@
   min-width: 0;
 }
 
+/* One line for the whole hand. A wrap used to resize the south row and slide a centered trick. */
+@media (max-width: 799px) {
+  .table-grid__south > .status-bar {
+    height: 46px;
+    min-height: 46px;
+    max-height: 46px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .table-grid__south > .status-bar .status-bar__text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1 1 auto;
+  }
+}
+
 .status-bar__score-block {
   display: flex;
   align-items: center;
@@ -873,6 +891,13 @@
   pointer-events: auto;
 }
 
+/* Hand / 1 was centered into the stats strip. A fixed drop keeps it in the pass UI. */
+@media (max-width: 799px) {
+  .table-screen--passing .pass-stage {
+    margin-top: 48px;
+  }
+}
+
 /*
  * Pass focus mode: hide opponents, scores, trick pile —
  * only the pass UI + your hand remain (screenshot-style).
@@ -990,6 +1015,62 @@
 .your-turn-banner--below-hud {
   margin-top: 0.4rem;
   margin-bottom: 0.1rem;
+}
+
+/*
+ * Spades and Hearts park this banner in the south row. Giving it a
+ * fixed slot keeps a centered trick from jumping when the turn changes.
+ */
+@media (max-width: 799px) {
+  .table-screen--spades .table-grid__south,
+  .table-screen--hearts:not(.table-screen--passing) .table-grid__south {
+    position: relative;
+    z-index: 6;
+    box-sizing: border-box;
+    padding-bottom: 34px;
+  }
+
+  .table-screen--spades .table-grid__south > .your-turn-banner,
+  .table-screen--hearts .table-grid__south > .your-turn-banner,
+  .table-screen--spades .table-grid__south > .undo-play-btn,
+  .table-screen--hearts .table-grid__south > .undo-play-btn {
+    position: absolute;
+    bottom: 2px;
+    margin: 0;
+    z-index: 4;
+  }
+
+  .table-screen--spades .table-grid__south > .your-turn-banner,
+  .table-screen--hearts .table-grid__south > .your-turn-banner {
+    left: calc(50% + 6px);
+    animation: none;
+  }
+
+  .table-screen--spades .table-grid__south > .undo-play-btn,
+  .table-screen--hearts .table-grid__south > .undo-play-btn {
+    right: calc(50% + 6px);
+    z-index: 5;
+  }
+
+  /*
+   * The hand box is taller than the cards and paints over this row.
+   * Ignore taps on the empty hand so Undo stays clickable. Slots stay live.
+   */
+  .table-screen--spades .table-hand,
+  .table-screen--hearts .table-hand,
+  .table-screen--spades .table-hand .hand,
+  .table-screen--hearts .table-hand .hand,
+  .table-screen--spades .table-hand .hand__rail,
+  .table-screen--hearts .table-hand .hand__rail,
+  .table-screen--spades .table-hand .hand__fan,
+  .table-screen--hearts .table-hand .hand__fan {
+    pointer-events: none;
+  }
+
+  .table-screen--spades .table-hand .hand__slot,
+  .table-screen--hearts .table-hand .hand__slot {
+    pointer-events: auto;
+  }
 }
 
 .undo-play-btn {
@@ -1742,8 +1823,7 @@ html[data-reduce-motion='true'] .drama-flash {
   border-radius: 22px;
 }
 
-.table-screen.table-screen--euchre-bid .table-hand,
-.table-screen.table-screen--euchre .table-hand--euchre-rail {
+.table-screen.table-screen--euchre-bid .table-hand {
   height: auto;
   max-height: none;
   flex: 0 0 auto;
@@ -1751,7 +1831,40 @@ html[data-reduce-motion='true'] .drama-flash {
   margin-top: 0;
 }
 
+/* Desktop play keeps the rail content-sized, as 0.3.104 did. */
+@media (min-width: 800px) {
+  .table-screen.table-screen--euchre .table-hand--euchre-rail {
+    height: auto;
+    max-height: none;
+    flex: 0 0 auto;
+    transform: none;
+    margin-top: 0;
+  }
+}
+
 .table-screen.table-screen--euchre-bid .table-hand .hand,
 .table-screen.table-screen--euchre .table-hand--euchre-rail .hand {
   transform: none;
+}
+
+/*
+ * Play keeps one rail height for the whole hand. The fan can shrink
+ * inside it. Giving that space back to the grid moves the trick.
+ */
+@media (max-height: 800px) and (max-width: 799px) {
+  .table-screen:not(.table-screen--euchre-bid):not(.table-screen--passing):not(.table-screen--bidding)
+    .table-hand {
+    height: min(36svh, 200px);
+    max-height: min(36svh, 200px);
+    flex: 0 0 min(36svh, 200px);
+  }
+}
+
+@media (max-height: 600px) and (max-width: 799px) {
+  .table-screen:not(.table-screen--euchre-bid):not(.table-screen--passing):not(.table-screen--bidding)
+    .table-hand {
+    height: min(34svh, 168px);
+    max-height: min(34svh, 168px);
+    flex: 0 0 min(34svh, 168px);
+  }
 }
