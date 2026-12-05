@@ -173,27 +173,30 @@
 /*
  * Play status is a fixed slot. It used to sit in the end-aligned
  * center, so a new line or a vanished line slid the trick.
+ * Phone only: desktop keeps the 0.3.104 in-flow line.
  */
-.table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center {
-  padding-bottom: 1.9rem;
-}
+@media (max-width: 799px) {
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center {
+    padding-bottom: 1.9rem;
+  }
 
-.table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
-  position: absolute;
-  left: 0.4rem;
-  right: 0.4rem;
-  bottom: 0.2rem;
-  z-index: 2;
-  margin: 0;
-  height: 1.15rem;
-  min-height: 1.15rem;
-  max-height: 1.15rem;
-  line-height: 1.15rem;
-  padding: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  pointer-events: none;
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
+    position: absolute;
+    left: 0.4rem;
+    right: 0.4rem;
+    bottom: 0.2rem;
+    z-index: 2;
+    margin: 0;
+    height: 1.15rem;
+    min-height: 1.15rem;
+    max-height: 1.15rem;
+    line-height: 1.15rem;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
 }
 
 .table-screen--euchre .table-grid__center .trick {
@@ -201,10 +204,18 @@
   transform: translateY(14px);
 }
 
-/* Phone play: one constant lift so the south card clears the YOU bar. */
+/* Phone play: one constant lift. Clears Scott and still clears the YOU bar. */
 @media (max-width: 799px) {
+  /*
+   * A card that hangs past the rail must not scroll the table when it
+   * is focused. overflow: hidden still scrolls. clip does not.
+   */
+  .table-screen--euchre:not(.table-screen--euchre-bid) {
+    overflow: clip;
+  }
+
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick {
-    transform: translateY(-62px);
+    transform: translateY(-6px);
   }
 
   /*
@@ -244,6 +255,15 @@
 
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
     bottom: calc(100% + 38px);
+  }
+
+  /*
+   * The dock is pinned over the top of the rail. Start the fan under it
+   * so a shorter hand does not rise into the YOU bar.
+   */
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail {
+    justify-content: flex-start;
+    padding-top: 64px;
   }
 }
 

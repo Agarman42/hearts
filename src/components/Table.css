@@ -1025,6 +1025,7 @@
   .table-screen--spades .table-grid__south,
   .table-screen--hearts:not(.table-screen--passing) .table-grid__south {
     position: relative;
+    z-index: 6;
     box-sizing: border-box;
     padding-bottom: 34px;
   }
@@ -1034,11 +1035,41 @@
   .table-screen--spades .table-grid__south > .undo-play-btn,
   .table-screen--hearts .table-grid__south > .undo-play-btn {
     position: absolute;
-    left: 50%;
     bottom: 2px;
-    transform: translateX(-50%);
     margin: 0;
     z-index: 4;
+  }
+
+  .table-screen--spades .table-grid__south > .your-turn-banner,
+  .table-screen--hearts .table-grid__south > .your-turn-banner {
+    left: calc(50% + 6px);
+    animation: none;
+  }
+
+  .table-screen--spades .table-grid__south > .undo-play-btn,
+  .table-screen--hearts .table-grid__south > .undo-play-btn {
+    right: calc(50% + 6px);
+    z-index: 5;
+  }
+
+  /*
+   * The hand box is taller than the cards and paints over this row.
+   * Ignore taps on the empty hand so Undo stays clickable. Slots stay live.
+   */
+  .table-screen--spades .table-hand,
+  .table-screen--hearts .table-hand,
+  .table-screen--spades .table-hand .hand,
+  .table-screen--hearts .table-hand .hand,
+  .table-screen--spades .table-hand .hand__rail,
+  .table-screen--hearts .table-hand .hand__rail,
+  .table-screen--spades .table-hand .hand__fan,
+  .table-screen--hearts .table-hand .hand__fan {
+    pointer-events: none;
+  }
+
+  .table-screen--spades .table-hand .hand__slot,
+  .table-screen--hearts .table-hand .hand__slot {
+    pointer-events: auto;
   }
 }
 
@@ -1798,6 +1829,17 @@ html[data-reduce-motion='true'] .drama-flash {
   flex: 0 0 auto;
   transform: none;
   margin-top: 0;
+}
+
+/* Desktop play keeps the rail content-sized, as 0.3.104 did. */
+@media (min-width: 800px) {
+  .table-screen.table-screen--euchre .table-hand--euchre-rail {
+    height: auto;
+    max-height: none;
+    flex: 0 0 auto;
+    transform: none;
+    margin-top: 0;
+  }
 }
 
 .table-screen.table-screen--euchre-bid .table-hand .hand,

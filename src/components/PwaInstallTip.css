@@ -62,18 +62,50 @@
 .pwa-tip--update {
   position: fixed;
   z-index: 70;
-  left: 12px;
-  right: 12px;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 10px;
+  right: 10px;
+  top: max(60px, calc(env(safe-area-inset-top) + 52px));
+  bottom: auto;
   width: auto;
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
   border-color: rgba(253, 230, 138, 0.35);
   background:
     linear-gradient(145deg, rgba(74, 52, 12, 0.55), rgba(24, 14, 4, 0.78));
 }
 
+.pwa-tip--update .pwa-tip__icon {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.pwa-tip--update .pwa-tip__body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.pwa-tip--update .pwa-tip__blurb {
+  display: none;
+}
+
+.pwa-tip--update .pwa-tip__install {
+  width: auto;
+  margin: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  flex: 0 0 auto;
+}
+
 .pwa-tip--update .pwa-tip__title {
+  margin: 0;
   color: #fde68a;
+  white-space: nowrap;
 }
 
 .pwa-tip__close {
