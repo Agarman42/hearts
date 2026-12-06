@@ -174,6 +174,7 @@
  * Play status is a fixed slot. It used to sit in the end-aligned
  * center, so a new line or a vanished line slid the trick.
  * Phone only: desktop keeps the 0.3.104 in-flow line.
+ * bottom is raised so "You lead." clears Your turn on a short phone.
  */
 @media (max-width: 799px) {
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center {
@@ -184,7 +185,7 @@
     position: absolute;
     left: 0.4rem;
     right: 0.4rem;
-    bottom: 0.2rem;
+    bottom: 3.4rem;
     z-index: 2;
     margin: 0;
     height: 1.15rem;
@@ -204,6 +205,19 @@
   transform: translateY(14px);
 }
 
+/* Desktop: lift only the pills, clear of the bottom index. Moving the whole trick missed the 0.3.104 card spots. */
+@media (min-width: 800px) {
+  .table-screen--euchre .table-grid__center .trick__status {
+    transform: translateY(-76px);
+  }
+
+  /* "You lead." sits in flow under an empty trick and runs through the YOU bar. Slide the text up. The slot stays, so the cards do not move. */
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
+    transform: translateY(-72px);
+    pointer-events: none;
+  }
+}
+
 /* Phone play: one constant lift. Clears Scott and still clears the YOU bar. */
 @media (max-width: 799px) {
   /*
@@ -216,6 +230,11 @@
 
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick {
     transform: translateY(-6px);
+  }
+
+  /* Pills sit just under the cards. A short phone tucks them into Your turn. Nudge only the pills. */
+  .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick__status {
+    transform: translateY(-18px);
   }
 
   /*
@@ -260,17 +279,6 @@
   .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
     right: calc(50% + 6px);
     left: auto;
-  }
-
-  /*
-   * That row still shares the bottom of the felt with the lead line and the
-   * Lead / Winning pills at 375x560. Hide both while Your turn is up. The
-   * banner already says whose turn it is, and the pill slot keeps its height
-   * so the felt does not move.
-   */
-  .table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .trick__status,
-  .table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
-    visibility: hidden;
   }
 
   /*

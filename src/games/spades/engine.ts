@@ -18,6 +18,7 @@ import { teamLabel } from './labels'
 import { chooseBid, choosePlay } from './ai'
 import { illegalReason, legalMoves, trickWinner } from './rules'
 import { DEFAULT_SPADES_RULES, type SpadesRulesConfig } from './types'
+import { namedAction } from '../namedAction'
 
 export type SpadesPhase =
   | 'idle'
@@ -235,7 +236,7 @@ function beginPlay(state: SpadesState): SpadesState {
     phase: 'playing',
     trickLeader: leader,
     whoseTurn: leader,
-    message: `${state.players[leader].name} leads.`,
+    message: namedAction(state.players[leader].name, 'lead.', 'leads.'),
   }
 }
 
@@ -275,10 +276,10 @@ export function submitBid(
     [seat]: { bid, nil, blindNil: blindNil || undefined },
   }
   const bidMsg = blindNil
-    ? `${players[seat].name} bids blind nil!`
+    ? namedAction(players[seat].name, 'bid blind nil!', 'bids blind nil!')
     : nil
-      ? `${players[seat].name} bids nil!`
-      : `${players[seat].name} bids ${bid}.`
+      ? namedAction(players[seat].name, 'bid nil!', 'bids nil!')
+      : namedAction(players[seat].name, `bid ${bid}.`, `bids ${bid}.`)
   let next: SpadesState = {
     ...state,
     players,

@@ -718,6 +718,33 @@ a.settings__stats-link {
   border-color: rgba(251, 191, 36, 0.55);
 }
 
+.settings__inset .settings__row:has(.settings__select) {
+  min-width: 0;
+}
+
+.settings__inset .settings__select {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 420px) {
+  .settings__inset .settings__row:has(.settings__select) {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .settings__inset .settings__row:has(.settings__select) .settings__label-block {
+    flex: 1 1 100%;
+    min-width: min-content;
+  }
+
+  .settings__inset .settings__row:has(.settings__select) .settings__select {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+
 .switch {
   width: 50px;
   height: 30px;
