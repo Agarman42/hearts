@@ -38,7 +38,7 @@ async function openSeeded(page: Page, seed: Seeded, felt?: string) {
 
 function shot(page: Page, name: string) {
   const which = process.env.LAYOUT_SHOTS
-  if (which !== 'before' && which !== 'after' && which !== 'round2') return Promise.resolve()
+  if (which !== 'before' && which !== 'after' && which !== 'round2' && which !== 'round3') return Promise.resolve()
   const dir = join(process.cwd(), 'docs', 'releases', '0.3.106', 'layout', which)
   mkdirSync(dir, { recursive: true })
   return page.screenshot({ path: join(dir, name) })
@@ -240,8 +240,190 @@ test.describe('layout 0.3.106', () => {
         await shot(page, `notice-home-${size.width}x${size.height}.png`)
         expect(geom.missing, 'update bar has no box').toBe(false)
         expect(geom.hits, 'notice covers the stamp, a game tile, or career').toEqual([])
+        if (size.width >= 800) {
+          await page.evaluate(() => {
+            const home = document.querySelector('.home') as HTMLElement
+            home.scrollTop = home.scrollHeight
+          })
+          await shot(page, `notice-home-bottom-${size.width}x${size.height}.png`)
+          return
+        }
+
+        const metrics = await page.evaluate(() => {
+          const home = document.querySelector('.home') as HTMLElement
+          const bar = document.querySelector('.pwa-tip--update')!.getBoundingClientRect()
+          const cs = getComputedStyle(home)
+          const felt = document.querySelector('.home__felt')?.getBoundingClientRect()
+          return {
+            paddingBottom: parseFloat(cs.paddingBottom),
+            minHeight: cs.minHeight,
+            height: cs.height,
+            clientHeight: home.clientHeight,
+            scrollHeight: home.scrollHeight,
+            barH: Math.round(bar.height),
+            barTop: Math.round(bar.top),
+            feltH: felt ? Math.round(felt.height) : 0,
+          }
+        })
+        console.log(`notice home pad ${size.width}x${size.height} ${JSON.stringify(metrics)}`)
+
+        const daily = await page.evaluate(() => {
+          const home = document.querySelector('.home') as HTMLElement
+          const rows = [...document.querySelectorAll('.home__daily-btn')]
+          return rows.map((el) => {
+            home.scrollTop = 0
+            const bar = document.querySelector('.pwa-tip--update')!.getBoundingClientRect()
+            const before = el.getBoundingClientRect()
+            const need = before.bottom - bar.top
+            if (need > 1) home.scrollTop += need
+            const after = el.getBoundingClientRect()
+            const barNow = document.querySelector('.pwa-tip--update')!.getBoundingClientRect()
+            const x = Math.min(after.right, barNow.right) - Math.max(after.left, barNow.left)
+            const y = Math.min(after.bottom, barNow.bottom) - Math.max(after.top, barNow.top)
+            const name = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 42)
+            return {
+              name,
+              beforeBottom: Math.round(before.bottom),
+              afterBottom: Math.round(after.bottom),
+              barTop: Math.round(barNow.top),
+              overlap: x > 1 && y > 1 ? Math.round(y) : 0,
+            }
+          })
+        })
+        console.log(`notice home daily ${size.width}x${size.height} ${JSON.stringify(daily)}`)
+
+        const install = await page.evaluate(() => {
+          const home = document.querySelector('.home') as HTMLElement
+          home.scrollTop = home.scrollHeight
+          const el = document.querySelector('[aria-label="Install this app"]')
+          const bar = document.querySelector('.pwa-tip--update')!.getBoundingClientRect()
+          if (!el) return { missing: true, overlap: 999, bottom: 0, top: 0, barTop: Math.round(bar.top), text: '' }
+          const after = el.getBoundingClientRect()
+          const x = Math.min(after.right, bar.right) - Math.max(after.left, bar.left)
+          const y = Math.min(after.bottom, bar.bottom) - Math.max(after.top, bar.top)
+          return {
+            missing: false,
+            overlap: x > 1 && y > 1 ? Math.round(y) : 0,
+            top: Math.round(after.top),
+            bottom: Math.round(after.bottom),
+            barTop: Math.round(bar.top),
+            text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48),
+          }
+        })
+        console.log(`notice home install ${size.width}x${size.height} ${JSON.stringify(install)}`)
+        await shot(page, `notice-home-bottom-${size.width}x${size.height}.png`)
+        expect(metrics.paddingBottom + 0.5, 'home pad rule is shorter than the update bar').toBeGreaterThanOrEqual(
+          metrics.barH,
+        )
+        expect(daily.length, 'daily-hand line is missing').toBeGreaterThan(0)
+        expect(
+          daily.filter((row) => row.overlap > 0),
+          'daily-hand line stays under the update bar',
+        ).toEqual([])
+        expect(install.missing, 'install card is missing').toBe(false)
+        expect(install.text.includes('Install on desktop'), 'install card title').toBe(true)
+        expect(install.overlap, 'install card sits under the update bar').toBe(0)
+        expect(install.bottom, 'install card bottom is below the bar').toBeLessThanOrEqual(install.barTop + 1)
       })
     }
+
+    test('short phone euchre bid stays playable with the update bar', async ({ page }) => {
+      test.setTimeout(120_000)
+      const problems: string[] = []
+      for (const size of [
+        { width: 375, height: 560 },
+        { width: 360, height: 640 },
+        { width: 375, height: 600 },
+        { width: 390, height: 844 },
+      ]) {
+        await page.setViewportSize(size)
+        await openSeeded(page, FIXTURES.euchreRound1Order)
+        await expect(page.locator('.pwa-tip--update'), 'update bar never appeared').toBeVisible()
+        await expect(page.locator('.euchre-table-stage')).toBeVisible()
+        const sample = await page.evaluate(() => {
+          const box = (el: Element | null) => {
+            if (!el) return null
+            const r = el.getBoundingClientRect()
+            if (r.width < 1 || r.height < 1) return null
+            return {
+              top: Math.round(r.top),
+              bottom: Math.round(r.bottom),
+              left: Math.round(r.left),
+              right: Math.round(r.right),
+              h: Math.round(r.height),
+            }
+          }
+          const hit = (a: DOMRect | null, b: DOMRect | null) => {
+            if (!a || !b) return null
+            const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+            const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+            if (x > 1 && y > 1) return { w: Math.round(x), h: Math.round(y) }
+            return null
+          }
+          const scott = document.querySelector('.seat--north')
+          const kitty = document.querySelector('.euchre-kitty')
+          const sheet = document.querySelector('.euchre-table-stage')
+          const you = document.querySelector('.table-hand .spades-hud')
+          const youLabel = document.querySelector('.spades-hud__you')
+          const bar = document.querySelector('.pwa-tip--update')
+          const hand = document.querySelector('.table-hand .card, .hand__slot')
+          const scottR = scott?.getBoundingClientRect() ?? null
+          const kittyR = kitty?.getBoundingClientRect() ?? null
+          const sheetR = sheet?.getBoundingClientRect() ?? null
+          const youR = you?.getBoundingClientRect() ?? null
+          const barR = bar?.getBoundingClientRect() ?? null
+          const handR = hand?.getBoundingClientRect() ?? null
+          const labelR = youLabel?.getBoundingClientRect() ?? null
+          let youCenter = 'missing'
+          if (labelR && labelR.width > 1) {
+            const cx = labelR.left + labelR.width / 2
+            const cy = labelR.top + labelR.height / 2
+            const node = document.elementFromPoint(cx, cy)
+            const onScreen = cy >= 0 && cy <= window.innerHeight && cx >= 0 && cx <= window.innerWidth
+            youCenter = !onScreen ? 'offscreen' : node ? node.className.toString().slice(0, 48) : 'none'
+          }
+          const pad = parseFloat(getComputedStyle(document.querySelector('.table-screen')!).paddingBottom)
+          const youVis =
+            youR && labelR
+              ? Math.min(labelR.bottom, window.innerHeight) - Math.max(labelR.top, 0)
+              : 0
+          return {
+            pad,
+            scott: box(scott),
+            kitty: box(kitty),
+            sheet: box(sheet),
+            you: box(you),
+            bar: box(bar),
+            hand: box(hand),
+            scottSheet: hit(scottR, sheetR),
+            scottKitty: hit(scottR, kittyR),
+            barScott: hit(barR, scottR),
+            barKitty: hit(barR, kittyR),
+            barSheet: hit(barR, sheetR),
+            barYou: hit(barR, youR),
+            barHand: hit(barR, handR),
+            youCenter,
+            youLabelSeen: labelR ? Math.round(youVis) : 0,
+            youLabelH: labelR ? Math.round(labelR.height) : 0,
+          }
+        })
+        console.log(`bid ${size.width}x${size.height} ${JSON.stringify(sample)}`)
+        await shot(page, `euchre-bid-${size.width}x${size.height}.png`)
+        if (!sample.scott || !sample.kitty || !sample.sheet || !sample.you) {
+          problems.push(`missing ${size.width}x${size.height} ${JSON.stringify(sample)}`)
+        }
+        if (sample.scottSheet || sample.scottKitty) {
+          problems.push(`scott covered ${size.width}x${size.height} ${JSON.stringify({ sheet: sample.scottSheet, kitty: sample.scottKitty })}`)
+        }
+        if (sample.barScott || sample.barKitty || sample.barSheet || sample.barYou) {
+          problems.push(`bar covered ${size.width}x${size.height} ${JSON.stringify({ scott: sample.barScott, kitty: sample.barKitty, sheet: sample.barSheet, you: sample.barYou })}`)
+        }
+        if (!sample.youCenter.includes('spades-hud') || sample.youLabelSeen < sample.youLabelH - 1) {
+          problems.push(`you bar hidden ${size.width}x${size.height} ${sample.youCenter} seen ${sample.youLabelSeen}`)
+        }
+      }
+      expect(problems, 'short phone bid is covered or the You bar is hidden').toEqual([])
+    })
   })
 
   test('info toast stays off the header and says You pass', async ({ page }) => {
@@ -366,6 +548,7 @@ test.describe('layout 0.3.106', () => {
         const deadline = Date.now() + 50_000
         let saw = false
         let sawYouLead = false
+        const seenCards = new Set<number>()
         while (Date.now() < deadline && !saw) {
           if (game === 'euchre' && !sawYouLead) {
             const lead = await page.evaluate(() => {
@@ -410,6 +593,97 @@ test.describe('layout 0.3.106', () => {
               if (lead.vis !== 'visible' || lead.hits.length > 0) problems.push(`you lead ${width} ${JSON.stringify(lead)}`)
             }
           }
+          if (game === 'euchre') {
+            const frame = await page.evaluate(() => {
+              const trick = document.querySelector('.trick')
+              if (!trick || trick.classList.contains('trick--collect')) return { ready: false as const }
+              const live = (el: Element) => {
+                const st = getComputedStyle(el)
+                return st.visibility !== 'hidden' && st.display !== 'none' && Number(st.opacity) > 0.9 && !el.classList.contains('trick__play--hidden')
+              }
+              const round = (el: Element) => {
+                const r = el.getBoundingClientRect()
+                return {
+                  top: Math.round(r.top),
+                  bottom: Math.round(r.bottom),
+                  left: Math.round(r.left),
+                  right: Math.round(r.right),
+                  w: Math.round(r.width),
+                  h: Math.round(r.height),
+                }
+              }
+              const overlap = (a: DOMRect, b: DOMRect) => {
+                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+                if (x > 1 && y > 1) return { w: Math.round(x), h: Math.round(y) }
+                return null
+              }
+              const plays = [...document.querySelectorAll('[data-trick-card]')].filter(live)
+              const pills = [...document.querySelectorAll('.trick__lead, .trick__winning')].filter(live)
+              if (plays.length === 0 || pills.length === 0) return { ready: false as const }
+              const faces = plays
+                .map((play) => ({ play, face: play.querySelector('.card') }))
+                .filter((row): row is { play: Element; face: Element } => Boolean(row.face) && live(row.face!))
+              const faceHits = pills.flatMap((pill) => {
+                const a = pill.getBoundingClientRect()
+                return faces.flatMap(({ play, face }) => {
+                  const area = overlap(a, face.getBoundingClientRect())
+                  return area
+                    ? [{ pill: pill.className.toString().slice(0, 24), id: play.getAttribute('data-trick-card'), ...area }]
+                    : []
+                })
+              })
+              const youNodes = [...document.querySelectorAll('.spades-hud, .table-grid__south .status-bar')].filter(live)
+              const youHits = pills.flatMap((pill) => {
+                const a = pill.getBoundingClientRect()
+                return youNodes.flatMap((node) => {
+                  const area = overlap(a, node.getBoundingClientRect())
+                  return area ? [{ name: (node.getAttribute('aria-label') || node.className.toString()).slice(0, 32), ...area }] : []
+                })
+              })
+              const corners = plays.flatMap((play) => [...play.querySelectorAll('.card__corner--br, .card__corner--tl')])
+              const cornerHits = pills.flatMap((pill) => {
+                const a = pill.getBoundingClientRect()
+                return corners.flatMap((corner) => {
+                  const area = overlap(a, corner.getBoundingClientRect())
+                  return area ? [area] : []
+                })
+              })
+              const felt = document.querySelector('.trick__felt')
+              return {
+                ready: true as const,
+                cards: plays.length,
+                faceHits,
+                youHits,
+                cornerHits,
+                pills: pills.map(round),
+                faces: faces.map(({ play, face }) => ({
+                  id: play.getAttribute('data-trick-card'),
+                  seat: play.getAttribute('data-trick-seat'),
+                  ...round(face),
+                })),
+                felt: felt ? round(felt) : null,
+                status: round(document.querySelector('.trick__status')!),
+              }
+            })
+            if (frame.ready && frame.cards >= 1 && frame.cards <= 4 && !seenCards.has(frame.cards)) {
+              seenCards.add(frame.cards)
+              console.log(`pills euchre ${width} c${frame.cards} ${JSON.stringify(frame)}`)
+              await shot(page, `pills-euchre-${width}-c${frame.cards}.png`)
+              if (frame.faceHits.length > 0 || frame.youHits.length > 0 || frame.cornerHits.length > 0) {
+                problems.push(
+                  `euchre ${width} c${frame.cards} face ${JSON.stringify(frame.faceHits)} you ${JSON.stringify(frame.youHits)} index ${JSON.stringify(frame.cornerHits)}`,
+                )
+              }
+            }
+            if (seenCards.size === 4) {
+              saw = true
+              break
+            }
+            await act(page)
+            await page.waitForTimeout(16)
+            continue
+          }
           const count = await page.locator('.trick__lead, .trick__winning').count()
           if (count > 0) {
             const geom = await boxHits(page, '.trick__status', '.spades-hud, .table-grid__south .status-bar')
@@ -434,7 +708,6 @@ test.describe('layout 0.3.106', () => {
             await shot(page, `pills-${game}-${width}.png`)
             expect(geom.hits, `${game} pills cover the YOU bar`).toEqual([])
             expect(dim.every((n) => n > 0.9), `${game} winning pill is dim`).toBe(true)
-            if (game === 'euchre' && corners.hits.length > 0) problems.push(`index ${width} ${JSON.stringify(corners)}`)
             saw = true
             break
           }
@@ -443,9 +716,10 @@ test.describe('layout 0.3.106', () => {
         }
         expect(saw, `${game} pills never showed at ${width}`).toBe(true)
         if (game === 'euchre' && !sawYouLead) problems.push(`You lead never showed at ${width}`)
+        if (game === 'euchre' && seenCards.size < 4) problems.push(`euchre ${width} saw cards ${[...seenCards].sort().join(',')}`)
       }
     }
-    expect(problems, 'euchre lead line or pills cover the YOU bar or a card index').toEqual([])
+    expect(problems, 'euchre lead line or pills cover the YOU bar, a card face, or a card index').toEqual([])
   })
 
   test('euchre phone lead info stays visible and clear', async ({ page }) => {

@@ -924,6 +924,32 @@
   }
 }
 
+/* 375x560 with the update bar: the sheet is one line taller than the kitty and covers Scott. */
+@media (max-height: 580px) and (max-width: 799px) {
+  .table-screen--euchre-bid .euchre-trump {
+    padding-top: 2px;
+    padding-bottom: 4px;
+    gap: 2px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__title {
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+
+  /* Two text buttons wrap on this width and the extra row covers Scott.
+     Suit buttons still wrap. One row of three would leave the sheet. */
+  .table-screen--euchre-bid .euchre-trump__actions:not(:has(.euchre-trump__suit-grid)) {
+    flex-wrap: nowrap;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
+    font-size: 0.5rem;
+    line-height: 1.05;
+    letter-spacing: 0;
+  }
+}
+
 @media (max-width: 320px) {
   .euchre-table-stage {
     width: calc(100% - 8px);

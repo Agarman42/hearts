@@ -205,10 +205,25 @@
   transform: translateY(14px);
 }
 
-/* Desktop: lift only the pills, clear of the bottom index. Moving the whole trick missed the 0.3.104 card spots. */
+/* Desktop: the status slot stays in flow so the 9 and the queen stay on the 0.3.104 spots.
+   The pills sit in the green to the right of the circle, past the east card, not on the pip. */
 @media (min-width: 800px) {
-  .table-screen--euchre .table-grid__center .trick__status {
-    transform: translateY(-76px);
+  .table-screen--euchre .table-grid__center .trick__lead,
+  .table-screen--euchre .table-grid__center .trick__winning {
+    position: absolute;
+    left: calc(50% + var(--felt) * 0.54 + 12px);
+    z-index: 6;
+    margin: 0;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .table-screen--euchre .table-grid__center .trick__lead {
+    top: calc(-1 * var(--felt) / 2 - 28px);
+  }
+
+  .table-screen--euchre .table-grid__center .trick__winning {
+    top: calc(-1 * var(--felt) / 2 + 4px);
   }
 
   /* "You lead." sits in flow under an empty trick and runs through the YOU bar. Slide the text up. The slot stays, so the cards do not move. */
