@@ -38,7 +38,7 @@ async function openSeeded(page: Page, seed: Seeded, felt?: string) {
 
 function shot(page: Page, name: string) {
   const which = process.env.LAYOUT_SHOTS
-  if (which !== 'before' && which !== 'after') return Promise.resolve()
+  if (which !== 'before' && which !== 'after' && which !== 'round2') return Promise.resolve()
   const dir = join(process.cwd(), 'docs', 'releases', '0.3.106', 'layout', which)
   mkdirSync(dir, { recursive: true })
   return page.screenshot({ path: join(dir, name) })
@@ -48,8 +48,9 @@ async function boxHits(page: Page, subject: string, targets: string) {
   return page.evaluate(
     ([subjectSel, targetSel]) => {
       const a = document.querySelector(subjectSel)?.getBoundingClientRect()
-      if (!a || a.width < 1 || a.height < 1) return { missing: true, hits: [] as string[] }
+      if (!a || a.width < 1 || a.height < 1) return { missing: true, hits: [] as string[], areas: [] as { name: string; w: number; h: number }[] }
       const hits: string[] = []
+      const areas: { name: string; w: number; h: number }[] = []
       for (const el of document.querySelectorAll(targetSel)) {
         const b = el.getBoundingClientRect()
         if (b.width < 1 || b.height < 1) continue
@@ -57,9 +58,13 @@ async function boxHits(page: Page, subject: string, targets: string) {
         if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue
         const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
         const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
-        if (x > 1 && y > 1) hits.push((el.getAttribute('aria-label') || el.className.toString()).slice(0, 48))
+        if (x > 1 && y > 1) {
+          const name = (el.getAttribute('aria-label') || el.className.toString()).slice(0, 48)
+          hits.push(name)
+          areas.push({ name, w: Math.round(x), h: Math.round(y) })
+        }
       }
-      return { missing: false, hits }
+      return { missing: false, hits, areas }
     },
     [subject, targets] as const,
   )
@@ -187,7 +192,7 @@ test.describe('layout 0.3.106', () => {
         await expect(page.locator('.pwa-tip--update')).toBeVisible()
         const targets =
           size.name === 'desk'
-            ? '.match-strip__kicker, .drama-banner'
+            ? '.match-strip__kicker, .drama-banner, .seat--north, .seat--north .seat__name'
             : size.name === 'tablet'
               ? '.match-strip__kicker, .match-strip__chip'
               : '.match-strip, .seat--north'
@@ -208,18 +213,35 @@ test.describe('layout 0.3.106', () => {
       })
     }
 
-    test('home version stamp', async ({ page }) => {
-      test.setTimeout(60_000)
-      await page.setViewportSize({ width: 390, height: 844 })
-      await page.goto('./')
-      const stamp = page.locator('.home__version')
-      await expect(stamp).toBeVisible()
-      await stamp.scrollIntoViewIfNeeded()
-      const geom = await boxHits(page, '.pwa-tip--update', '.home__version, .home__career')
-      console.log(`notice home ${JSON.stringify(geom)}`)
-      await shot(page, 'notice-home.png')
-      expect(geom.hits, 'notice covers the version stamp or the career strip').toEqual([])
-    })
+    for (const size of [
+      { width: 1280, height: 800 },
+      { width: 360, height: 640 },
+      { width: 375, height: 560 },
+      { width: 390, height: 844 },
+    ]) {
+      test(`home at ${size.width}x${size.height}`, async ({ page }) => {
+        test.setTimeout(60_000)
+        await page.setViewportSize(size)
+        await page.goto('./')
+        const bar = page.locator('.pwa-tip--update')
+        await expect(bar, 'update bar never appeared').toBeVisible()
+        await expect(page.locator('.home__version')).toBeVisible()
+        await expect(page.locator('.home__career')).toBeVisible()
+        await expect(page.locator('.home__game-tile--hearts')).toBeVisible()
+        await expect(page.locator('.home__game-tile--spades')).toBeVisible()
+        await expect(page.locator('.home__game-tile--euchre')).toBeVisible()
+        const geom = await boxHits(
+          page,
+          '.pwa-tip--update',
+          '.home__version, .home__career, .home__game-tile--hearts, .home__game-tile--spades, .home__game-tile--euchre',
+        )
+        const barBox = await bar.boundingBox()
+        console.log(`notice home ${size.width}x${size.height} bar ${JSON.stringify(barBox)} ${JSON.stringify(geom)}`)
+        await shot(page, `notice-home-${size.width}x${size.height}.png`)
+        expect(geom.missing, 'update bar has no box').toBe(false)
+        expect(geom.hits, 'notice covers the stamp, a game tile, or career').toEqual([])
+      })
+    }
   })
 
   test('info toast stays off the header and says You pass', async ({ page }) => {
@@ -298,13 +320,17 @@ test.describe('layout 0.3.106', () => {
     })
     const banner = await boxHits(page, '.pass-ui__banner', '.table-top__title, .table-top button')
     const round = await boxHits(page, '.pass-ui__round', '.table-top__title')
+    const roundStrip = await boxHits(page, '.pass-ui__round', '.match-strip')
     const strip = (await page.locator('.match-strip').innerText()).replace(/\s+/g, ' ')
-    console.log(`pass ${JSON.stringify(geom)} banner ${JSON.stringify(banner)} round ${JSON.stringify(round)} strip ${strip}`)
+    console.log(`pass ${JSON.stringify(geom)} banner ${JSON.stringify(banner)} round ${JSON.stringify(round)} stripHit ${JSON.stringify(roundStrip)} strip ${strip}`)
     await shot(page, 'hearts-pass-375x560.png')
     expect(geom.hits, 'pass button covers the hand').toBe(0)
     expect(geom.offscreen, 'pass button is off screen').toBe(false)
     expect(banner.hits, 'pass banner covers the title').toEqual([])
-    expect(round.missing || round.hits.length === 0, 'hand badge covers the title').toBe(true)
+    expect(round.missing, 'hand badge is missing').toBe(false)
+    expect(round.hits, 'hand badge covers the title').toEqual([])
+    expect(roundStrip.missing, 'hand badge is missing').toBe(false)
+    expect(roundStrip.hits, 'hand badge covers the stats strip').toEqual([])
     expect(strip, 'hand number left the match strip').toMatch(/Hand/i)
   })
 
@@ -330,7 +356,8 @@ test.describe('layout 0.3.106', () => {
   })
 
   test('desktop lead and winning pills stay off the YOU bar', async ({ page }) => {
-    test.setTimeout(180_000)
+    test.setTimeout(240_000)
+    const problems: string[] = []
     for (const game of ['hearts', 'spades', 'euchre'] as const) {
       const seed = game === 'hearts' ? FIXTURES.heartsPass : game === 'spades' ? FIXTURES.spadesBid : FIXTURES.euchreRound1Order
       for (const width of [1024, 1280]) {
@@ -338,17 +365,76 @@ test.describe('layout 0.3.106', () => {
         await openSeeded(page, seed)
         const deadline = Date.now() + 50_000
         let saw = false
+        let sawYouLead = false
         while (Date.now() < deadline && !saw) {
+          if (game === 'euchre' && !sawYouLead) {
+            const lead = await page.evaluate(() => {
+              const el = document.querySelector('.table-grid__center > .spades-status') as HTMLElement | null
+              const text = (el?.textContent || '').replace(/\s+/g, ' ').trim()
+              const cards = document.querySelectorAll('[data-trick-card]').length
+              const bidding = Boolean(document.querySelector('.table-screen--euchre-bid'))
+              if (!el || bidding || cards > 0 || !/^You lead/i.test(text)) return { ready: false as const }
+              const a = el.getBoundingClientRect()
+              const hits: { name: string; w: number; h: number }[] = []
+              for (const node of document.querySelectorAll('.spades-hud, .table-grid__south .status-bar, .your-turn-banner')) {
+                const b = node.getBoundingClientRect()
+                if (b.width < 1 || b.height < 1) continue
+                const st = getComputedStyle(node)
+                if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) === 0) continue
+                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+                if (x > 1 && y > 1) {
+                  hits.push({
+                    name: (node.getAttribute('aria-label') || node.className.toString()).slice(0, 40),
+                    w: Math.round(x),
+                    h: Math.round(y),
+                  })
+                }
+              }
+              const you = document.querySelector('.table-grid__south .status-bar')?.getBoundingClientRect()
+              return {
+                ready: true as const,
+                text,
+                vis: getComputedStyle(el).visibility,
+                top: Math.round(a.top),
+                bottom: Math.round(a.bottom),
+                youTop: you ? Math.round(you.top) : null,
+                youBottom: you ? Math.round(you.bottom) : null,
+                hits,
+              }
+            })
+            if (lead.ready) {
+              sawYouLead = true
+              console.log(`desktop you lead ${width} ${JSON.stringify(lead)}`)
+              await shot(page, `euchre-you-lead-${width}.png`)
+              if (lead.vis !== 'visible' || lead.hits.length > 0) problems.push(`you lead ${width} ${JSON.stringify(lead)}`)
+            }
+          }
           const count = await page.locator('.trick__lead, .trick__winning').count()
           if (count > 0) {
             const geom = await boxHits(page, '.trick__status', '.spades-hud, .table-grid__south .status-bar')
+            const corners = await boxHits(page, '.trick__status', '[data-trick-card] .card__corner--br, [data-trick-card] .card__corner--tl')
+            const boxes = await page.evaluate(() => {
+              const round = (el: Element | null) => {
+                if (!el) return null
+                const r = el.getBoundingClientRect()
+                return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }
+              }
+              return {
+                status: round(document.querySelector('.trick__status')),
+                corner: round(document.querySelector('[data-trick-card] .card__corner--br')),
+                card: round(document.querySelector('[data-trick-card]')),
+                you: round(document.querySelector('.table-grid__south .status-bar')),
+              }
+            })
             const dim = await page.locator('.trick__winning').evaluateAll((els) =>
               els.map((el) => Number(getComputedStyle(el).opacity)),
             )
-            console.log(`pills ${game} ${width} ${JSON.stringify(geom)} dim ${JSON.stringify(dim)}`)
+            console.log(`pills ${game} ${width} ${JSON.stringify(geom)} corners ${JSON.stringify(corners)} boxes ${JSON.stringify(boxes)} dim ${JSON.stringify(dim)}`)
             await shot(page, `pills-${game}-${width}.png`)
             expect(geom.hits, `${game} pills cover the YOU bar`).toEqual([])
             expect(dim.every((n) => n > 0.9), `${game} winning pill is dim`).toBe(true)
+            if (game === 'euchre' && corners.hits.length > 0) problems.push(`index ${width} ${JSON.stringify(corners)}`)
             saw = true
             break
           }
@@ -356,12 +442,15 @@ test.describe('layout 0.3.106', () => {
           await page.waitForTimeout(40)
         }
         expect(saw, `${game} pills never showed at ${width}`).toBe(true)
+        if (game === 'euchre' && !sawYouLead) problems.push(`You lead never showed at ${width}`)
       }
     }
+    expect(problems, 'euchre lead line or pills cover the YOU bar or a card index').toEqual([])
   })
 
-  test('euchre phone lead line stays hidden on your turn', async ({ page }) => {
-    test.setTimeout(180_000)
+  test('euchre phone lead info stays visible and clear', async ({ page }) => {
+    test.setTimeout(240_000)
+    const problems: string[] = []
     for (const size of [
       { width: 360, height: 640 },
       { width: 375, height: 560 },
@@ -371,58 +460,106 @@ test.describe('layout 0.3.106', () => {
       await page.setViewportSize(size)
       await openSeeded(page, FIXTURES.euchreRound1Order)
       const deadline = Date.now() + 70_000
-      let saw = false
-      while (Date.now() < deadline && !saw) {
-        const playing = page.locator(
-          '.table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .trick__status',
-        )
-        if ((await playing.count()) > 0 && (await page.locator('.trick__lead, .trick__winning').count()) > 0) {
-          const geom = await page.evaluate(() => {
-            const status = document.querySelector('.trick__status') as HTMLElement | null
-            if (!status) return { missing: true }
-            const nodes = [status, ...document.querySelectorAll('.trick__lead, .trick__winning')] as HTMLElement[]
-            const prev = nodes.map((el) => el.style.visibility)
-            for (const el of nodes) el.style.visibility = 'visible'
-            const targets = document.querySelectorAll(
-              '.table-hand__dock, .undo-play-btn, .your-turn-banner, .hand__slot, .seat--south, .table-grid__center > .spades-status',
-            )
-            const hits: string[] = []
-            const rects = nodes.map((el) => {
-              const a = el.getBoundingClientRect()
-              return { name: el.className.toString().slice(0, 24), top: Math.round(a.top), bottom: Math.round(a.bottom) }
-            })
-            for (const aEl of nodes) {
-              const a = aEl.getBoundingClientRect()
-              if (a.width < 1 || a.height < 1) continue
-              for (const el of targets) {
-                const b = el.getBoundingClientRect()
-                if (b.width < 1 || b.height < 1) continue
-                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
-                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
-                if (x > 1 && y > 1) hits.push((el.getAttribute('aria-label') || el.className.toString()).slice(0, 40))
+      let sawLead = false
+      let sawPills = false
+      while (Date.now() < deadline && !(sawLead && sawPills)) {
+        const sample = await page.evaluate(() => {
+          const yourTurn = Boolean(
+            document.querySelector('.table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid)'),
+          )
+          if (!yourTurn) return { yourTurn: false as const }
+          const boxOf = (el: Element | null) => {
+            if (!el) return null
+            const r = el.getBoundingClientRect()
+            if (r.width < 1 || r.height < 1) return null
+            return {
+              top: Math.round(r.top),
+              bottom: Math.round(r.bottom),
+              left: Math.round(r.left),
+              right: Math.round(r.right),
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+            }
+          }
+          const hitsOf = (el: Element | null, sel: string) => {
+            const hits: { name: string; w: number; h: number }[] = []
+            if (!el) return hits
+            const a = el.getBoundingClientRect()
+            if (a.width < 1 || a.height < 1) return hits
+            for (const node of document.querySelectorAll(sel)) {
+              if (node === el || el.contains(node) || node.contains(el)) continue
+              const b = node.getBoundingClientRect()
+              if (b.width < 1 || b.height < 1) continue
+              const st = getComputedStyle(node)
+              if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) === 0) continue
+              const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+              const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+              if (x > 1 && y > 1) {
+                hits.push({
+                  name: (node.getAttribute('aria-label') || (node as HTMLElement).className.toString()).slice(0, 42),
+                  w: Math.round(x),
+                  h: Math.round(y),
+                })
               }
             }
-            nodes.forEach((el, i) => {
-              el.style.visibility = prev[i]
-            })
-            return {
-              missing: false,
-              hidden: getComputedStyle(status).visibility,
-              rects,
-              hits: [...new Set(hits)],
-            }
-          })
-          console.log(`euchre phone pills ${size.width}x${size.height} ${JSON.stringify(geom)}`)
-          await shot(page, `euchre-pills-${size.width}x${size.height}.png`)
-          saw = true
-          expect(geom.hidden, `lead line stays hidden on a phone your-turn at ${size.width}`).toBe('hidden')
-          break
+            return hits
+          }
+          const blockers = '.your-turn-banner, .table-hand__dock, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-grid__south .status-bar'
+          const line = document.querySelector('.table-grid__center > .spades-status')
+          const text = (line?.textContent || '').replace(/\s+/g, ' ').trim()
+          const cards = document.querySelectorAll('[data-trick-card]').length
+          const pills = [...document.querySelectorAll('.trick__lead, .trick__winning')]
+          const status = document.querySelector('.trick__status')
+          const leadReady = Boolean(line) && cards === 0 && /^You lead/i.test(text)
+          const pillReady = pills.length > 0 && cards > 0
+          return {
+            yourTurn: true as const,
+            leadReady,
+            pillReady,
+            lead: leadReady
+              ? {
+                  text,
+                  vis: getComputedStyle(line!).visibility,
+                  box: boxOf(line),
+                  turn: boxOf(document.querySelector('.your-turn-banner')),
+                  hits: hitsOf(line, blockers),
+                }
+              : null,
+            pills: pillReady
+              ? {
+                  vis: status ? getComputedStyle(status).visibility : 'missing',
+                  status: boxOf(status),
+                  corner: boxOf(document.querySelector('[data-trick-card] .card__corner--br')),
+                  turn: boxOf(document.querySelector('.your-turn-banner')),
+                  hits: pills.flatMap((el) => hitsOf(el, blockers)),
+                }
+              : null,
+          }
+        })
+        if (sample.yourTurn && sample.leadReady && sample.lead && !sawLead) {
+          sawLead = true
+          console.log(`euchre phone lead ${size.width}x${size.height} ${JSON.stringify(sample.lead)}`)
+          await shot(page, `euchre-lead-${size.width}x${size.height}.png`)
+          if (sample.lead.vis !== 'visible' || sample.lead.hits.length > 0) {
+            problems.push(`lead ${size.width}x${size.height} ${JSON.stringify(sample.lead)}`)
+          }
         }
+        if (sample.yourTurn && sample.pillReady && sample.pills && !sawPills) {
+          sawPills = true
+          console.log(`euchre phone pills ${size.width}x${size.height} ${JSON.stringify(sample.pills)}`)
+          await shot(page, `euchre-pills-${size.width}x${size.height}.png`)
+          if (sample.pills.vis !== 'visible' || sample.pills.hits.length > 0) {
+            problems.push(`pills ${size.width}x${size.height} ${JSON.stringify(sample.pills)}`)
+          }
+        }
+        if (sawLead && sawPills) break
         await act(page)
         await page.waitForTimeout(40)
       }
-      expect(saw, `euchre your turn never showed at ${size.width}`).toBe(true)
+      if (!sawLead) problems.push(`You lead never showed at ${size.width}x${size.height}`)
+      if (!sawPills) problems.push(`pills never showed at ${size.width}x${size.height}`)
     }
+    expect(problems, 'euchre lead info is hidden or covers the hand, the dock, or Your turn').toEqual([])
   })
 
   test('hearts racing bar stays on screen', async ({ page }) => {
