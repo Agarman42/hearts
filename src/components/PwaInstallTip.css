@@ -275,6 +275,14 @@
   }
 }
 
+/* 560x375 landscape: 100px of pad shoves the kitty off the top and the sheet onto Scott.
+   62px let the hand meet the bar. 88px clears the bar and leaves the shorter fan room. */
+@media (max-width: 799px) and (max-height: 420px) {
+  body:has(.pwa-tip--update) .table-screen--euchre-bid {
+    padding-bottom: 88px;
+  }
+}
+
 @media (min-width: 800px) {
   .pwa-tip--update {
     left: 50%;
@@ -299,6 +307,38 @@
     bottom: 16px;
     width: min(300px, 32vw);
     transform: none;
+  }
+}
+
+/* Short wide landscape: a 300px corner bar covers the hand. Stack it in the left gutter. */
+@media (min-width: 800px) and (max-height: 420px) {
+  body:has(.table-screen) .pwa-tip--update {
+    left: 10px;
+    right: auto;
+    top: auto;
+    bottom: 8px;
+    width: 156px;
+    transform: none;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  body:has(.table-screen) .pwa-tip--update .pwa-tip__body {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  body:has(.table-screen) .pwa-tip--update .pwa-tip__install {
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 8px;
+  }
+}
+
+/* 1024x768: the 300px corner bar still clips the first hand card. */
+@media (min-width: 800px) and (max-width: 1100px) and (min-height: 421px) {
+  body:has(.pwa-tip--update) .table-screen--euchre-bid .table-hand {
+    margin-left: 40px;
   }
 }
 

@@ -983,6 +983,168 @@
   }
 }
 
+/* 650 to 768 wide and taller than 800: the 164px upcard drops the sheet onto You.
+   A shorter card lifts it. One row keeps Pass clear with or without the update bar.
+   Suit buttons still wrap. */
+@media (min-width: 600px) and (max-width: 799px) and (min-height: 801px) {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 80px;
+    --card-h: 112px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 80px;
+    height: 112px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__actions:not(:has(.euchre-trump__suit-grid)) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__actions:not(:has(.euchre-trump__suit-grid)) .btn--lg {
+    flex: 1 1 0;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+
+  /* The sheet stays pinned above You after the card shrinks. Lift it clear. */
+  .table-screen--euchre-bid .euchre-table-stage {
+    transform: translateY(-16px);
+  }
+}
+
+/* Short landscape phones: the sheet is one short row beside a small kitty. */
+@media (max-width: 799px) and (max-height: 420px) {
+  .table-screen--euchre-bid .euchre-trump {
+    padding: 0 6px;
+    gap: 0;
+    border-width: 0;
+  }
+
+  /* Buttons clear Scott. Extra stage padding was still sitting on You. */
+  .table-screen--euchre-bid .euchre-table-stage {
+    padding: 0;
+    margin: 0;
+    transform: translateY(2px);
+  }
+
+  .table-screen--euchre-bid .euchre-trump__eyebrow {
+    display: none;
+  }
+
+  /* The buttons say Order up and Pass. The title row is what covers Scott. */
+  .table-screen--euchre-bid .euchre-trump__title {
+    display: none;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage {
+    padding: 0;
+    gap: 0;
+    min-width: 0;
+    max-width: 48px;
+  }
+
+  /* A wrapped label is taller than the row under Scott. The upcard shows the suit. */
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
+    display: none;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 36px;
+    --card-h: 50px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 36px;
+    height: 50px;
+  }
+
+  .table-screen--euchre-bid .card--hand {
+    --card-w: 46px;
+    --card-h: 64px;
+    --rank-size: 13px;
+    --suit-size: 11px;
+    --pip-size: 16px;
+  }
+}
+
+/* Wide short landscape: one row so Pass is not under You.
+   A short kitty stays above the You label. Suit buttons still wrap. */
+@media (min-width: 800px) and (max-height: 420px) {
+  .table-screen--euchre-bid .euchre-trump {
+    padding: 6px 10px 8px;
+    gap: 4px;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__eyebrow {
+    display: none;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__title {
+    font-size: 0.95rem;
+    line-height: 1.1;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__actions:not(:has(.euchre-trump__suit-grid)) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .table-screen--euchre-bid .euchre-trump__actions:not(:has(.euchre-trump__suit-grid)) .btn--lg {
+    flex: 1 1 0;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+
+  .table-screen--euchre-bid .card--hand {
+    --card-w: 72px;
+    --card-h: 100px;
+    --rank-size: 18px;
+    --suit-size: 16px;
+    --pip-size: 28px;
+  }
+
+  .table-screen--euchre-bid .table-grid__center {
+    justify-content: flex-start;
+  }
+
+  /* The wide label is what covers Scott. The sheet title shows the suit. */
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
+    display: none;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 52px;
+    --card-h: 72px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 52px;
+    height: 72px;
+  }
+
+  /* Order sat 34px into You. The sheet is centered on the kitty row, so lift it. */
+  .table-screen--euchre-bid .euchre-table-stage {
+    transform: translateY(-44px);
+  }
+}
+
 @media (max-width: 320px) {
   .euchre-table-stage {
     width: calc(100% - 8px);

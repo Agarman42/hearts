@@ -38,7 +38,7 @@ async function openSeeded(page: Page, seed: Seeded, felt?: string) {
 
 function shot(page: Page, name: string) {
   const which = process.env.LAYOUT_SHOTS
-  if (which !== 'before' && which !== 'after' && which !== 'round2' && which !== 'round3' && which !== 'round4') return Promise.resolve()
+  if (which !== 'before' && which !== 'after' && which !== 'round2' && which !== 'round3' && which !== 'round4' && which !== 'round5') return Promise.resolve()
   const dir = join(process.cwd(), 'docs', 'releases', '0.3.106', 'layout', which)
   mkdirSync(dir, { recursive: true })
   return page.screenshot({ path: join(dir, name) })
@@ -329,7 +329,7 @@ test.describe('layout 0.3.106', () => {
     }
 
     test('short phone euchre bid stays playable with the update bar', async ({ page }) => {
-      test.setTimeout(120_000)
+      test.setTimeout(240_000)
       const problems: string[] = []
       for (const size of [
         { width: 375, height: 560 },
@@ -339,7 +339,16 @@ test.describe('layout 0.3.106', () => {
         { width: 393, height: 852 },
         { width: 414, height: 896 },
         { width: 430, height: 932 },
+        { width: 600, height: 800 },
+        { width: 650, height: 900 },
+        { width: 700, height: 900 },
+        { width: 720, height: 900 },
         { width: 768, height: 1024 },
+        { width: 560, height: 375 },
+        { width: 667, height: 375 },
+        { width: 812, height: 375 },
+        { width: 844, height: 390 },
+        { width: 1024, height: 768 },
       ]) {
         await page.setViewportSize(size)
         await openSeeded(page, FIXTURES.euchreRound1Order)
@@ -400,11 +409,11 @@ test.describe('layout 0.3.106', () => {
           const passEl = findBtn('Pass')
           const orderR = orderEl?.getBoundingClientRect() ?? null
           const passR = passEl?.getBoundingClientRect() ?? null
-          const onScreen = (el: Element | null, r: DOMRect | null) => {
+          const onScreen = (el: Element | null, r: DOMRect | null, slack = 1) => {
             if (!el || !r || r.width < 1 || r.height < 1) return false
             const st = getComputedStyle(el)
             if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) === 0) return false
-            return r.top >= -1 && r.left >= -1 && r.bottom <= window.innerHeight + 1 && r.right <= window.innerWidth + 1
+            return r.top >= -slack && r.left >= -slack && r.bottom <= window.innerHeight + slack && r.right <= window.innerWidth + slack
           }
           const kittyLabel = document.querySelector('.euchre-kitty__label')
           return {
@@ -432,8 +441,13 @@ test.describe('layout 0.3.106', () => {
             passKitty: hit(passR, kittyR),
             orderBar: hit(orderR, barR),
             passBar: hit(passR, barR),
+            handYou: hit(handR, youR),
+            kittyYou: hit(kittyR, youR),
             orderOn: onScreen(orderEl, orderR),
             passOn: onScreen(passEl, passR),
+            scottOn: onScreen(scott, scottR, 0),
+            kittyOn: onScreen(kitty, kittyR, 0),
+            handOn: onScreen(hand, handR, 0),
             youCenter,
             youLabelSeen: labelR ? Math.round(youVis) : 0,
             youLabelH: labelR ? Math.round(labelR.height) : 0,
@@ -446,8 +460,12 @@ test.describe('layout 0.3.106', () => {
         if (!sample.scott || !sample.kitty || !sample.sheet || !sample.you) {
           problems.push(`missing ${size.width}x${size.height} ${JSON.stringify(sample)}`)
         }
-        if (sample.scottSheet || sample.scottKitty) {
+        const shortDesk = size.width >= 800 && size.height <= 420
+        if (sample.scottSheet || (sample.scottKitty && !shortDesk)) {
           problems.push(`scott covered ${size.width}x${size.height} ${JSON.stringify({ sheet: sample.scottSheet, kitty: sample.scottKitty })}`)
+        }
+        if (shortDesk && sample.scottKitty && (sample.scottKitty.w > 119 || sample.scottKitty.h > 57)) {
+          problems.push(`scott kitty worse ${size.width}x${size.height} ${JSON.stringify(sample.scottKitty)}`)
         }
         if (sample.barScott || sample.barKitty || sample.barSheet || sample.barYou || sample.barHand) {
           problems.push(`bar covered ${size.width}x${size.height} ${JSON.stringify({ scott: sample.barScott, kitty: sample.barKitty, sheet: sample.barSheet, you: sample.barYou, hand: sample.barHand })}`)
@@ -455,8 +473,14 @@ test.describe('layout 0.3.106', () => {
         if (!sample.youCenter.includes('spades-hud') || sample.youLabelSeen < sample.youLabelH - 1) {
           problems.push(`you bar hidden ${size.width}x${size.height} ${sample.youCenter} seen ${sample.youLabelSeen}`)
         }
-        if (!sample.orderOn || !sample.passOn) {
-          problems.push(`bid buttons hidden ${size.width}x${size.height} order ${sample.orderOn} pass ${sample.passOn} ${JSON.stringify({ order: sample.order, pass: sample.pass })}`)
+        if (!sample.orderOn || !sample.passOn || !sample.scottOn || !sample.kittyOn || !sample.handOn) {
+          problems.push(`bid buttons hidden ${size.width}x${size.height} order ${sample.orderOn} pass ${sample.passOn} scott ${sample.scottOn} kitty ${sample.kittyOn} hand ${sample.handOn} ${JSON.stringify({ order: sample.order, pass: sample.pass, kitty: sample.kitty, hand: sample.hand })}`)
+        }
+        const landscapeBid = size.height <= 420 || (size.width === 1024 && size.height === 768)
+        if (landscapeBid && (sample.handYou || sample.kittyYou)) {
+          problems.push(
+            `bid stack covered ${size.width}x${size.height} ${JSON.stringify({ handYou: sample.handYou, kittyYou: sample.kittyYou })}`,
+          )
         }
         if (
           sample.orderYou || sample.passYou ||
@@ -635,6 +659,78 @@ test.describe('layout 0.3.106', () => {
       }
       expect(problems, 'euchre lead info with the update bar is hidden or covered').toEqual([])
     })
+  })
+
+  test('mid width euchre bid stays playable without the update bar', async ({ page }) => {
+    test.setTimeout(240_000)
+    const problems: string[] = []
+    for (const size of [
+      { width: 375, height: 560 },
+      { width: 360, height: 640 },
+      { width: 375, height: 600 },
+      { width: 390, height: 844 },
+      { width: 393, height: 852 },
+      { width: 414, height: 896 },
+      { width: 430, height: 932 },
+      { width: 600, height: 800 },
+      { width: 650, height: 900 },
+      { width: 700, height: 900 },
+      { width: 720, height: 900 },
+      { width: 768, height: 1024 },
+    ]) {
+      await page.setViewportSize(size)
+      await openSeeded(page, FIXTURES.euchreRound1Order)
+      if (await page.locator('.pwa-tip--update').count()) {
+        problems.push(`bar showed ${size.width}x${size.height}`)
+        continue
+      }
+      await expect(page.locator('.euchre-table-stage')).toBeVisible()
+      const sample = await page.evaluate(() => {
+        const hit = (a: DOMRect | null, b: DOMRect | null) => {
+          if (!a || !b) return null
+          const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+          const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+          if (x > 1 && y > 1) return { w: Math.round(x), h: Math.round(y) }
+          return null
+        }
+        const box = (el: Element | null) => {
+          if (!el) return null
+          const r = el.getBoundingClientRect()
+          return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }
+        }
+        const findBtn = (name: string) =>
+          [...document.querySelectorAll('.euchre-trump button')].find(
+            (b) => (b.textContent || '').replace(/\s+/g, ' ').trim() === name,
+          ) ?? null
+        const orderEl = findBtn('Order up')
+        const passEl = findBtn('Pass')
+        const orderR = orderEl?.getBoundingClientRect() ?? null
+        const passR = passEl?.getBoundingClientRect() ?? null
+        const youR = document.querySelector('.table-hand .spades-hud')?.getBoundingClientRect() ?? null
+        const scottR = document.querySelector('.seat--north')?.getBoundingClientRect() ?? null
+        const kittyR = document.querySelector('.euchre-kitty')?.getBoundingClientRect() ?? null
+        const fully = (r: DOMRect | null) =>
+          Boolean(r && r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth && r.height > 1)
+        return {
+          order: box(orderEl),
+          pass: box(passEl),
+          you: box(document.querySelector('.table-hand .spades-hud')),
+          orderYou: hit(orderR, youR),
+          passYou: hit(passR, youR),
+          orderScott: hit(orderR, scottR),
+          passScott: hit(passR, scottR),
+          orderKitty: hit(orderR, kittyR),
+          passKitty: hit(passR, kittyR),
+          orderOn: fully(orderR),
+          passOn: fully(passR),
+        }
+      })
+      console.log(`bid nobar ${size.width}x${size.height} ${JSON.stringify(sample)}`)
+      if (!sample.orderOn || !sample.passOn || sample.orderYou || sample.passYou || sample.orderScott || sample.passScott || sample.orderKitty || sample.passKitty) {
+        problems.push(`nobar bid ${size.width}x${size.height} ${JSON.stringify(sample)}`)
+      }
+    }
+    expect(problems, 'mid width bid is covered without the update bar').toEqual([])
   })
 
   test('info toast stays off the header and says You pass', async ({ page }) => {

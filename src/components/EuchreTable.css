@@ -1027,3 +1027,49 @@
     display: none;
   }
 }
+
+/* Phone on its side: stack Scott above the bid row. The short-phone rule
+   comes earlier and would center the sheet back onto Scott. */
+@media (max-width: 799px) and (max-height: 420px) {
+  .table-screen--euchre-bid .table-grid {
+    align-content: start;
+    align-items: start;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    align-self: start;
+    padding: 0;
+    margin: 0;
+  }
+
+  .table-screen--euchre-bid .seat--west,
+  .table-screen--euchre-bid .seat--east {
+    padding: 0 2px;
+    gap: 2px;
+  }
+
+  .table-screen--euchre-bid .seat--west .avatar--sm,
+  .table-screen--euchre-bid .seat--east .avatar--sm {
+    --avatar-size: 28px;
+    --avatar-emoji: 14px;
+  }
+
+  .table-screen--euchre-bid .seat--west .seat__name,
+  .table-screen--euchre-bid .seat--east .seat__name {
+    font-size: 9px;
+    line-height: 1.05;
+  }
+
+  .table-screen--euchre-bid .table-hand--euchre-rail {
+    gap: 4px;
+    padding-top: 0;
+  }
+}
+
+/* Wide short landscape: the end card's arch hangs past the screen.
+   Table.css clears .hand with four classes, so this needs five. */
+@media (min-width: 800px) and (max-height: 420px) {
+  .table-screen.table-screen--euchre-bid .table-hand.table-hand--euchre-rail .hand {
+    transform: translateY(-12px);
+  }
+}
