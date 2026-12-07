@@ -335,6 +335,74 @@
   }
 }
 
+/* The update-bar pad lifts Your turn into the lead line. 360 only needs a nudge.
+   375's 136px pad leaves the line on the You bar, so the felt packs up above that bar. */
+@media (max-width: 799px) and (max-height: 700px) {
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
+    bottom: calc(3.4rem + 28px);
+  }
+
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick__status {
+    transform: translateY(-43px);
+  }
+}
+
+/* 360: a 24px pill row fills the gap between the side cards and Your turn and spills about 1px.
+   Shorter pills sit in that gap. 375 already clears, so this band stops at 620. */
+@media (max-width: 799px) and (min-height: 621px) and (max-height: 700px) {
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick__lead,
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick__winning {
+    box-sizing: border-box;
+    height: 18px;
+    min-height: 18px;
+    max-height: 18px;
+    line-height: 16px;
+    padding-top: 0;
+    padding-bottom: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 799px) and (max-height: 620px) {
+  /* 136px of pad leaves a short band under Scott. A full circle hides the cards
+     behind his seat. Pack the cross into that band and keep the lead line above Your turn. */
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .trick {
+    --felt: 120px;
+    --toff-n: 10px;
+    --toff-s: 10px;
+    --toff-we: 32px;
+    --tch: 44px;
+    --tcw: 31px;
+    --rank-size: 12px;
+    --suit-size: 10px;
+    --pip-size: 18px;
+  }
+
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick {
+    transform: translateY(-52px);
+  }
+
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
+    bottom: calc(3.4rem + 96px);
+  }
+
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick__status {
+    transform: translateY(-36px);
+  }
+
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick__lead,
+  body:has(.pwa-tip--update) .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick__winning {
+    box-sizing: border-box;
+    height: 18px;
+    min-height: 18px;
+    max-height: 18px;
+    line-height: 16px;
+    padding-top: 0;
+    padding-bottom: 0;
+    white-space: nowrap;
+  }
+}
+
 .table-screen--euchre .spades-status {
   margin-top: 0.35rem;
   font-size: 0.82rem;

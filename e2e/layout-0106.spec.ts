@@ -38,7 +38,7 @@ async function openSeeded(page: Page, seed: Seeded, felt?: string) {
 
 function shot(page: Page, name: string) {
   const which = process.env.LAYOUT_SHOTS
-  if (which !== 'before' && which !== 'after' && which !== 'round2' && which !== 'round3') return Promise.resolve()
+  if (which !== 'before' && which !== 'after' && which !== 'round2' && which !== 'round3' && which !== 'round4') return Promise.resolve()
   const dir = join(process.cwd(), 'docs', 'releases', '0.3.106', 'layout', which)
   mkdirSync(dir, { recursive: true })
   return page.screenshot({ path: join(dir, name) })
@@ -218,6 +218,7 @@ test.describe('layout 0.3.106', () => {
       { width: 360, height: 640 },
       { width: 375, height: 560 },
       { width: 390, height: 844 },
+      { width: 768, height: 1024 },
     ]) {
       test(`home at ${size.width}x${size.height}`, async ({ page }) => {
         test.setTimeout(60_000)
@@ -335,6 +336,10 @@ test.describe('layout 0.3.106', () => {
         { width: 360, height: 640 },
         { width: 375, height: 600 },
         { width: 390, height: 844 },
+        { width: 393, height: 852 },
+        { width: 414, height: 896 },
+        { width: 430, height: 932 },
+        { width: 768, height: 1024 },
       ]) {
         await page.setViewportSize(size)
         await openSeeded(page, FIXTURES.euchreRound1Order)
@@ -387,6 +392,21 @@ test.describe('layout 0.3.106', () => {
             youR && labelR
               ? Math.min(labelR.bottom, window.innerHeight) - Math.max(labelR.top, 0)
               : 0
+          const findBtn = (name: string) =>
+            [...document.querySelectorAll('.euchre-trump button')].find(
+              (b) => (b.textContent || '').replace(/\s+/g, ' ').trim() === name,
+            ) ?? null
+          const orderEl = findBtn('Order up')
+          const passEl = findBtn('Pass')
+          const orderR = orderEl?.getBoundingClientRect() ?? null
+          const passR = passEl?.getBoundingClientRect() ?? null
+          const onScreen = (el: Element | null, r: DOMRect | null) => {
+            if (!el || !r || r.width < 1 || r.height < 1) return false
+            const st = getComputedStyle(el)
+            if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) === 0) return false
+            return r.top >= -1 && r.left >= -1 && r.bottom <= window.innerHeight + 1 && r.right <= window.innerWidth + 1
+          }
+          const kittyLabel = document.querySelector('.euchre-kitty__label')
           return {
             pad,
             scott: box(scott),
@@ -395,6 +415,8 @@ test.describe('layout 0.3.106', () => {
             you: box(you),
             bar: box(bar),
             hand: box(hand),
+            order: box(orderEl),
+            pass: box(passEl),
             scottSheet: hit(scottR, sheetR),
             scottKitty: hit(scottR, kittyR),
             barScott: hit(barR, scottR),
@@ -402,9 +424,21 @@ test.describe('layout 0.3.106', () => {
             barSheet: hit(barR, sheetR),
             barYou: hit(barR, youR),
             barHand: hit(barR, handR),
+            orderYou: hit(orderR, youR),
+            passYou: hit(passR, youR),
+            orderScott: hit(orderR, scottR),
+            passScott: hit(passR, scottR),
+            orderKitty: hit(orderR, kittyR),
+            passKitty: hit(passR, kittyR),
+            orderBar: hit(orderR, barR),
+            passBar: hit(passR, barR),
+            orderOn: onScreen(orderEl, orderR),
+            passOn: onScreen(passEl, passR),
             youCenter,
             youLabelSeen: labelR ? Math.round(youVis) : 0,
             youLabelH: labelR ? Math.round(labelR.height) : 0,
+            kittyLabelPx: kittyLabel ? Math.round(parseFloat(getComputedStyle(kittyLabel).fontSize) * 100) / 100 : 0,
+            kittyLabelText: (kittyLabel?.textContent || '').replace(/\s+/g, ' ').trim(),
           }
         })
         console.log(`bid ${size.width}x${size.height} ${JSON.stringify(sample)}`)
@@ -415,14 +449,191 @@ test.describe('layout 0.3.106', () => {
         if (sample.scottSheet || sample.scottKitty) {
           problems.push(`scott covered ${size.width}x${size.height} ${JSON.stringify({ sheet: sample.scottSheet, kitty: sample.scottKitty })}`)
         }
-        if (sample.barScott || sample.barKitty || sample.barSheet || sample.barYou) {
-          problems.push(`bar covered ${size.width}x${size.height} ${JSON.stringify({ scott: sample.barScott, kitty: sample.barKitty, sheet: sample.barSheet, you: sample.barYou })}`)
+        if (sample.barScott || sample.barKitty || sample.barSheet || sample.barYou || sample.barHand) {
+          problems.push(`bar covered ${size.width}x${size.height} ${JSON.stringify({ scott: sample.barScott, kitty: sample.barKitty, sheet: sample.barSheet, you: sample.barYou, hand: sample.barHand })}`)
         }
         if (!sample.youCenter.includes('spades-hud') || sample.youLabelSeen < sample.youLabelH - 1) {
           problems.push(`you bar hidden ${size.width}x${size.height} ${sample.youCenter} seen ${sample.youLabelSeen}`)
         }
+        if (!sample.orderOn || !sample.passOn) {
+          problems.push(`bid buttons hidden ${size.width}x${size.height} order ${sample.orderOn} pass ${sample.passOn} ${JSON.stringify({ order: sample.order, pass: sample.pass })}`)
+        }
+        if (
+          sample.orderYou || sample.passYou ||
+          sample.orderScott || sample.passScott ||
+          sample.orderKitty || sample.passKitty ||
+          sample.orderBar || sample.passBar
+        ) {
+          problems.push(
+            `bid buttons covered ${size.width}x${size.height} ${JSON.stringify({
+              orderYou: sample.orderYou,
+              passYou: sample.passYou,
+              orderScott: sample.orderScott,
+              passScott: sample.passScott,
+              orderKitty: sample.orderKitty,
+              passKitty: sample.passKitty,
+              orderBar: sample.orderBar,
+              passBar: sample.passBar,
+            })}`,
+          )
+        }
       }
       expect(problems, 'short phone bid is covered or the You bar is hidden').toEqual([])
+    })
+
+    test('euchre phone lead info stays visible and clear with the update bar', async ({ page }) => {
+      test.setTimeout(240_000)
+      const problems: string[] = []
+      for (const size of [
+        { width: 360, height: 640 },
+        { width: 375, height: 560 },
+        { width: 390, height: 844 },
+        { width: 768, height: 1024 },
+      ]) {
+        await page.setViewportSize(size)
+        await openSeeded(page, FIXTURES.euchreRound1Order)
+        await expect(page.locator('.pwa-tip--update'), `update bar never appeared at ${size.width}`).toBeVisible()
+        const deadline = Date.now() + 70_000
+        let sawLead = false
+        let sawPills = false
+        let sawOne = false
+        while (Date.now() < deadline && !(sawLead && sawPills && (size.width !== 768 || sawOne))) {
+          const sample = await page.evaluate(() => {
+            const yourTurn = Boolean(
+              document.querySelector('.table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid)'),
+            )
+            if (!yourTurn) return { yourTurn: false as const }
+            const boxOf = (el: Element | null) => {
+              if (!el) return null
+              const r = el.getBoundingClientRect()
+              if (r.width < 1 || r.height < 1) return null
+              return {
+                top: Math.round(r.top),
+                bottom: Math.round(r.bottom),
+                left: Math.round(r.left),
+                right: Math.round(r.right),
+                w: Math.round(r.width),
+                h: Math.round(r.height),
+              }
+            }
+            const hitsOf = (el: Element | null, sel: string) => {
+              const hits: { name: string; w: number; h: number }[] = []
+              if (!el) return hits
+              const a = el.getBoundingClientRect()
+              if (a.width < 1 || a.height < 1) return hits
+              const stA = getComputedStyle(el)
+              if (stA.visibility === 'hidden' || stA.display === 'none' || Number(stA.opacity) === 0) return hits
+              for (const node of document.querySelectorAll(sel)) {
+                if (node === el || el.contains(node) || node.contains(el)) continue
+                const b = node.getBoundingClientRect()
+                if (b.width < 1 || b.height < 1) continue
+                const st = getComputedStyle(node)
+                if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) === 0) continue
+                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+                if (x > 1 && y > 1) {
+                  hits.push({
+                    name: (node.getAttribute('aria-label') || (node as HTMLElement).className.toString()).slice(0, 42),
+                    w: Math.round(x),
+                    h: Math.round(y),
+                  })
+                }
+              }
+              return hits
+            }
+            const blockers = '.your-turn-banner, .table-hand__dock, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-grid__south .status-bar'
+            const line = document.querySelector('.table-grid__center > .spades-status')
+            const text = (line?.textContent || '').replace(/\s+/g, ' ').trim()
+            const cards = document.querySelectorAll('[data-trick-card]').length
+            const pills = [...document.querySelectorAll('.trick__lead, .trick__winning')]
+            const status = document.querySelector('.trick__status')
+            const leadReady = Boolean(line) && cards === 0 && /^You lead/i.test(text)
+            const pillReady = pills.length > 0 && cards > 0
+            const bar = document.querySelector('.pwa-tip--update')
+            const hand = document.querySelector('.table-hand .card, .hand__slot')
+            const trick = document.querySelector('[data-trick-card]')
+            const hitPair = (a: Element | null, b: Element | null) => {
+              if (!a || !b) return null
+              const ar = a.getBoundingClientRect()
+              const br = b.getBoundingClientRect()
+              if (ar.width < 1 || br.width < 1) return null
+              const x = Math.min(ar.right, br.right) - Math.max(ar.left, br.left)
+              const y = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top)
+              if (x > 1 && y > 1) return { w: Math.round(x), h: Math.round(y) }
+              return null
+            }
+            return {
+              yourTurn: true as const,
+              cards,
+              leadReady,
+              pillReady,
+              barHand: hitPair(bar, hand),
+              barTrick: trick ? hitPair(bar, trick) : null,
+              lead: leadReady
+                ? {
+                    text,
+                    vis: getComputedStyle(line!).visibility,
+                    box: boxOf(line),
+                    turn: boxOf(document.querySelector('.your-turn-banner')),
+                    you: boxOf(document.querySelector('.table-hand .spades-hud, .table-grid__south .status-bar')),
+                    felt: boxOf(document.querySelector('.trick__felt')),
+                    north: boxOf(document.querySelector('.seat--north')),
+                    hits: hitsOf(line, blockers),
+                  }
+                : null,
+              pills: pillReady
+                ? {
+                    vis: status ? getComputedStyle(status).visibility : 'missing',
+                    status: boxOf(status),
+                    corner: boxOf(document.querySelector('[data-trick-card] .card__corner--br')),
+                    turn: boxOf(document.querySelector('.your-turn-banner')),
+                    you: boxOf(document.querySelector('.table-hand .spades-hud, .table-grid__south .status-bar')),
+                    hits: pills.flatMap((el) => hitsOf(el, blockers)),
+                  }
+                : null,
+            }
+          })
+          if (sample.yourTurn && sample.leadReady && sample.lead && !sawLead) {
+            sawLead = true
+            console.log(`euchre phone lead bar ${size.width}x${size.height} ${JSON.stringify(sample.lead)} handBar ${JSON.stringify(sample.barHand)}`)
+            await shot(page, `euchre-lead-bar-${size.width}x${size.height}.png`)
+            const above = sample.lead.box && sample.lead.turn ? sample.lead.box.bottom <= sample.lead.turn.top + 1 : false
+            if (sample.lead.vis !== 'visible' || sample.lead.hits.length > 0 || !above || sample.barHand) {
+              problems.push(`lead bar ${size.width}x${size.height} above ${above} ${JSON.stringify(sample.lead)} handBar ${JSON.stringify(sample.barHand)}`)
+            }
+          }
+          if (sample.yourTurn && sample.pillReady && sample.pills && !sawPills) {
+            sawPills = true
+            console.log(`euchre phone pills bar ${size.width}x${size.height} ${JSON.stringify(sample.pills)} trickBar ${JSON.stringify(sample.barTrick)}`)
+            await shot(page, `euchre-pills-bar-${size.width}x${size.height}.png`)
+            if (sample.pills.vis !== 'visible' || sample.pills.hits.length > 0 || sample.barTrick || sample.barHand) {
+              problems.push(`pills bar ${size.width}x${size.height} ${JSON.stringify(sample.pills)} trickBar ${JSON.stringify(sample.barTrick)} handBar ${JSON.stringify(sample.barHand)}`)
+            }
+          }
+          if (
+            size.width === 768 &&
+            sample.yourTurn &&
+            sample.pillReady &&
+            sample.cards === 1 &&
+            sample.pills &&
+            !sawOne
+          ) {
+            sawOne = true
+            console.log(`euchre phone pills bar one ${size.width}x${size.height} ${JSON.stringify(sample.pills)}`)
+            await shot(page, `euchre-pills-bar-${size.width}x${size.height}-c1.png`)
+            if (sample.pills.vis !== 'visible' || sample.pills.hits.length > 0) {
+              problems.push(`one card pills bar ${size.width}x${size.height} ${JSON.stringify(sample.pills)}`)
+            }
+          }
+          if (sawLead && sawPills && (size.width !== 768 || sawOne)) break
+          await act(page)
+          await page.waitForTimeout(size.width === 768 && !sawOne ? 16 : 40)
+        }
+        if (!sawLead) problems.push(`You lead never showed with the bar at ${size.width}x${size.height}`)
+        if (!sawPills) problems.push(`pills never showed with the bar at ${size.width}x${size.height}`)
+        if (size.width === 768 && !sawOne) problems.push('one card pills never showed with the bar at 768')
+      }
+      expect(problems, 'euchre lead info with the update bar is hidden or covered').toEqual([])
     })
   })
 
@@ -736,7 +947,8 @@ test.describe('layout 0.3.106', () => {
       const deadline = Date.now() + 70_000
       let sawLead = false
       let sawPills = false
-      while (Date.now() < deadline && !(sawLead && sawPills)) {
+      let sawOne = false
+      while (Date.now() < deadline && !(sawLead && sawPills && (size.width !== 768 || sawOne))) {
         const sample = await page.evaluate(() => {
           const yourTurn = Boolean(
             document.querySelector('.table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid)'),
@@ -788,6 +1000,7 @@ test.describe('layout 0.3.106', () => {
           const pillReady = pills.length > 0 && cards > 0
           return {
             yourTurn: true as const,
+            cards,
             leadReady,
             pillReady,
             lead: leadReady
@@ -826,12 +1039,28 @@ test.describe('layout 0.3.106', () => {
             problems.push(`pills ${size.width}x${size.height} ${JSON.stringify(sample.pills)}`)
           }
         }
-        if (sawLead && sawPills) break
+        if (
+          size.width === 768 &&
+          sample.yourTurn &&
+          sample.pillReady &&
+          sample.cards === 1 &&
+          sample.pills &&
+          !sawOne
+        ) {
+          sawOne = true
+          console.log(`euchre phone pills one ${size.width}x${size.height} ${JSON.stringify(sample.pills)}`)
+          await shot(page, `euchre-pills-${size.width}x${size.height}-c1.png`)
+          if (sample.pills.vis !== 'visible' || sample.pills.hits.length > 0) {
+            problems.push(`one card pills ${size.width}x${size.height} ${JSON.stringify(sample.pills)}`)
+          }
+        }
+        if (sawLead && sawPills && (size.width !== 768 || sawOne)) break
         await act(page)
-        await page.waitForTimeout(40)
+        await page.waitForTimeout(size.width === 768 && !sawOne ? 16 : 40)
       }
       if (!sawLead) problems.push(`You lead never showed at ${size.width}x${size.height}`)
       if (!sawPills) problems.push(`pills never showed at ${size.width}x${size.height}`)
+      if (size.width === 768 && !sawOne) problems.push('one card pills never showed at 768')
     }
     expect(problems, 'euchre lead info is hidden or covers the hand, the dock, or Your turn').toEqual([])
   })

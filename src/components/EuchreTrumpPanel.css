@@ -944,9 +944,42 @@
   }
 
   .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
-    font-size: 0.5rem;
+    font-size: 0.75rem;
     line-height: 1.05;
     letter-spacing: 0;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 42px;
+    --card-h: 58px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 42px;
+    height: 58px;
+  }
+}
+
+/* Tall phones with the update bar: stacked Pass sits on the You bar.
+   One row of the two text buttons shortens the sheet. Suit buttons still wrap. */
+@media (min-height: 801px) and (max-width: 799px) {
+  body:has(.pwa-tip--update) .table-screen--euchre-bid .euchre-trump__actions:not(:has(.euchre-trump__suit-grid)) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  body:has(.pwa-tip--update) .table-screen--euchre-bid .euchre-trump__actions:not(:has(.euchre-trump__suit-grid)) .btn--lg {
+    flex: 1 1 0;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    white-space: nowrap;
   }
 }
 
@@ -1054,5 +1087,14 @@
     text-align: center;
     line-height: 1.15;
     font-size: 0.58rem;
+  }
+}
+
+/* 375x560: 0.58rem is 9px and wraps hard. 12px fits once the kitty card gives up 18px. */
+@media (max-height: 580px) and (max-width: 799px) {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
+    font-size: 0.75rem;
+    line-height: 1.05;
+    letter-spacing: 0;
   }
 }
