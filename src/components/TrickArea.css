@@ -18,9 +18,12 @@
   gap: 0;
   box-sizing: border-box;
   min-height: 0;
-  flex: 1 1 auto;
+  /* Basis 0 so a short center shrinks the circle, not the lead line under it. */
+  flex: 1 1 0;
   max-height: 100%;
-  --felt: max(0px, min(240px, 100cqi, calc(100cqb - 72px)));
+  overflow: hidden;
+  justify-content: flex-end;
+  --felt: min(240px, 100cqi, 48cqb);
 }
 
 /* Perfect circle — fluid on phones, capped so the hand rail stays */
@@ -29,7 +32,10 @@
   width: var(--felt);
   height: var(--felt);
   flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
   max-width: 100%;
+  max-height: calc(100% - 22px);
   border-radius: 50%;
   background:
     radial-gradient(circle at 40% 30%, rgba(140, 230, 170, 0.2), transparent 45%),
@@ -320,6 +326,42 @@
   margin-top: 4px;
   height: auto;
   min-height: 0;
+  flex: 0 0 auto;
+}
+
+/* A short center keeps the lead line and the pills inside the center. */
+@container table-center (max-height: 140px) {
+  .trick {
+    --felt: min(48px, 100cqi, 36cqb);
+  }
+
+  .trick__status {
+    margin-top: 0;
+  }
+
+  .trick__lead,
+  .trick__winning {
+    padding: 0 6px;
+    border-width: 0;
+    font-size: 11px;
+    line-height: 12px;
+  }
+
+  .table-screen .table-grid__center > .spades-status,
+  .table-screen--euchre .table-grid__center > .spades-status {
+    margin: 0;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 12px;
+  }
+}
+
+@container table-grid (max-height: 160px) {
+  .table-screen--euchre .table-grid__center {
+    gap: 2px;
+    padding-top: 0;
+    padding-bottom: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

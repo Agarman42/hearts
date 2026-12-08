@@ -381,7 +381,7 @@ test.describe('layout 0.3.106', () => {
           const scott = document.querySelector('.seat--north')
           const kitty = document.querySelector('.euchre-kitty')
           const sheet = document.querySelector('.euchre-table-stage')
-          const you = document.querySelector('.table-hand .spades-hud')
+          const you = document.querySelector('.table-you .spades-hud')
           const youLabel = document.querySelector('.spades-hud__you')
           const bar = document.querySelector('.pwa-tip--update')
           const hand = document.querySelector('.table-hand .card, .hand__slot')
@@ -565,7 +565,7 @@ test.describe('layout 0.3.106', () => {
               }
               return hits
             }
-            const blockers = '.your-turn-banner, .table-hand__dock, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-grid__south .status-bar'
+            const blockers = '.your-turn-banner, .table-hand__dock, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-you .status-bar'
             const line = document.querySelector('.table-grid__center > .spades-status')
             const text = (line?.textContent || '').replace(/\s+/g, ' ').trim()
             const cards = document.querySelectorAll('[data-trick-card]').length
@@ -599,7 +599,7 @@ test.describe('layout 0.3.106', () => {
                     vis: getComputedStyle(line!).visibility,
                     box: boxOf(line),
                     turn: boxOf(document.querySelector('.your-turn-banner')),
-                    you: boxOf(document.querySelector('.table-hand .spades-hud, .table-grid__south .status-bar')),
+                    you: boxOf(document.querySelector('.table-you .spades-hud, .table-you .status-bar')),
                     felt: boxOf(document.querySelector('.trick__felt')),
                     north: boxOf(document.querySelector('.seat--north')),
                     hits: hitsOf(line, blockers),
@@ -611,7 +611,7 @@ test.describe('layout 0.3.106', () => {
                     status: boxOf(status),
                     corner: boxOf(document.querySelector('[data-trick-card] .card__corner--br')),
                     turn: boxOf(document.querySelector('.your-turn-banner')),
-                    you: boxOf(document.querySelector('.table-hand .spades-hud, .table-grid__south .status-bar')),
+                    you: boxOf(document.querySelector('.table-you .spades-hud, .table-you .status-bar')),
                     hits: pills.flatMap((el) => hitsOf(el, blockers)),
                   }
                 : null,
@@ -706,7 +706,7 @@ test.describe('layout 0.3.106', () => {
         const passEl = findBtn('Pass')
         const orderR = orderEl?.getBoundingClientRect() ?? null
         const passR = passEl?.getBoundingClientRect() ?? null
-        const youR = document.querySelector('.table-hand .spades-hud')?.getBoundingClientRect() ?? null
+        const youR = document.querySelector('.table-you .spades-hud')?.getBoundingClientRect() ?? null
         const scottR = document.querySelector('.seat--north')?.getBoundingClientRect() ?? null
         const kittyR = document.querySelector('.euchre-kitty')?.getBoundingClientRect() ?? null
         const fully = (r: DOMRect | null) =>
@@ -714,7 +714,7 @@ test.describe('layout 0.3.106', () => {
         return {
           order: box(orderEl),
           pass: box(passEl),
-          you: box(document.querySelector('.table-hand .spades-hud')),
+          you: box(document.querySelector('.table-you .spades-hud')),
           orderYou: hit(orderR, youR),
           passYou: hit(passR, youR),
           orderScott: hit(orderR, scottR),
@@ -866,7 +866,7 @@ test.describe('layout 0.3.106', () => {
               if (!el || bidding || cards > 0 || !/^You lead/i.test(text)) return { ready: false as const }
               const a = el.getBoundingClientRect()
               const hits: { name: string; w: number; h: number }[] = []
-              for (const node of document.querySelectorAll('.spades-hud, .table-grid__south .status-bar, .your-turn-banner')) {
+              for (const node of document.querySelectorAll('.spades-hud, .table-you .status-bar, .your-turn-banner')) {
                 const b = node.getBoundingClientRect()
                 if (b.width < 1 || b.height < 1) continue
                 const st = getComputedStyle(node)
@@ -881,7 +881,7 @@ test.describe('layout 0.3.106', () => {
                   })
                 }
               }
-              const you = document.querySelector('.table-grid__south .status-bar')?.getBoundingClientRect()
+              const you = document.querySelector('.table-you .status-bar')?.getBoundingClientRect()
               return {
                 ready: true as const,
                 text,
@@ -940,7 +940,7 @@ test.describe('layout 0.3.106', () => {
                     : []
                 })
               })
-              const youNodes = [...document.querySelectorAll('.spades-hud, .table-grid__south .status-bar')].filter(live)
+              const youNodes = [...document.querySelectorAll('.spades-hud, .table-you .status-bar')].filter(live)
               const youHits = pills.flatMap((pill) => {
                 const a = pill.getBoundingClientRect()
                 return youNodes.flatMap((node) => {
@@ -993,7 +993,7 @@ test.describe('layout 0.3.106', () => {
           }
           const count = await page.locator('.trick__lead, .trick__winning').count()
           if (count > 0) {
-            const geom = await boxHits(page, '.trick__status', '.spades-hud, .table-grid__south .status-bar')
+            const geom = await boxHits(page, '.trick__status', '.spades-hud, .table-you .status-bar')
             const corners = await boxHits(page, '.trick__status', '[data-trick-card] .card__corner--br, [data-trick-card] .card__corner--tl')
             const boxes = await page.evaluate(() => {
               const round = (el: Element | null) => {
@@ -1005,7 +1005,7 @@ test.describe('layout 0.3.106', () => {
                 status: round(document.querySelector('.trick__status')),
                 corner: round(document.querySelector('[data-trick-card] .card__corner--br')),
                 card: round(document.querySelector('[data-trick-card]')),
-                you: round(document.querySelector('.table-grid__south .status-bar')),
+                you: round(document.querySelector('.table-you .status-bar')),
               }
             })
             const dim = await page.locator('.trick__winning').evaluateAll((els) =>
@@ -1086,7 +1086,7 @@ test.describe('layout 0.3.106', () => {
             }
             return hits
           }
-          const blockers = '.your-turn-banner, .table-hand__dock, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-grid__south .status-bar'
+          const blockers = '.your-turn-banner, .table-hand__dock, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-you .status-bar'
           const line = document.querySelector('.table-grid__center > .spades-status')
           const text = (line?.textContent || '').replace(/\s+/g, ' ').trim()
           const cards = document.querySelectorAll('[data-trick-card]').length

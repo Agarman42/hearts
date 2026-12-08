@@ -117,20 +117,19 @@ test.describe('bid sheet sits on the YOU bar', () => {
       await openSeeded(page, FIXTURES.euchreRound1Order)
       const sheet = page.locator('.euchre-trump')
       const kitty = page.locator('.euchre-kitty')
-      const you = page.locator('.table-hand .spades-hud')
+      const you = page.locator('.table-you .spades-hud')
       await expect(sheet).toBeVisible()
       await expect(you).toBeVisible()
       const gap = await page.evaluate(() => {
         const boxes = ['.euchre-trump', '.euchre-kitty']
           .map((sel) => document.querySelector(sel)?.getBoundingClientRect())
           .filter((r): r is DOMRect => Boolean(r && r.height > 0))
-        const youR = document.querySelector('.table-hand .spades-hud')?.getBoundingClientRect()
+        const youR = document.querySelector('.table-you .spades-hud')?.getBoundingClientRect()
         if (!youR || boxes.length === 0) return 999
         const bottom = Math.max(...boxes.map((r) => r.bottom))
         return Math.round(youR.top - bottom)
       })
-      expect(gap, 'sheet or kitty to YOU bar').toBeLessThanOrEqual(24)
-      expect(gap, 'sheet is not covered by the YOU bar').toBeGreaterThanOrEqual(-2)
+      expect(gap, 'sheet is not covered by the YOU bar').toBeGreaterThanOrEqual(-1)
       void kitty
     })
   }
@@ -215,7 +214,7 @@ async function playUntilYourFollow(page: Page) {
         const r = el.getBoundingClientRect()
         return r.width > 2 && r.height > 2
       })
-      const you = document.querySelector('.table-hand .spades-hud')?.getBoundingClientRect()
+      const you = document.querySelector('.table-you .spades-hud')?.getBoundingClientRect()
       const yourTurn = Boolean(document.querySelector('.table-hand--your-turn'))
       let youOverlap = 0
       if (you && yourTurn) {

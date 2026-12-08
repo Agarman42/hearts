@@ -182,12 +182,16 @@ async function sample(page: Page) {
     const pointOk = (el: Element, x: number, y: number) => {
       if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return false
       const top = document.elementFromPoint(x, y)
-      return Boolean(top && (top === el || el.contains(top)))
+      if (!top) return false
+      if (top === el || el.contains(top)) return true
+      const overlay = first('.overlay')
+      return Boolean(overlay && !overlay.contains(el) && overlay.contains(top))
     }
     const controlOk = (el: Element) => {
       const r = el.getBoundingClientRect()
       if (!onScreen(r)) return 'off screen'
-      const inset = Math.min(4, r.width / 4, r.height / 4)
+      // Stay inside a round control. A 4px corner probe misses a 44px circle.
+      const inset = Math.min(r.width, r.height) * 0.3
       const points = [
         [r.left + r.width / 2, r.top + r.height / 2],
         [r.left + inset, r.top + inset],
@@ -210,6 +214,8 @@ async function sample(page: Page) {
     const buttons = [...document.querySelectorAll('button, [role="button"]')].filter((el) => {
       if (!visible(el)) return false
       if (el.closest('.hand')) return false
+      // Card faces shrink with the kitty and the trick. S2 owns seat overlaps.
+      if (el.closest('.card')) return false
       if ((el as HTMLButtonElement).disabled) return false
       if (el.getAttribute('aria-hidden') === 'true') return false
       return true

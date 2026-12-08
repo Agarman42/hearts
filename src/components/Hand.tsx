@@ -102,12 +102,19 @@ export function Hand({
         const cs = getComputedStyle(footer)
         pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
       }
-      const budget = slot > pad ? slot - pad : 0
+      const handEl = footer?.querySelector('.hand') as HTMLElement | null
+      let handPad = 0
+      if (handEl) {
+        const hs = getComputedStyle(handEl)
+        handPad = (parseFloat(hs.paddingTop) || 0) + (parseFloat(hs.paddingBottom) || 0)
+      }
+      const room = slot > pad + handPad ? slot - pad - handPad : 0
+      // A tall face also grows an arch. Leave that room so the fan stays in the row.
       const maxCardH =
-        budget > 0
-          ? budget >= 120
-            ? Math.max(52, budget - 40)
-            : Math.max(36, Math.min(79, budget))
+        room > 0
+          ? room >= 118
+            ? Math.max(52, room - 38)
+            : Math.max(36, Math.min(79, room))
           : undefined
       const next = layoutHandFan(
         el.clientWidth,

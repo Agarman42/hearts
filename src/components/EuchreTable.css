@@ -229,10 +229,14 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: stretch;
-  gap: 10px;
-  flex: 0 0 auto;
-  overflow: visible;
-  padding-top: 8px;
+  gap: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding-top: 0;
   z-index: 4;
 }
 
@@ -249,14 +253,17 @@
 
 .table-hand--euchre-rail .hand,
 .table-hand--euchre-rail .hand__fan {
-  overflow: visible;
+  overflow: hidden;
   transform: none;
 }
 
 .table-hand--euchre-rail .hand {
   position: relative;
   z-index: 2;
-  padding-top: 4px;
+  padding-top: 2px;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
 }
 
 .spades-hud--euchre.spades-hud--seatlike {
@@ -476,9 +483,21 @@
   max-height: 100%;
   flex: 1 1 auto;
   width: min(360px, 100%);
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-screen--euchre-bid .euchre-table-stage .euchre-trump {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 /*
@@ -537,10 +556,11 @@
   }
 
   .table-screen--euchre-bid .table-hand {
+    height: 100%;
     min-height: 0;
-    max-height: none;
-    overflow: visible;
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    max-height: 100%;
+    overflow: hidden;
+    padding-bottom: 2px;
   }
 
   .table-screen--euchre-bid .spades-hud--euchre.spades-hud--seatlike {
