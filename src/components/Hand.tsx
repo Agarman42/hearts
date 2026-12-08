@@ -95,20 +95,20 @@ export function Hand({
     const measure = () => {
       const raw = document.documentElement.getAttribute('data-card-size')
       const size: HandFanSize = raw === 'small' || raw === 'large' ? raw : 'medium'
-      const bidding = Boolean(el.closest('.table-screen--euchre-bid'))
-      // Readable floor while the bid sheet is up. It stays under a normal
-      // five-card fan so the hand can grow once that class leaves.
-      // A phone on its side has no room for that floor. A wide
-      // landscape table keeps the normal faces; only the arch peeks past.
-      const landscapeBid =
-        window.innerHeight <= 420 &&
-        window.innerWidth >= 480 &&
-        window.innerWidth < 800
-      const maxCardH = bidding
-        ? landscapeBid
-          ? 72
-          : Math.max(136, Math.floor(window.innerHeight * 0.16))
-        : undefined
+      const footer = el.closest('.table-hand') as HTMLElement | null
+      const slot = footer ? footer.clientHeight : 0
+      let pad = 0
+      if (footer) {
+        const cs = getComputedStyle(footer)
+        pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+      }
+      const budget = slot > pad ? slot - pad : 0
+      const maxCardH =
+        budget > 0
+          ? budget >= 120
+            ? Math.max(52, budget - 40)
+            : Math.max(36, Math.min(79, budget))
+          : undefined
       const next = layoutHandFan(
         el.clientWidth,
         cards.length,
@@ -122,6 +122,8 @@ export function Hand({
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
+    const footer = el.closest('.table-hand')
+    if (footer) ro.observe(footer)
     const mo = new MutationObserver(measure)
     mo.observe(document.documentElement, {
       attributes: true,
@@ -146,12 +148,9 @@ export function Hand({
   const fanWidth =
     n === 0 ? 0 : layout.cardW + Math.max(0, n - 1) * layout.step
 
-  // A phone on its side needs the You bar lower so the bid buttons fit under Scott.
-  const shortLandscapeBid =
-    window.innerHeight <= 420 && window.innerWidth >= 480 && window.innerWidth < 800
-  const archPx = shortLandscapeBid || n <= 1 ? 0 : Math.min(22, 8 + n * 0.9)
+  const archPx = layout.cardH < 80 || n <= 1 ? 0 : Math.min(22, 8 + n * 0.9)
   const maxRotate = Math.min(12, 5 + n * 0.45)
-  const fanHeight = layout.cardH + (shortLandscapeBid ? 0 : 16) + archPx
+  const fanHeight = layout.cardH + (layout.cardH < 80 ? 0 : 16) + archPx
 
   const isPlayable = useCallback(
     (card: Card) => {

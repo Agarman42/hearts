@@ -4,19 +4,27 @@
 
 .table-screen {
   min-height: 100vh;
-  min-height: -webkit-fill-available;
   min-height: 100dvh;
-  min-height: 100svh;
-  min-height: var(--app-height, 100svh);
   height: 100vh;
-  height: -webkit-fill-available;
   height: 100dvh;
-  height: 100svh;
-  height: var(--app-height, 100svh);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto minmax(56px, 0.4fr) auto;
+  grid-template-areas:
+    'header'
+    'strip'
+    'table'
+    'you'
+    'hand'
+    'notice';
+  box-sizing: border-box;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
   color: #f8fafc;
-  overflow: hidden;
+  overflow: auto;
   position: relative;
 
   /* Wood rail / frame */
@@ -25,6 +33,81 @@
     linear-gradient(180deg, rgba(40, 20, 8, 0.12), rgba(20, 10, 4, 0.28)),
     var(--tex-wood) center / 380px auto repeat,
     #5a3820;
+}
+
+.table-top {
+  grid-area: header;
+  z-index: 5;
+}
+
+.match-strip {
+  grid-area: strip;
+  z-index: 4;
+  min-width: 0;
+}
+
+.table-you {
+  grid-area: you;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 8px 0;
+  box-sizing: border-box;
+}
+
+.table-you__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.table-hand {
+  grid-area: hand;
+  min-height: 0;
+  height: 100%;
+}
+
+.table-notice {
+  grid-area: notice;
+  min-width: 0;
+  min-height: 0;
+}
+
+.table-notice:empty {
+  display: none;
+}
+
+/* Wide landscape keeps the update in a side column instead of a fixed corner. */
+@media (orientation: landscape) and (min-width: 800px) {
+  .table-screen {
+    grid-template-columns: 168px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto minmax(56px, 0.34fr);
+    grid-template-areas:
+      'notice header'
+      'notice strip'
+      'notice table'
+      'notice you'
+      'notice hand';
+  }
+
+  .table-notice {
+    align-self: end;
+    width: 168px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 799px) {
+  .table-screen {
+    grid-template-rows: auto auto minmax(0, 1fr) auto 56px auto;
+  }
 }
 
 /*
@@ -430,8 +513,8 @@
 }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 2px solid #d4af37;
   background: linear-gradient(180deg, #2a1a0e, #1a0e08);
@@ -470,21 +553,24 @@
 .table-grid {
   position: relative;
   z-index: 1;
-  flex: 1 1 auto;
+  grid-area: table;
   min-height: 0;
+  min-width: 0;
   width: 100%;
   max-width: 100%;
+  height: 100%;
   display: grid;
+  container-type: size;
+  container-name: table-grid;
   /*
    * Side tracks sized to the slim vertical pillars (~72px desktop / ~58px
    * phone). Center gets the rest so played cards stay fully visible.
    */
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     'north north north'
-    'west center east'
-    'south south south';
+    'west center east';
   gap: 4px;
   padding: 4px 4px;
   align-items: center;
@@ -504,40 +590,55 @@
 .table-grid__west {
   grid-area: west;
   justify-self: start;
-  align-self: center;
+  align-self: stretch;
   padding-left: 2px;
   width: auto;
   max-width: 84px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .table-grid__east {
   grid-area: east;
   justify-self: end;
-  align-self: center;
+  align-self: stretch;
   padding-right: 2px;
   width: auto;
   max-width: 84px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   justify-content: flex-end;
 }
 
-.table-grid__center {
-  grid-area: center;
-  display: grid;
-  place-items: center;
-  min-width: 0;
+.table-grid__north {
   min-height: 0;
-  width: 100%;
-  overflow: visible;
+  min-width: 0;
 }
 
-.table-grid__south {
-  grid-area: south;
-  justify-self: stretch;
-  padding: 0 4px;
+.table-grid__north .seat,
+.table-grid__west .seat,
+.table-grid__east .seat {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.table-grid__center {
+  grid-area: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  container-name: table-center;
 }
 
 .status-bar {
@@ -594,19 +695,17 @@
   min-width: 0;
 }
 
-/* One line for the whole hand. A wrap used to resize the south row and slide a centered trick. */
+/* One line for the whole hand. A wrap used to grow the You row and cover the trick. */
 @media (max-width: 799px) {
-  .table-grid__south > .status-bar {
+  .table-you .status-bar {
     width: 100%;
     max-width: 100%;
-    height: 46px;
-    min-height: 46px;
-    max-height: 46px;
+    min-height: 44px;
     box-sizing: border-box;
     overflow: hidden;
   }
 
-  .table-grid__south > .status-bar .status-bar__text {
+  .table-you .status-bar .status-bar__text {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -878,14 +977,17 @@
   margin-top: 8px;
 }
 
-/* Pass UI centered on felt — like the reference app */
+/* Pass sheet is a flow slot in the center column. */
 .pass-stage {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  transform: translate(-50%, -50%);
-  z-index: 6;
-  width: min(520px, calc(100% - 16px));
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  z-index: 1;
+  width: min(520px, 100%);
+  max-height: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
   pointer-events: none;
 }
 
@@ -893,22 +995,8 @@
   pointer-events: auto;
 }
 
-/* Hand / 1 was centered into the stats strip. A fixed drop keeps it in the pass UI. */
-@media (max-width: 799px) {
-  .table-screen--passing .pass-stage {
-    margin-top: 48px;
-  }
-}
-
-/* Short phones: pin the tray above the hand. Hand N sits on the banner so it stays visible without climbing into the stats strip. */
+/* Short phones: keep the round label inside the pass sheet. */
 @media (max-width: 799px) and (max-height: 600px) {
-  .table-screen--passing .pass-stage {
-    top: auto;
-    bottom: 140px;
-    margin-top: 0;
-    transform: translateX(-50%);
-  }
-
   .table-screen--passing .pass-ui {
     position: relative;
     gap: 6px;
@@ -946,8 +1034,7 @@
 .table-screen--passing .table-grid__north,
 .table-screen--passing .table-grid__west,
 .table-screen--passing .table-grid__east,
-.table-screen--passing .table-grid__center,
-.table-screen--passing .table-grid__south {
+.table-screen--passing .table-grid__center .trick {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
@@ -1058,84 +1145,13 @@
   margin-bottom: 0.1rem;
 }
 
-/*
- * Spades and Hearts park this banner in the south row. Giving it a
- * fixed slot keeps a centered trick from jumping when the turn changes.
- */
-@media (max-width: 799px) {
-  .table-screen--spades .table-grid__south,
-  .table-screen--hearts:not(.table-screen--passing) .table-grid__south {
-    position: relative;
-    z-index: 6;
-    box-sizing: border-box;
-    padding-bottom: 34px;
-  }
 
-  .table-screen--spades .table-grid__south > .your-turn-banner,
-  .table-screen--hearts .table-grid__south > .your-turn-banner,
-  .table-screen--spades .table-grid__south > .undo-play-btn,
-  .table-screen--hearts .table-grid__south > .undo-play-btn {
-    position: absolute;
-    bottom: 2px;
-    margin: 0;
-    z-index: 4;
-  }
-
-  .table-screen--spades .table-grid__south > .your-turn-banner,
-  .table-screen--hearts .table-grid__south > .your-turn-banner {
-    left: calc(50% + 6px);
-    animation: none;
-  }
-
-  .table-screen--spades .table-grid__south > .undo-play-btn,
-  .table-screen--hearts .table-grid__south > .undo-play-btn {
-    right: calc(50% + 6px);
-    z-index: 5;
-  }
-
-  /*
-   * The hand box is taller than the cards and paints over this row.
-   * Ignore taps on the empty hand so Undo stays clickable. Slots stay live.
-   */
-  .table-screen--spades .table-hand,
-  .table-screen--hearts .table-hand,
-  .table-screen--spades .table-hand .hand,
-  .table-screen--hearts .table-hand .hand,
-  .table-screen--spades .table-hand .hand__rail,
-  .table-screen--hearts .table-hand .hand__rail,
-  .table-screen--spades .table-hand .hand__fan,
-  .table-screen--hearts .table-hand .hand__fan {
-    pointer-events: none;
-  }
-
-  .table-screen--spades .table-hand .hand__slot,
-  .table-screen--hearts .table-hand .hand__slot {
-    pointer-events: auto;
-  }
-
-  /*
-   * The Spades HUD fills the south row, so a button parked at its bottom
-   * covers score, bags, bid, and tricks. Sit Undo and Your turn just under
-   * the HUD, and start the fan below that row.
-   */
-  .table-screen--spades .table-grid__south {
-    padding-bottom: 0;
-  }
-
-  .table-screen--spades .table-grid__south > .your-turn-banner,
-  .table-screen--spades .table-grid__south > .undo-play-btn {
-    top: calc(100% + 6px);
-    bottom: auto;
-  }
-
-  .table-screen--spades .table-hand {
-    padding-top: 44px;
-  }
-}
 
 .undo-play-btn {
-  margin: 0.35rem auto 0.15rem;
-  padding: 0.35rem 0.85rem;
+  margin: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(8, 14, 28, 0.75);
@@ -1633,8 +1649,8 @@ html[data-reduce-motion='true'] .drama-flash {
   }
 
   .icon-btn {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -1700,8 +1716,8 @@ html[data-reduce-motion='true'] .drama-flash {
   }
 
   .icon-btn {
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
     font-size: 13px;
   }
 
@@ -1716,7 +1732,7 @@ html[data-reduce-motion='true'] .drama-flash {
     gap: 2px;
     padding: 4px 4px 0;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
     overflow: visible;
   }
@@ -1731,24 +1747,12 @@ html[data-reduce-motion='true'] .drama-flash {
 
   .table-grid__west,
   .table-grid__east {
-    max-width: 54px;
     z-index: 2;
   }
 
   .table-grid__center {
-    overflow: visible;
+    overflow: hidden;
     min-height: 0;
-  }
-
-  /* Score / status strip — sit a bit higher toward the table */
-  .table-grid__south {
-    padding: 0 4px;
-    min-height: 0;
-    /* Pull the score box up toward the trick (room we have now) */
-    margin-top: -4px;
-    margin-bottom: -2px;
-    position: relative;
-    z-index: 3;
   }
 
   .status-bar {
@@ -1796,23 +1800,19 @@ html[data-reduce-motion='true'] .drama-flash {
    * so a dragged card can leave the strip toward the table.
    */
   .table-hand {
-    height: 120px;
-    max-height: 120px;
-    flex: 0 0 120px;
-    padding: 0;
-    overflow: visible;
-    border-top-width: 1px;
-    margin-top: -6px;
-    position: relative;
-    z-index: 4;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    margin-top: 0;
+    overflow: hidden;
+    padding-bottom: 2px;
   }
 
   .table-hand .hand {
-    /* Slightly tuck bottoms; keep most of the face for big grabs */
-    transform: translateY(14%);
+    transform: none;
     padding: 0;
     margin: 0;
-    align-items: flex-start;
+    align-items: flex-end;
   }
 
   .table-hand .hand__rail {
@@ -1845,25 +1845,16 @@ html[data-reduce-motion='true'] .drama-flash {
   }
 
   .pass-stage {
-    top: 44%;
-    width: min(480px, calc(100% - 24px));
+    width: min(480px, 100%);
   }
 }
 
 @media (orientation: landscape) and (max-height: 400px) {
   .table-hand {
-    height: 100px;
-    max-height: 100px;
-    flex-basis: 100px;
-    overflow: visible;
-  }
-
-  .table-hand .hand {
-    transform: translateY(16%);
-  }
-
-  .table-grid__south {
-    margin-top: -2px;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .table-screen::before,
@@ -1884,11 +1875,15 @@ html[data-reduce-motion='true'] .drama-flash {
 }
 
 .table-screen.table-screen--euchre-bid .table-hand {
-  height: auto;
-  max-height: none;
-  flex: 0 0 auto;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  flex: 1 1 auto;
   transform: none;
   margin-top: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
 }
 
 /* Desktop play keeps the rail content-sized, as 0.3.104 did. */

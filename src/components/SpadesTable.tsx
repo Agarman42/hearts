@@ -1105,6 +1105,30 @@ message: humorMode
               {statusText}
             </p>
           )}
+          {humanBidTurn && !showMenu && !showScores && (
+            <div className="spades-bid-stage">
+              <SpadesBidPanel
+                key={state.handNumber}
+                nilAllowed={state.rules.nilBids}
+                blindNilAllowed={state.rules.blindNil}
+                handRevealed={handRevealed}
+                partnerName={state.players[partnerSeat].name}
+                bidderName={state.players[you].name}
+                passAndPlay={passAndPlay}
+                onPeek={() => {
+                  setHandRevealed(true)
+                  const bidder = state.players[you].name
+                  setPeekToast(
+                    passAndPlay
+                      ? `${bidder} peeked: blind nil is closed`
+                      : 'Cards revealed: blind nil is no longer available',
+                  )
+                  window.setTimeout(() => setPeekToast(null), 2800)
+                }}
+                onSubmit={emitBid}
+              />
+            </div>
+          )}
         </div>
         <div className="table-grid__east">
           <PlayerSeat
@@ -1122,60 +1146,41 @@ message: humorMode
           />
         </div>
 
-        <div className="table-grid__south">
-          {(state.phase === 'bidding' ||
-            state.phase === 'playing' ||
-            state.phase === 'trick_reveal') && (
-            <SpadesPlayerHud
-              player={seats[you]}
-              partner={seats[partnerSeat]}
-              teamBags={state.teamBags[yourTeam]}
-              bagsPerPenalty={state.rules.bagsPerPenalty}
-              active={yourTurn || humanBidTurn}
-              isDealer={state.dealer === you}
-              biddingPhase={biddingPhase}
-              yourBidTurn={humanBidTurn}
-            />
-          )}
-          {!online && canUndo && onUndoPlay && yourTurn && (
-            <button
-              type="button"
-              className="undo-play-btn"
-              onClick={onUndoPlay}
-              aria-label="Undo last card"
-            >
-              Undo card
-            </button>
-          )}
-          {yourTurn && !humanBidTurn && (
-            <div className="your-turn-banner your-turn-banner--below-hud" role="status">
-              Your turn
-            </div>
-          )}
-        </div>
-        {humanBidTurn && !showMenu && !showScores && (
-          <div className="spades-bid-stage">
-            <SpadesBidPanel
-              key={state.handNumber}
-              nilAllowed={state.rules.nilBids}
-              blindNilAllowed={state.rules.blindNil}
-              handRevealed={handRevealed}
-              partnerName={state.players[partnerSeat].name}
-              bidderName={state.players[you].name}
-              passAndPlay={passAndPlay}
-              onPeek={() => {
-                setHandRevealed(true)
-                const bidder = state.players[you].name
-                setPeekToast(
-                  passAndPlay
-                    ? `${bidder} peeked: blind nil is closed`
-                    : 'Cards revealed: blind nil is no longer available',
-                )
-                window.setTimeout(() => setPeekToast(null), 2800)
-              }}
-              onSubmit={emitBid}
-            />
+      </div>
+
+      <div className="table-you">
+        {(yourTurn || (!online && canUndo && onUndoPlay)) && (
+          <div className="table-you__tools">
+            {!online && canUndo && onUndoPlay && yourTurn && (
+              <button
+                type="button"
+                className="undo-play-btn"
+                onClick={onUndoPlay}
+                aria-label="Undo last card"
+              >
+                Undo card
+              </button>
+            )}
+            {yourTurn && !humanBidTurn && (
+              <div className="your-turn-banner your-turn-banner--below-hud" role="status">
+                Your turn
+              </div>
+            )}
           </div>
+        )}
+        {(state.phase === 'bidding' ||
+          state.phase === 'playing' ||
+          state.phase === 'trick_reveal') && (
+          <SpadesPlayerHud
+            player={seats[you]}
+            partner={seats[partnerSeat]}
+            teamBags={state.teamBags[yourTeam]}
+            bagsPerPenalty={state.rules.bagsPerPenalty}
+            active={yourTurn || humanBidTurn}
+            isDealer={state.dealer === you}
+            biddingPhase={biddingPhase}
+            yourBidTurn={humanBidTurn}
+          />
         )}
       </div>
 
@@ -1331,6 +1336,7 @@ message: humorMode
         connected={connected}
         connectionStopped={connectionStopped}
       />
+      <div className="table-notice" id="table-notice" />
     </div>
   )
 }

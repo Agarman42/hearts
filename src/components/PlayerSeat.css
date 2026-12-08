@@ -964,3 +964,13 @@
     --avatar-emoji: 22px;
   }
 }
+
+.seat__name.seat__name--edit {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}

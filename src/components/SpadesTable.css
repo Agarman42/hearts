@@ -2,29 +2,28 @@
   position: relative;
 }
 
-/*
- * Bid pad sits in the felt hole between N / W / E / south HUD.
- * Not a child of the short center cell — that clipped the picker.
- */
+/* Bid pad is a flow slot in the center column. */
 .table-screen--bidding .table-grid {
   position: relative;
 }
 
 .spades-bid-stage {
-  position: absolute;
-  z-index: 6;
-  left: max(68px, 16%);
-  right: max(68px, 16%);
-  top: 52px;
-  bottom: 56px;
-  width: auto;
-  max-height: none;
+  position: relative;
+  z-index: 1;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  width: min(440px, 100%);
+  max-height: 100%;
   transform: none;
-  overflow: visible;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .spades-bid-stage > * {
@@ -37,8 +36,11 @@
   gap: 0.4rem;
   width: min(340px, 100%);
   padding: 0.5rem 0.65rem 0.55rem;
-  overflow: visible;
-  flex-shrink: 0;
+  overflow: hidden;
+  flex-shrink: 1;
+  min-height: 0;
+  max-height: 100%;
+  box-sizing: border-box;
   background: linear-gradient(180deg, rgba(8, 14, 28, 0.92), rgba(4, 8, 18, 0.96));
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 1rem;
@@ -78,14 +80,17 @@
 }
 
 .spades-bid__picker {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.22rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
 }
 
 .spades-bid__pick {
-  min-height: 40px;
-  height: 40px;
+  min-height: 44px;
+  min-width: 44px;
+  height: 44px;
+  width: 44px;
   aspect-ratio: auto;
   border-radius: 0.45rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -173,28 +178,9 @@
   border: 1px solid rgba(74, 222, 128, 0.28);
 }
 
-/* Keep north/south HUD bars compact and centered — don't span full table width */
 .table-screen--spades .table-grid__north {
   padding-top: 0;
   min-height: 0;
-}
-
-.table-screen--spades .table-grid__south {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0 4px;
-  min-height: 0;
-}
-
-/* The YOU bar leaves this row at the end of a hand. Keep the row or the trick drops. */
-@media (max-width: 799px) {
-  .table-screen--spades:not(.table-screen--bidding) .table-grid__south {
-    height: 36px;
-    min-height: 36px;
-    max-height: 36px;
-    overflow: visible;
-  }
 }
 
 .drama-banner--celebrate {
@@ -529,7 +515,8 @@
 }
 
 .spades-bid__nil {
-  padding: 0.65rem 0.85rem;
+  min-height: 44px;
+  padding: 8px 12px;
   border-radius: 0.65rem;
   border: 1px dashed rgba(255, 255, 255, 0.18);
   background: transparent;
@@ -569,26 +556,7 @@
   color: rgba(255, 255, 255, 0.82);
 }
 
-/* Same slot as Euchre: a wrapping bid or turn line must not shove the trick. Phone only. */
-@media (max-width: 799px) {
-  .table-screen--spades:not(.table-screen--bidding) .table-grid__center > .spades-status {
-    position: absolute;
-    left: 0.4rem;
-    right: 0.4rem;
-    bottom: 0.15rem;
-    z-index: 2;
-    margin: 0;
-    height: 1.15rem;
-    min-height: 1.15rem;
-    max-height: 1.15rem;
-    line-height: 1.15rem;
-    padding: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    pointer-events: none;
-  }
-}
+
 
 .spades-status--turn {
   color: #ffe9a8;
@@ -977,5 +945,32 @@
 
   .spades-overlay__action-secondary {
     order: 2;
+  }
+}
+
+/* The center slot hides bid chrome before a button leaves the slot. */
+@container table-center (max-height: 400px) {
+  .spades-bid__eyebrow,
+  .spades-bid__sub,
+  .spades-bid__nil-hint,
+  .spades-bid-track__status {
+    display: none;
+  }
+
+  .spades-bid {
+    gap: 0.2rem;
+    padding: 0.35rem 0.45rem;
+  }
+
+  .spades-bid__peek {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@container table-center (max-height: 260px) {
+  .spades-bid__title,
+  .spades-bid-track {
+    display: none;
   }
 }

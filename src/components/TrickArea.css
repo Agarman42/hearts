@@ -14,9 +14,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0;
   box-sizing: border-box;
   min-height: 0;
+  flex: 1 1 auto;
+  max-height: 100%;
+  --felt: max(0px, min(240px, 100cqi, calc(100cqb - 72px)));
 }
 
 /* Perfect circle — fluid on phones, capped so the hand rail stays */
@@ -24,7 +28,8 @@
   position: relative;
   width: var(--felt);
   height: var(--felt);
-  flex: 0 0 var(--felt);
+  flex: 0 1 auto;
+  max-width: 100%;
   border-radius: 50%;
   background:
     radial-gradient(circle at 40% 30%, rgba(140, 230, 170, 0.2), transparent 45%),
@@ -311,35 +316,10 @@
   box-shadow: 0 0 16px rgba(255, 200, 50, 0.25);
 }
 
-@media (min-width: 481px) and (min-height: 721px) {
-  .trick {
-    --felt: 300px;
-  }
-}
-
-/* Phones — fluid 160–280px so the 13-card fan stays on screen */
-@media (max-width: 480px) {
-  .trick {
-    --felt: clamp(160px, min(68vw, 32vh), 280px);
-  }
-
-  .trick__status {
-    margin-top: 8px;
-    height: 24px;
-    min-height: 24px;
-  }
-}
-
-@media (max-height: 720px) {
-  .trick {
-    --felt: clamp(160px, min(64vw, 28vh), 240px);
-  }
-}
-
-@media (max-height: 600px), (max-width: 340px) {
-  .trick {
-    --felt: clamp(160px, min(70vw, 30vh), 200px);
-  }
+.trick__status {
+  margin-top: 4px;
+  height: auto;
+  min-height: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
