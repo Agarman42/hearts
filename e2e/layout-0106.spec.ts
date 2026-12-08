@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { errors, expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -101,7 +101,9 @@ async function act(page: Page) {
     await page.keyboard.press('Enter')
   } else if (await shown(cont)) {
     // The recap dismisses itself. A stability wait must not outlive the button.
-    await cont.first().click({ timeout: 1500 }).catch(() => false)
+    await cont.first().click({ timeout: 1500 }).catch((err: unknown) => {
+      if (!(err instanceof errors.TimeoutError)) throw err
+    })
   } else if (await shown(partner)) await partner.click()
   else if (await shown(suit)) await suit.first().click()
   else if (await shown(order)) await order.first().click()
@@ -462,12 +464,8 @@ test.describe('layout 0.3.106', () => {
         if (!sample.scott || !sample.kitty || !sample.sheet || !sample.you) {
           problems.push(`missing ${size.width}x${size.height} ${JSON.stringify(sample)}`)
         }
-        const shortDesk = size.width >= 800 && size.height <= 420
-        if (sample.scottSheet || (sample.scottKitty && !shortDesk)) {
+        if (sample.scottSheet || sample.scottKitty) {
           problems.push(`scott covered ${size.width}x${size.height} ${JSON.stringify({ sheet: sample.scottSheet, kitty: sample.scottKitty })}`)
-        }
-        if (shortDesk && sample.scottKitty && (sample.scottKitty.w > 119 || sample.scottKitty.h > 57)) {
-          problems.push(`scott kitty worse ${size.width}x${size.height} ${JSON.stringify(sample.scottKitty)}`)
         }
         if (sample.barScott || sample.barKitty || sample.barSheet || sample.barYou || sample.barHand) {
           problems.push(`bar covered ${size.width}x${size.height} ${JSON.stringify({ scott: sample.barScott, kitty: sample.barKitty, sheet: sample.barSheet, you: sample.barYou, hand: sample.barHand })}`)
