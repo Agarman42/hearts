@@ -2,6 +2,15 @@
   position: relative;
 }
 
+/* 320px portrait: the pills are pinned to the bottom of the trick and meet the
+   lead line. A little padding keeps the pill row above that line. */
+@media (max-width: 320px) {
+  .table-grid__center--spades .trick {
+    padding-bottom: 8px;
+    box-sizing: border-box;
+  }
+}
+
 /* Bid pad is a flow slot in the center column. */
 .table-screen--bidding .table-grid {
   position: relative;

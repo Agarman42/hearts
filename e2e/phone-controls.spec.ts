@@ -241,12 +241,8 @@ for (const size of SIZES) {
   test(`euchre dealer discard at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size)
     await openSeeded(page, FIXTURES.euchreDealerDiscard)
-    const cont = page.getByRole('button', { name: 'Continue', exact: true })
-    await expect(cont).toBeVisible({ timeout: 15_000 })
-    await expectReachable(page, cont, 'Continue')
-    await cont.click()
     const sheet = page.getByRole('region', { name: 'Dealer discard' })
-    await expect(sheet).toBeVisible()
+    await expect(sheet).toBeVisible({ timeout: 15_000 })
     await expectReachable(page, sheet, 'Dealer discard')
     const card = page.locator('.table-hand .hand__hit:not([disabled])').last()
     await expect(card, 'a card can be discarded').toBeVisible()

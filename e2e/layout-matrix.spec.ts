@@ -1,4 +1,4 @@
-import { errors, expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -65,6 +65,8 @@ function writeSummary(rows: Row[]) {
     '# Layout matrix',
     '',
     `Passed ${pass} / ${rows.length}. Failed ${fail}. Not reached ${missed}.`,
+    '',
+    'Euchre deal is not a row. Instant speed skips the deal animation, so that screen is never shown.',
     '',
     '| game | phase | viewport | bar | result | first failure |',
     '| --- | --- | --- | --- | --- | --- |',
@@ -239,8 +241,13 @@ async function sample(page: Page) {
     }
 
     const leadText = (first('.table-grid__center > .spades-status')?.textContent || '').replace(/\s+/g, ' ').trim()
-    const cards = document.querySelectorAll('[data-trick-card]').length
+    const banner = (first('.your-turn-banner')?.textContent || '').replace(/\s+/g, ' ').trim()
+    // In-flight plays stay in the DOM at opacity 0. Count only cards the player can see.
+    const cards = [...document.querySelectorAll('[data-trick-card]')].filter((el) => visible(el)).length
     const overlayText = (first('.overlay')?.textContent || '').replace(/\s+/g, ' ').trim()
+    const sheet = Boolean(first('.pass-stage, .spades-bid, .euchre-trump, .overlay'))
+    const yourTurnBar = Boolean(first('.status-bar--your-turn'))
+    const collect = Boolean(first('.trick--collect'))
     return {
       failures,
       dealing: Boolean(document.querySelector('.table-screen--dealing')),
@@ -252,71 +259,19 @@ async function sample(page: Page) {
       loner: Boolean(first('[aria-label="Loner choice"]')),
       pass: Boolean(first('.pass-stage')),
       spadesBid: Boolean(first('.spades-bid')),
-      youLead: /^You lead/i.test(leadText) && cards === 0,
+      // Hearts has no "You lead." line. The banner says "Your turn", and on a
+      // short landscape that chip is hidden, so the score row carries the cue.
+      youLead:
+        cards === 0 &&
+        !sheet &&
+        !collect &&
+        (/^You lead/i.test(leadText) || /^Your turn$/i.test(banner) || yourTurnBar),
       cards,
-      trickEnd: Boolean(first('.trick--collect')) || cards >= 4,
+      trickEnd: collect || cards >= 4,
       handRecap: Boolean(first('.overlay')) && /hand|score|points|march|euchre|set/i.test(overlayText),
       bar: Boolean(first('.pwa-tip--update')),
     }
   })
-}
-
-async function act(page: Page) {
-  const kind = await page.evaluate(() => {
-    const visible = (el: Element | null) => {
-      if (!el) return false
-      const st = getComputedStyle(el)
-      if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false
-      const r = el.getBoundingClientRect()
-      return r.width > 1 && r.height > 1
-    }
-    const btn = (re: RegExp) =>
-      [...document.querySelectorAll('button')].find(
-        (el) => visible(el) && re.test((el.textContent || '').trim()) && !(el as HTMLButtonElement).disabled,
-      )
-    if (btn(/^Skip tips$/)) return 'skip'
-    if (document.querySelector('.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to play"]')) return 'play'
-    if (document.querySelector('.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to discard"]')) return 'discard'
-    if (
-      document.querySelector('.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to select"]') &&
-      btn(/^Pass (Left|Right|Across)$/)
-    ) {
-      return 'passdir'
-    }
-    if (document.querySelector('.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to select"]')) return 'select'
-    if (btn(/^(Continue|Ready to play|Next hand|Play again|Add to hand)$/)) return 'cont'
-    if (btn(/^With partner$/)) return 'partner'
-    if (btn(/^Name \w+ trump/)) return 'suit'
-    if (btn(/^(Order up|Pick up|Pass)$/)) return 'order'
-    const lock = btn(/^Lock in/)
-    if (lock && !(lock as HTMLButtonElement).disabled) return 'lock'
-    if (document.querySelector('.spades-bid__pick')) return 'pick'
-    return 'none'
-  })
-  if (kind === 'none') return false
-  const click = async (selector: string) => {
-    await page.locator(selector).first().click({ timeout: 1500 }).catch((err: unknown) => {
-      if (!(err instanceof errors.TimeoutError)) throw err
-    })
-  }
-  if (kind === 'skip') await click('button:has-text("Skip tips")')
-  else if (kind === 'play' || kind === 'discard' || kind === 'select') {
-    const sel =
-      kind === 'play'
-        ? '.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to play"]'
-        : kind === 'discard'
-          ? '.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to discard"]'
-          : '.hand--your-turn .hand__hit:not([disabled])[aria-label*="Tap to select"]'
-    await page.locator(sel).first().focus()
-    await page.keyboard.press('Enter')
-  } else if (kind === 'passdir') await click('button:has-text("Pass")')
-  else if (kind === 'cont') await click('button:has-text("Continue"), button:has-text("Ready to play"), button:has-text("Next hand"), button:has-text("Play again"), button:has-text("Add to hand")')
-  else if (kind === 'partner') await click('button:has-text("With partner")')
-  else if (kind === 'suit') await click('button:has-text("trump")')
-  else if (kind === 'order') await click('button:has-text("Order up"), button:has-text("Pick up"), button:has-text("Pass")')
-  else if (kind === 'lock') await click('button:has-text("Lock in")')
-  else if (kind === 'pick') await click('.spades-bid__pick')
-  return true
 }
 
 test.describe('layout matrix', () => {
@@ -335,6 +290,7 @@ test.describe('layout matrix', () => {
       })
     })
     await page.goto('./')
+    let clockReady = false
 
     const push = (game: string, phase: string, viewport: string, bar: 'on' | 'off', seen: boolean, failures: string[], why: string) => {
       if (!seen) {
@@ -359,12 +315,69 @@ test.describe('layout matrix', () => {
         await page.setViewportSize({ width: size.width, height: size.height })
         wantBar = barOn
 
-        const visit = async (fixture: string) => {
-          await openSeeded(page, FIXTURES[fixture])
-          if (barOn) {
-            await page.locator('.pwa-tip--update').waitFor({ state: 'visible', timeout: 8000 }).catch(() => undefined)
+        const visit = async (
+          fixture: string,
+          opts?: { freeze?: boolean; overlay?: boolean; cards?: number; reduceMotion?: boolean; settleMs?: number },
+        ) => {
+          // Pause before the table mounts. The scoop starts at holdMs (280) and
+          // the reveal leaves at 620. A pause after openSeeded lets those fire
+          // during the click, and runFor stays paused only if time was already stopped.
+          if (opts?.reduceMotion) await page.emulateMedia({ reducedMotion: 'reduce' })
+          if (opts?.freeze) {
+            if (!clockReady) {
+              await page.clock.install()
+              clockReady = true
+            }
+            await page.clock.pauseAt(Date.now())
+          } else if (clockReady) {
+            await page.clock.resume()
           }
-          return sample(page)
+          await openSeeded(page, FIXTURES[fixture])
+          try {
+            if (opts?.freeze && opts.settleMs) {
+              // Stay under the 280ms scoop. Hearts flights take longer than that
+              // at instant speed, so that visit lands them with reduced motion.
+              await page.clock.runFor(opts.settleMs)
+            }
+            if (opts?.cards) {
+              await page
+                .waitForFunction(
+                  (n) => {
+                    const shown = (el: Element) => {
+                      const st = getComputedStyle(el)
+                      if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false
+                      const r = el.getBoundingClientRect()
+                      return r.width > 1 && r.height > 1
+                    }
+                    return [...document.querySelectorAll('[data-trick-card]')].filter(shown).length >= n
+                  },
+                  opts.cards,
+                  { timeout: 4000 },
+                )
+                .catch(() => undefined)
+            }
+            if (barOn) {
+              await page.locator('.pwa-tip--update').waitFor({ state: 'visible', timeout: 8000 }).catch(() => undefined)
+            }
+            if (opts?.overlay) {
+              const card = page.locator('.overlay__card').first()
+              await card.waitFor({ state: 'visible', timeout: 4000 }).catch(() => undefined)
+              // The sheet scales in. Measure it after that, or Last trick is under 44px.
+              await card
+                .evaluate(async (el) => {
+                  const pending = el
+                    .getAnimations({ subtree: true })
+                    .filter((anim) => anim.effect?.getTiming().iterations !== Infinity)
+                    .map((anim) => anim.finished)
+                  await Promise.all(pending)
+                })
+                .catch(() => undefined)
+            }
+            return await sample(page)
+          } finally {
+            if (opts?.freeze) await page.clock.resume()
+            if (opts?.reduceMotion) await page.emulateMedia({ reducedMotion: 'no-preference' })
+          }
         }
 
         const noteBar = (shot: Awaited<ReturnType<typeof sample>>) => {
@@ -377,55 +390,24 @@ test.describe('layout matrix', () => {
         const order = await visit('euchreRound1Order')
         const orderFail = noteBar(order)
         push('euchre', 'first frame', viewport, bar, true, orderFail, 'table did not open')
-        push('euchre', 'deal', viewport, bar, order.dealing, orderFail, 'instant speed skips the deal animation')
         push('euchre', 'order', viewport, bar, order.order, orderFail, 'order sheet was not on the first frame')
 
         const pickup = await visit('euchreRound1Pickup')
         push('euchre', 'pickup', viewport, bar, pickup.pickup || pickup.order, noteBar(pickup), 'pickup sheet was not shown')
 
-        let discard = await visit('euchreDealerDiscard')
-        if (!discard.discard) {
-          for (let i = 0; i < 6 && !discard.discard; i += 1) {
-            if (!(await act(page))) break
-            discard = await sample(page)
-          }
-        }
-        push('euchre', 'discard', viewport, bar, discard.discard, noteBar(discard), 'discard sheet was not shown after the recap')
+        const discard = await visit('euchreDealerDiscard')
+        push('euchre', 'discard', viewport, bar, discard.discard, noteBar(discard), 'discard sheet was not shown')
 
-        const seen = new Set<string>()
-        const recordPlay = async (game: string, shot: Awaited<ReturnType<typeof sample>>) => {
-          const failures = noteBar(shot)
-          if (shot.youLead && !seen.has('you lead')) {
-            seen.add('you lead')
-            push(game, 'you lead', viewport, bar, true, failures, '')
-          }
-          for (const n of [1, 2, 3]) {
-            const phase = `trick ${n}`
-            if (shot.cards === n && !seen.has(phase)) {
-              seen.add(phase)
-              push(game, phase, viewport, bar, true, failures, '')
-            }
-          }
-          if (shot.trickEnd && !seen.has('trick end')) {
-            seen.add('trick end')
-            push(game, 'trick end', viewport, bar, true, failures, '')
-          }
-          if (shot.handRecap && !seen.has('hand recap')) {
-            seen.add('hand recap')
-            push(game, 'hand recap', viewport, bar, true, failures, '')
-          }
-        }
-
-        seen.clear()
-        for (let i = 0; i < 28; i += 1) {
-          const shot = await sample(page)
-          await recordPlay('euchre', shot)
-          if (seen.has('you lead') && seen.has('trick 1') && seen.has('trick 2') && seen.has('trick 3') && seen.has('trick end')) break
-          if (!(await act(page))) await page.waitForTimeout(40)
-        }
-        for (const phase of ['you lead', 'trick 1', 'trick 2', 'trick 3', 'trick end']) {
-          if (!seen.has(phase)) push('euchre', phase, viewport, bar, false, [], 'step limit before the phase appeared')
-        }
+        const euchreLead = await visit('euchreYouLead')
+        push('euchre', 'you lead', viewport, bar, euchreLead.youLead, noteBar(euchreLead), 'you lead was not shown')
+        const euchreT1 = await visit('euchreTrick1', { cards: 1 })
+        push('euchre', 'trick 1', viewport, bar, euchreT1.cards === 1, noteBar(euchreT1), 'trick did not show 1 card')
+        const euchreT2 = await visit('euchreTrick2', { cards: 2 })
+        push('euchre', 'trick 2', viewport, bar, euchreT2.cards === 2, noteBar(euchreT2), 'trick did not show 2 cards')
+        const euchreT3 = await visit('euchreTrick3', { cards: 3 })
+        push('euchre', 'trick 3', viewport, bar, euchreT3.cards === 3, noteBar(euchreT3), 'trick did not show 3 cards')
+        const euchreEnd = await visit('euchreTrickEnd', { freeze: true, cards: 4 })
+        push('euchre', 'trick end', viewport, bar, euchreEnd.cards >= 4, noteBar(euchreEnd), 'completed trick was not shown')
 
         const name = await visit('euchreRound2Name')
         push('euchre', 'name trump', viewport, bar, name.name, noteBar(name), 'suit grid was not shown')
@@ -433,34 +415,36 @@ test.describe('layout matrix', () => {
         push('euchre', 'stuck', viewport, bar, stuck.stuck || stuck.name, noteBar(stuck), 'stuck dealer sheet was not shown')
         const loner = await visit('euchreLoner')
         push('euchre', 'loner', viewport, bar, loner.loner, noteBar(loner), 'loner sheet was not shown')
-        const recap = await visit('euchreHandResult')
+        const recap = await visit('euchreHandResult', { overlay: true })
         push('euchre', 'hand recap', viewport, bar, recap.handRecap, noteBar(recap), 'hand result overlay was not shown')
 
         const hearts = await visit('heartsPass')
         push('hearts', 'pass', viewport, bar, hearts.pass, noteBar(hearts), 'pass sheet was not shown')
-        seen.clear()
-        for (let i = 0; i < 36; i += 1) {
-          const shot = await sample(page)
-          await recordPlay('hearts', shot)
-          if (seen.has('you lead') && seen.has('trick 1') && seen.has('trick 2') && seen.has('trick 3') && seen.has('trick end')) break
-          if (!(await act(page))) await page.waitForTimeout(40)
-        }
-        for (const phase of ['you lead', 'trick 1', 'trick 2', 'trick 3', 'trick end', 'hand recap']) {
-          if (!seen.has(phase)) push('hearts', phase, viewport, bar, false, [], 'step limit before the phase appeared')
-        }
+        const heartsLead = await visit('heartsYouLead')
+        push('hearts', 'you lead', viewport, bar, heartsLead.youLead, noteBar(heartsLead), 'your turn with an empty trick was not shown')
+        const heartsT1 = await visit('heartsTrick1', { cards: 1 })
+        push('hearts', 'trick 1', viewport, bar, heartsT1.cards === 1, noteBar(heartsT1), 'trick did not show 1 card')
+        const heartsT2 = await visit('heartsTrick2', { cards: 2 })
+        push('hearts', 'trick 2', viewport, bar, heartsT2.cards === 2, noteBar(heartsT2), 'trick did not show 2 cards')
+        const heartsT3 = await visit('heartsTrick3', { cards: 3 })
+        push('hearts', 'trick 3', viewport, bar, heartsT3.cards === 3, noteBar(heartsT3), 'trick did not show 3 cards')
+        const heartsEnd = await visit('heartsTrickEnd', { freeze: true, cards: 4, reduceMotion: true, settleMs: 40 })
+        push('hearts', 'trick end', viewport, bar, heartsEnd.cards >= 4, noteBar(heartsEnd), 'completed trick was not shown')
+        const heartsRecap = await visit('heartsHandRecap', { overlay: true })
+        push('hearts', 'hand recap', viewport, bar, heartsRecap.handRecap, noteBar(heartsRecap), 'hand result overlay was not shown')
 
         const spades = await visit('spadesBid')
         push('spades', 'bid', viewport, bar, spades.spadesBid, noteBar(spades), 'bid sheet was not shown')
-        seen.clear()
-        for (let i = 0; i < 36; i += 1) {
-          const shot = await sample(page)
-          await recordPlay('spades', shot)
-          if (seen.has('trick 1') && seen.has('trick 2') && seen.has('trick 3') && seen.has('trick end')) break
-          if (!(await act(page))) await page.waitForTimeout(40)
-        }
-        for (const phase of ['trick 1', 'trick 2', 'trick 3', 'trick end', 'hand recap']) {
-          if (!seen.has(phase)) push('spades', phase, viewport, bar, false, [], 'step limit before the phase appeared')
-        }
+        const spadesT1 = await visit('spadesTrick1', { cards: 1 })
+        push('spades', 'trick 1', viewport, bar, spadesT1.cards === 1, noteBar(spadesT1), 'trick did not show 1 card')
+        const spadesT2 = await visit('spadesTrick2', { cards: 2 })
+        push('spades', 'trick 2', viewport, bar, spadesT2.cards === 2, noteBar(spadesT2), 'trick did not show 2 cards')
+        const spadesT3 = await visit('spadesTrick3', { cards: 3 })
+        push('spades', 'trick 3', viewport, bar, spadesT3.cards === 3, noteBar(spadesT3), 'trick did not show 3 cards')
+        const spadesEnd = await visit('spadesTrickEnd', { freeze: true, cards: 4 })
+        push('spades', 'trick end', viewport, bar, spadesEnd.cards >= 4, noteBar(spadesEnd), 'completed trick was not shown')
+        const spadesRecap = await visit('spadesHandRecap', { overlay: true })
+        push('spades', 'hand recap', viewport, bar, spadesRecap.handRecap, noteBar(spadesRecap), 'hand result overlay was not shown')
 
         writeSummary(rows)
       }

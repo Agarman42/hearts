@@ -1168,7 +1168,8 @@ message: humorMode
         </div>
         {(state.phase === 'bidding' ||
           state.phase === 'playing' ||
-          state.phase === 'trick_reveal') && (
+          state.phase === 'trick_reveal' ||
+          state.phase === 'hand_result') && (
           <SpadesPlayerHud
             player={seats[you]}
             partner={seats[partnerSeat]}

@@ -176,7 +176,9 @@ test.describe('toast stays off the bid sheet', () => {
       test.setTimeout(60_000)
       await page.setViewportSize(size)
       await openSeeded(page, FIXTURES.spadesBid)
-      const toast = page.locator('.toast', { hasText: 'Heather bids 5' })
+      const warning = (FIXTURES.spadesBid.state as { warning?: string | null }).warning ?? ''
+      expect(warning, 'spades bid fixture names the last bid').not.toBe('')
+      const toast = page.locator('.toast', { hasText: warning })
       const sheet = page.locator('.spades-bid')
       await expect(sheet).toBeVisible()
       await expect(toast).toBeVisible()

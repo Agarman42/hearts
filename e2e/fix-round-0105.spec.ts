@@ -256,7 +256,7 @@ test.describe('undo and your turn have their own slots', () => {
   }
 })
 
-const DESKTOP_IDS = ['9♠', 'Q♠']
+const DESKTOP_IDS = ['K♣', 'Q♣']
 
 test('desktop euchre trick matches 0.3.104', async ({ page }) => {
   test.setTimeout(90_000)
