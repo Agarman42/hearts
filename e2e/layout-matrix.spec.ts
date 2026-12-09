@@ -468,6 +468,13 @@ test.describe('layout matrix', () => {
 
     writeSummary(rows)
     const failed = rows.filter((row) => row.result === 'fail')
-    expect(failed, `${failed.length} matrix cases failed. See docs/releases/0.3.106/layout/final/matrix.md`).toEqual([])
+    const missed = rows.filter((row) => row.result === 'not reached')
+    const offenders = [...failed, ...missed]
+      .slice(0, 20)
+      .map((row) => `${row.game} ${row.phase} ${row.viewport} bar ${row.bar} ${row.result}`)
+    expect(
+      failed.length + missed.length,
+      `${failed.length} failed and ${missed.length} not reached. First cells: ${offenders.join('; ')}`,
+    ).toBe(0)
   })
 })
