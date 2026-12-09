@@ -629,8 +629,13 @@
 }
 
 @container table-center (max-height: 420px) {
-  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
-    display: none;
+  .table-screen--euchre-bid .euchre-kitty--center-stage {
+    padding: 2px 8px;
+    gap: 2px;
+  }
+
+  .table-screen--euchre-bid .table-grid__center {
+    gap: 4px;
   }
 
   .euchre-trump__eyebrow,
@@ -646,7 +651,11 @@
   .euchre-trump__suit-btn,
   .euchre-trump__actions > .btn {
     min-height: 44px;
+    min-width: 0;
     padding: 6px 8px;
+    font-size: 13px;
+    line-height: 1.15;
+    white-space: normal;
   }
 
   .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
@@ -666,6 +675,10 @@
 }
 
 @container table-center (max-height: 240px) {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
+    display: none;
+  }
+
   .euchre-trump {
     gap: 4px;
     padding: 4px 8px;
@@ -688,10 +701,33 @@
   }
 }
 
-@container table-center (max-height: 200px) {
+@container table-center (max-height: 70px) {
   .table-screen--euchre-bid .euchre-kitty,
   .euchre-kitty--center-stage {
     display: none;
+  }
+}
+
+@container table-center (max-height: 200px) {
+  /* The sheet keeps its buttons. The kitty gives up the leftover height. */
+  .table-screen--euchre-bid .euchre-kitty--center-stage {
+    padding: 2px 6px;
+    gap: 2px;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    flex: 0 0 auto;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 32px;
+    --card-h: 44px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 32px;
+    height: 44px;
   }
 
   .euchre-trump {
@@ -708,7 +744,7 @@
 
   .euchre-trump__actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(44px, 1fr) minmax(44px, 1fr);
     gap: 8px;
     align-items: stretch;
   }
@@ -724,11 +760,15 @@
   .euchre-trump__suit-btn,
   .euchre-trump__actions > .btn {
     min-height: 44px;
-    padding: 6px 8px;
+    min-width: 0;
+    padding: 4px 8px;
+    font-size: 13px;
+    line-height: 1.15;
+    white-space: normal;
   }
 }
 
-@container table-grid (max-height: 280px) {
+@container table-grid (max-height: 200px) {
   .seat--west .seat__diff,
   .seat--east .seat__diff,
   .seat--west .seat__score-line,

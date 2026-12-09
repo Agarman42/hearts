@@ -110,11 +110,12 @@ export function Hand({
       }
       const room = slot > pad + handPad ? slot - pad - handPad : 0
       // A tall face also grows an arch. Leave that room so the fan stays in the row.
+      // The last 8px keeps the rotated fan inside the row, clear of the bar.
       const maxCardH =
-        room > 0
-          ? room >= 118
-            ? Math.max(52, room - 38)
-            : Math.max(36, Math.min(79, room))
+        room > 8
+          ? room >= 126
+            ? Math.max(52, room - 46)
+            : Math.max(36, Math.min(79, room - 8))
           : undefined
       const next = layoutHandFan(
         el.clientWidth,
@@ -406,6 +407,7 @@ export function Hand({
                 }}
                 style={{
                   left,
+                  bottom: archPx,
                   width: layout.cardW,
                   height: layout.cardH,
                   zIndex: dragging ? 50 : i + 1,

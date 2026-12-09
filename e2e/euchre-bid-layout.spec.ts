@@ -24,7 +24,7 @@ async function waitForHumanBidRail(page: Page) {
   await expect(page.locator('.euchre-table-stage .euchre-trump')).toBeVisible({
     timeout: 25_000,
   })
-  await expect(page.locator('.table-hand__dock .spades-hud')).toBeVisible()
+  await expect(page.locator('.table-you .spades-hud')).toBeVisible()
   const cards = page.locator('.table-hand .hand__slot .card')
   await expect(cards.first()).toBeVisible()
   const count = await cards.count()
@@ -70,7 +70,7 @@ test('phone bid turn keeps the YOU pill off the south hand', async ({ page }) =>
   await waitForHumanBidRail(page)
 
   const sheet = page.locator('.euchre-table-stage .euchre-trump')
-  const hud = page.locator('.table-hand__dock .spades-hud')
+  const hud = page.locator('.table-you .spades-hud')
   const cards = page.locator('.table-hand .hand__slot .card')
 
   const sheetBox = await sheet.boundingBox()
@@ -130,7 +130,7 @@ test('order sheet stays off the kitty and the seat HUDs', async ({ page }) => {
       ['kitty', kitty],
       ['west', page.locator('.table-grid__west .seat')],
       ['east', page.locator('.table-grid__east .seat')],
-      ['south', page.locator('.table-hand__dock .spades-hud')],
+      ['south', page.locator('.table-you .spades-hud')],
     ]
     for (const [name, locator] of targets) {
       const box = await locator.boundingBox()

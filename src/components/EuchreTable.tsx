@@ -1087,7 +1087,7 @@ export function EuchreTable({
               }
             />
           )}
-          {statusText && state.phase !== 'bidding' && !yourDiscard && !yourLonerChoice && (
+          {state.phase !== 'bidding' && !yourDiscard && !yourLonerChoice && (
             <p
               className={[
                 'spades-status',
@@ -1193,25 +1193,23 @@ export function EuchreTable({
               {statusText}
             </p>
           )}
-        {(yourTurn || (!online && canUndo && onUndoPlay)) && (
-          <div className="table-you__tools">
-            {!online && canUndo && onUndoPlay && yourTurn && (
-              <button
-                type="button"
-                className="undo-play-btn"
-                onClick={onUndoPlay}
-                aria-label="Undo last card"
-              >
-                Undo card
-              </button>
-            )}
-            {yourTurn && (
-              <div className="your-turn-banner your-turn-banner--below-hud" role="status">
-                Your turn
-              </div>
-            )}
-          </div>
-        )}
+        <div className="table-you__tools">
+          {!online && canUndo && onUndoPlay && yourTurn && (
+            <button
+              type="button"
+              className="undo-play-btn"
+              onClick={onUndoPlay}
+              aria-label="Undo last card"
+            >
+              Undo card
+            </button>
+          )}
+          {yourTurn && (
+            <div className="your-turn-banner your-turn-banner--below-hud" role="status">
+              Your turn
+            </div>
+          )}
+        </div>
         <EuchrePlayerHud
           state={state}
           yourSeat={you}

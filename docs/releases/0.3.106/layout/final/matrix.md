@@ -1,6 +1,6 @@
 # Layout matrix
 
-Passed 678 / 1248. Failed 0. Not reached 570.
+Passed 675 / 1246. Failed 0. Not reached 571.
 
 | game | phase | viewport | bar | result | first failure |
 | --- | --- | --- | --- | --- | --- |
@@ -117,10 +117,11 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | euchre | order | 375x667 | off | pass |  |
 | euchre | pickup | 375x667 | off | pass |  |
 | euchre | discard | 375x667 | off | not reached | discard sheet was not shown after the recap |
+| euchre | hand recap | 375x667 | off | pass |  |
 | euchre | trick 1 | 375x667 | off | pass |  |
-| euchre | trick 2 | 375x667 | off | pass |  |
-| euchre | trick 3 | 375x667 | off | pass |  |
 | euchre | you lead | 375x667 | off | not reached | step limit before the phase appeared |
+| euchre | trick 2 | 375x667 | off | not reached | step limit before the phase appeared |
+| euchre | trick 3 | 375x667 | off | not reached | step limit before the phase appeared |
 | euchre | trick end | 375x667 | off | not reached | step limit before the phase appeared |
 | euchre | name trump | 375x667 | off | pass |  |
 | euchre | stuck | 375x667 | off | pass |  |
@@ -225,11 +226,10 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | euchre | order | 390x844 | off | pass |  |
 | euchre | pickup | 390x844 | off | pass |  |
 | euchre | discard | 390x844 | off | not reached | discard sheet was not shown after the recap |
-| euchre | hand recap | 390x844 | off | pass |  |
 | euchre | trick 1 | 390x844 | off | pass |  |
 | euchre | trick 2 | 390x844 | off | pass |  |
+| euchre | trick 3 | 390x844 | off | pass |  |
 | euchre | you lead | 390x844 | off | not reached | step limit before the phase appeared |
-| euchre | trick 3 | 390x844 | off | not reached | step limit before the phase appeared |
 | euchre | trick end | 390x844 | off | not reached | step limit before the phase appeared |
 | euchre | name trump | 390x844 | off | pass |  |
 | euchre | stuck | 390x844 | off | pass |  |
@@ -280,11 +280,10 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | euchre | order | 414x896 | off | pass |  |
 | euchre | pickup | 414x896 | off | pass |  |
 | euchre | discard | 414x896 | off | not reached | discard sheet was not shown after the recap |
-| euchre | hand recap | 414x896 | off | pass |  |
 | euchre | trick 1 | 414x896 | off | pass |  |
 | euchre | trick 2 | 414x896 | off | pass |  |
+| euchre | trick 3 | 414x896 | off | pass |  |
 | euchre | you lead | 414x896 | off | not reached | step limit before the phase appeared |
-| euchre | trick 3 | 414x896 | off | not reached | step limit before the phase appeared |
 | euchre | trick end | 414x896 | off | not reached | step limit before the phase appeared |
 | euchre | name trump | 414x896 | off | pass |  |
 | euchre | stuck | 414x896 | off | pass |  |
@@ -320,8 +319,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 414x896 | on | pass |  |
 | hearts | trick 1 | 414x896 | on | pass |  |
 | hearts | trick 2 | 414x896 | on | pass |  |
-| hearts | trick 3 | 414x896 | on | pass |  |
 | hearts | you lead | 414x896 | on | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 414x896 | on | not reached | step limit before the phase appeared |
 | hearts | trick end | 414x896 | on | not reached | step limit before the phase appeared |
 | hearts | hand recap | 414x896 | on | not reached | step limit before the phase appeared |
 | spades | bid | 414x896 | on | pass |  |
@@ -335,11 +334,10 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | euchre | order | 430x932 | off | pass |  |
 | euchre | pickup | 430x932 | off | pass |  |
 | euchre | discard | 430x932 | off | not reached | discard sheet was not shown after the recap |
-| euchre | hand recap | 430x932 | off | pass |  |
 | euchre | trick 1 | 430x932 | off | pass |  |
 | euchre | trick 2 | 430x932 | off | pass |  |
+| euchre | trick 3 | 430x932 | off | pass |  |
 | euchre | you lead | 430x932 | off | not reached | step limit before the phase appeared |
-| euchre | trick 3 | 430x932 | off | not reached | step limit before the phase appeared |
 | euchre | trick end | 430x932 | off | not reached | step limit before the phase appeared |
 | euchre | name trump | 430x932 | off | pass |  |
 | euchre | stuck | 430x932 | off | pass |  |
@@ -402,8 +400,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 600x800 | off | pass |  |
 | hearts | trick 1 | 600x800 | off | pass |  |
 | hearts | trick 2 | 600x800 | off | pass |  |
-| hearts | trick 3 | 600x800 | off | pass |  |
 | hearts | you lead | 600x800 | off | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 600x800 | off | not reached | step limit before the phase appeared |
 | hearts | trick end | 600x800 | off | not reached | step limit before the phase appeared |
 | hearts | hand recap | 600x800 | off | not reached | step limit before the phase appeared |
 | spades | bid | 600x800 | off | pass |  |
@@ -456,8 +454,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 700x900 | off | pass |  |
 | hearts | trick 1 | 700x900 | off | pass |  |
 | hearts | trick 2 | 700x900 | off | pass |  |
-| hearts | trick 3 | 700x900 | off | pass |  |
 | hearts | you lead | 700x900 | off | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 700x900 | off | not reached | step limit before the phase appeared |
 | hearts | trick end | 700x900 | off | not reached | step limit before the phase appeared |
 | hearts | hand recap | 700x900 | off | not reached | step limit before the phase appeared |
 | spades | bid | 700x900 | off | pass |  |
@@ -483,8 +481,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 700x900 | on | pass |  |
 | hearts | trick 1 | 700x900 | on | pass |  |
 | hearts | trick 2 | 700x900 | on | pass |  |
-| hearts | trick 3 | 700x900 | on | pass |  |
 | hearts | you lead | 700x900 | on | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 700x900 | on | not reached | step limit before the phase appeared |
 | hearts | trick end | 700x900 | on | not reached | step limit before the phase appeared |
 | hearts | hand recap | 700x900 | on | not reached | step limit before the phase appeared |
 | spades | bid | 700x900 | on | pass |  |
@@ -537,8 +535,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 768x1024 | on | pass |  |
 | hearts | trick 1 | 768x1024 | on | pass |  |
 | hearts | trick 2 | 768x1024 | on | pass |  |
-| hearts | trick 3 | 768x1024 | on | pass |  |
 | hearts | you lead | 768x1024 | on | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 768x1024 | on | not reached | step limit before the phase appeared |
 | hearts | trick end | 768x1024 | on | not reached | step limit before the phase appeared |
 | hearts | hand recap | 768x1024 | on | not reached | step limit before the phase appeared |
 | spades | bid | 768x1024 | on | pass |  |
@@ -591,8 +589,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 820x1180 | on | pass |  |
 | hearts | trick 1 | 820x1180 | on | pass |  |
 | hearts | trick 2 | 820x1180 | on | pass |  |
+| hearts | trick 3 | 820x1180 | on | pass |  |
 | hearts | you lead | 820x1180 | on | not reached | step limit before the phase appeared |
-| hearts | trick 3 | 820x1180 | on | not reached | step limit before the phase appeared |
 | hearts | trick end | 820x1180 | on | not reached | step limit before the phase appeared |
 | hearts | hand recap | 820x1180 | on | not reached | step limit before the phase appeared |
 | spades | bid | 820x1180 | on | pass |  |
@@ -672,8 +670,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 568x320 | off | pass |  |
 | hearts | trick 1 | 568x320 | off | pass |  |
 | hearts | trick 2 | 568x320 | off | pass |  |
+| hearts | trick 3 | 568x320 | off | pass |  |
 | hearts | you lead | 568x320 | off | not reached | step limit before the phase appeared |
-| hearts | trick 3 | 568x320 | off | not reached | step limit before the phase appeared |
 | hearts | trick end | 568x320 | off | not reached | step limit before the phase appeared |
 | hearts | hand recap | 568x320 | off | not reached | step limit before the phase appeared |
 | spades | bid | 568x320 | off | pass |  |
@@ -699,8 +697,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 568x320 | on | pass |  |
 | hearts | trick 1 | 568x320 | on | pass |  |
 | hearts | trick 2 | 568x320 | on | pass |  |
+| hearts | trick 3 | 568x320 | on | pass |  |
 | hearts | you lead | 568x320 | on | not reached | step limit before the phase appeared |
-| hearts | trick 3 | 568x320 | on | not reached | step limit before the phase appeared |
 | hearts | trick end | 568x320 | on | not reached | step limit before the phase appeared |
 | hearts | hand recap | 568x320 | on | not reached | step limit before the phase appeared |
 | spades | bid | 568x320 | on | pass |  |
@@ -768,11 +766,10 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | euchre | order | 740x360 | off | pass |  |
 | euchre | pickup | 740x360 | off | pass |  |
 | euchre | discard | 740x360 | off | not reached | discard sheet was not shown after the recap |
-| euchre | hand recap | 740x360 | off | pass |  |
 | euchre | trick 1 | 740x360 | off | pass |  |
 | euchre | trick 2 | 740x360 | off | pass |  |
+| euchre | trick 3 | 740x360 | off | pass |  |
 | euchre | you lead | 740x360 | off | not reached | step limit before the phase appeared |
-| euchre | trick 3 | 740x360 | off | not reached | step limit before the phase appeared |
 | euchre | trick end | 740x360 | off | not reached | step limit before the phase appeared |
 | euchre | name trump | 740x360 | off | pass |  |
 | euchre | stuck | 740x360 | off | pass |  |
@@ -781,8 +778,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 740x360 | off | pass |  |
 | hearts | trick 1 | 740x360 | off | pass |  |
 | hearts | trick 2 | 740x360 | off | pass |  |
+| hearts | trick 3 | 740x360 | off | pass |  |
 | hearts | you lead | 740x360 | off | not reached | step limit before the phase appeared |
-| hearts | trick 3 | 740x360 | off | not reached | step limit before the phase appeared |
 | hearts | trick end | 740x360 | off | not reached | step limit before the phase appeared |
 | hearts | hand recap | 740x360 | off | not reached | step limit before the phase appeared |
 | spades | bid | 740x360 | off | pass |  |
@@ -823,11 +820,10 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | euchre | order | 812x375 | off | pass |  |
 | euchre | pickup | 812x375 | off | pass |  |
 | euchre | discard | 812x375 | off | not reached | discard sheet was not shown after the recap |
-| euchre | hand recap | 812x375 | off | pass |  |
 | euchre | trick 1 | 812x375 | off | pass |  |
 | euchre | trick 2 | 812x375 | off | pass |  |
+| euchre | trick 3 | 812x375 | off | pass |  |
 | euchre | you lead | 812x375 | off | not reached | step limit before the phase appeared |
-| euchre | trick 3 | 812x375 | off | not reached | step limit before the phase appeared |
 | euchre | trick end | 812x375 | off | not reached | step limit before the phase appeared |
 | euchre | name trump | 812x375 | off | pass |  |
 | euchre | stuck | 812x375 | off | pass |  |
@@ -890,8 +886,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 844x390 | off | pass |  |
 | hearts | trick 1 | 844x390 | off | pass |  |
 | hearts | trick 2 | 844x390 | off | pass |  |
-| hearts | trick 3 | 844x390 | off | pass |  |
 | hearts | you lead | 844x390 | off | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 844x390 | off | not reached | step limit before the phase appeared |
 | hearts | trick end | 844x390 | off | not reached | step limit before the phase appeared |
 | hearts | hand recap | 844x390 | off | not reached | step limit before the phase appeared |
 | spades | bid | 844x390 | off | pass |  |
@@ -1026,8 +1022,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 932x430 | on | pass |  |
 | hearts | trick 1 | 932x430 | on | pass |  |
 | hearts | trick 2 | 932x430 | on | pass |  |
-| hearts | trick 3 | 932x430 | on | pass |  |
 | hearts | you lead | 932x430 | on | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 932x430 | on | not reached | step limit before the phase appeared |
 | hearts | trick end | 932x430 | on | not reached | step limit before the phase appeared |
 | hearts | hand recap | 932x430 | on | not reached | step limit before the phase appeared |
 | spades | bid | 932x430 | on | pass |  |
@@ -1068,6 +1064,7 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | euchre | order | 960x540 | on | pass |  |
 | euchre | pickup | 960x540 | on | pass |  |
 | euchre | discard | 960x540 | on | not reached | discard sheet was not shown after the recap |
+| euchre | hand recap | 960x540 | on | pass |  |
 | euchre | trick 1 | 960x540 | on | pass |  |
 | euchre | trick 2 | 960x540 | on | pass |  |
 | euchre | trick 3 | 960x540 | on | pass |  |
@@ -1095,6 +1092,7 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | euchre | order | 1024x768 | off | pass |  |
 | euchre | pickup | 1024x768 | off | pass |  |
 | euchre | discard | 1024x768 | off | not reached | discard sheet was not shown after the recap |
+| euchre | hand recap | 1024x768 | off | pass |  |
 | euchre | trick 1 | 1024x768 | off | pass |  |
 | euchre | trick 2 | 1024x768 | off | pass |  |
 | euchre | trick 3 | 1024x768 | off | pass |  |
@@ -1134,8 +1132,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 1024x768 | on | pass |  |
 | hearts | trick 1 | 1024x768 | on | pass |  |
 | hearts | trick 2 | 1024x768 | on | pass |  |
-| hearts | trick 3 | 1024x768 | on | pass |  |
 | hearts | you lead | 1024x768 | on | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 1024x768 | on | not reached | step limit before the phase appeared |
 | hearts | trick end | 1024x768 | on | not reached | step limit before the phase appeared |
 | hearts | hand recap | 1024x768 | on | not reached | step limit before the phase appeared |
 | spades | bid | 1024x768 | on | pass |  |
@@ -1161,8 +1159,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 1280x800 | off | pass |  |
 | hearts | trick 1 | 1280x800 | off | pass |  |
 | hearts | trick 2 | 1280x800 | off | pass |  |
+| hearts | trick 3 | 1280x800 | off | pass |  |
 | hearts | you lead | 1280x800 | off | not reached | step limit before the phase appeared |
-| hearts | trick 3 | 1280x800 | off | not reached | step limit before the phase appeared |
 | hearts | trick end | 1280x800 | off | not reached | step limit before the phase appeared |
 | hearts | hand recap | 1280x800 | off | not reached | step limit before the phase appeared |
 | spades | bid | 1280x800 | off | pass |  |
@@ -1188,8 +1186,8 @@ Passed 678 / 1248. Failed 0. Not reached 570.
 | hearts | pass | 1280x800 | on | pass |  |
 | hearts | trick 1 | 1280x800 | on | pass |  |
 | hearts | trick 2 | 1280x800 | on | pass |  |
-| hearts | trick 3 | 1280x800 | on | pass |  |
 | hearts | you lead | 1280x800 | on | not reached | step limit before the phase appeared |
+| hearts | trick 3 | 1280x800 | on | not reached | step limit before the phase appeared |
 | hearts | trick end | 1280x800 | on | not reached | step limit before the phase appeared |
 | hearts | hand recap | 1280x800 | on | not reached | step limit before the phase appeared |
 | spades | bid | 1280x800 | on | pass |  |

@@ -526,7 +526,8 @@
 
 .table-screen--euchre-bid .table-hand .hand {
   min-height: 0;
-  padding-bottom: 0;
+  /* Holds the rotated end cards inside the row, clear of the update bar. */
+  padding-bottom: 8px;
 }
 
 @media (max-width: 390px) {

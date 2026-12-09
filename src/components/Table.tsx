@@ -1174,25 +1174,23 @@ export function Table({
       </div>
 
       <div className="table-you">
-        {(yourTurn || (!online && canUndo && onUndoPlay && yourTurn)) && (
-          <div className="table-you__tools">
-            {!online && canUndo && onUndoPlay && yourTurn && (
-              <button
-                type="button"
-                className="undo-play-btn"
-                onClick={onUndoPlay}
-                aria-label="Undo last card"
-              >
-                Undo card
-              </button>
-            )}
-            {yourTurn && state.phase === 'playing' && (
-              <div className="your-turn-banner your-turn-banner--below-hud" role="status">
-                Your turn
-              </div>
-            )}
-          </div>
-        )}
+        <div className="table-you__tools">
+          {!online && canUndo && onUndoPlay && yourTurn && (
+            <button
+              type="button"
+              className="undo-play-btn"
+              onClick={onUndoPlay}
+              aria-label="Undo last card"
+            >
+              Undo card
+            </button>
+          )}
+          {yourTurn && state.phase === 'playing' && (
+            <div className="your-turn-banner your-turn-banner--below-hud" role="status">
+              Your turn
+            </div>
+          )}
+        </div>
         {(statusText || state.phase === 'playing' || state.phase === 'trick_reveal') && (
           <div
             className={`status-bar ${

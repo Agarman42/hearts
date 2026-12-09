@@ -565,7 +565,7 @@ test.describe('layout 0.3.106', () => {
               }
               return hits
             }
-            const blockers = '.your-turn-banner, .table-hand__dock, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-you .status-bar'
+            const blockers = '.your-turn-banner, .table-you .spades-hud, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-you .status-bar'
             const line = document.querySelector('.table-grid__center > .spades-status')
             const text = (line?.textContent || '').replace(/\s+/g, ' ').trim()
             const cards = document.querySelectorAll('[data-trick-card]').length
@@ -1086,7 +1086,7 @@ test.describe('layout 0.3.106', () => {
             }
             return hits
           }
-          const blockers = '.your-turn-banner, .table-hand__dock, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-you .status-bar'
+          const blockers = '.your-turn-banner, .table-you .spades-hud, .undo-play-btn, .hand__slot, [data-trick-card], [data-trick-card] .card__corner--br, .table-you .status-bar'
           const line = document.querySelector('.table-grid__center > .spades-status')
           const text = (line?.textContent || '').replace(/\s+/g, ' ').trim()
           const cards = document.querySelectorAll('[data-trick-card]').length

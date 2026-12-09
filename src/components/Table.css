@@ -9,7 +9,8 @@
   height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto minmax(56px, 0.4fr) auto;
+  /* 184px fits a 108px face, the fan arch, and a gap above the update bar. */
+  grid-template-rows: auto auto minmax(0, 1fr) auto 184px auto;
   grid-template-areas:
     'header'
     'strip'
@@ -62,11 +63,25 @@
 
 .table-you__tools {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Bid and pass sheets use the center. An empty tool row would steal that height. */
+.table-screen--bidding .table-you__tools,
+.table-screen--passing .table-you__tools,
+.table-screen--euchre-bid .table-you__tools,
+.table-screen--euchre-loner .table-you__tools,
+.table-screen--euchre-discard .table-you__tools {
+  display: none;
 }
 
 .table-hand {
@@ -80,7 +95,7 @@
   max-height: 100%;
   min-height: 0;
   padding-top: 2px;
-  padding-bottom: 2px;
+  padding-bottom: 8px;
 }
 
 .table-notice {
@@ -130,46 +145,77 @@
   }
 }
 
+/* A tall wide screen can hold the same 184px hand. A short one keeps the fraction above. */
+@media (orientation: landscape) and (min-width: 800px) and (min-height: 700px) {
+  .table-screen {
+    grid-template-rows: auto auto minmax(0, 1fr) auto 184px;
+  }
+}
+
+/* Play keeps the You row one height so the trick circle does not jump. */
+.table-screen:not(.table-screen--bidding):not(.table-screen--passing):not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .table-you {
+  height: 112px;
+  min-height: 112px;
+  max-height: 112px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
 @media (orientation: landscape) and (max-width: 799px) {
   .table-screen {
     grid-template-rows: auto auto minmax(0, 1fr) auto 56px auto;
   }
 }
 
-/* A bid or pass sheet needs the center. Cap the hand so the sheet can use it. */
+/* The update bar takes a real row. On a short phone the sheet keeps the center. */
 @media (max-height: 700px) and (max-width: 799px) {
-  .table-screen--bidding,
-  .table-screen--passing,
-  .table-screen--euchre-bid,
-  .table-screen--euchre-loner,
-  .table-screen--euchre-discard {
+  .table-screen:has(.pwa-tip--update).table-screen--bidding,
+  .table-screen:has(.pwa-tip--update).table-screen--passing,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-bid,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-loner,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-discard {
     grid-template-rows: auto auto minmax(0, 1fr) auto minmax(52px, 72px) auto;
   }
 }
 
-@media (min-height: 701px) and (max-width: 799px) {
-  .table-screen--bidding,
-  .table-screen--passing,
-  .table-screen--euchre-bid,
-  .table-screen--euchre-loner,
-  .table-screen--euchre-discard {
-    grid-template-rows: auto auto minmax(0, 1fr) auto minmax(56px, 96px) auto;
+/* Short landscape: the strip row collides with the lead line, so it stays off.
+   The You bar stays a fixed row short enough that the trick stays under the header. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .table-screen .match-strip {
+    display: none;
+  }
+
+  .table-screen:not(.table-screen--bidding):not(.table-screen--passing):not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .table-you {
+    height: 64px;
+    min-height: 64px;
+    max-height: 64px;
+    overflow: hidden;
+  }
+
+  .table-screen:not(.table-screen--bidding):not(.table-screen--passing):not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .table-you .spades-hud {
+    max-height: 64px;
+    overflow: hidden;
+  }
+
+  /* The tool row and the turn chip do not fit under the score chip here. */
+  .table-screen:not(.table-screen--bidding):not(.table-screen--passing):not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .table-you__tools {
+    display: none;
   }
 }
 
-/* Short landscape sheets: the hidden north seat and the strip still cost height. */
-@media (orientation: landscape) and (max-height: 430px) {
-  .table-screen--bidding .table-grid__north,
-  .table-screen--passing .table-grid__north,
-  .table-screen--euchre-bid .table-grid__north,
-  .table-screen--euchre-loner .table-grid__north,
-  .table-screen--euchre-discard .table-grid__north,
-  .table-screen--bidding .match-strip,
-  .table-screen--passing .match-strip,
-  .table-screen--euchre-bid .match-strip,
-  .table-screen--euchre-loner .match-strip,
-  .table-screen--euchre-discard .match-strip {
-    display: none;
+/* Very short landscape sheets keep a 44px hand so the bid buttons stay hittable. */
+@media (orientation: landscape) and (max-height: 360px) and (max-width: 799px) {
+  .table-screen.table-screen--bidding,
+  .table-screen.table-screen--passing,
+  .table-screen.table-screen--euchre-bid,
+  .table-screen.table-screen--euchre-loner,
+  .table-screen.table-screen--euchre-discard,
+  .table-screen.table-screen--bidding:has(.pwa-tip--update),
+  .table-screen.table-screen--passing:has(.pwa-tip--update),
+  .table-screen.table-screen--euchre-bid:has(.pwa-tip--update),
+  .table-screen.table-screen--euchre-loner:has(.pwa-tip--update),
+  .table-screen.table-screen--euchre-discard:has(.pwa-tip--update) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto 44px auto;
   }
 }
 
@@ -715,8 +761,15 @@
 }
 
 /* When the table is only as tall as the north seat, that seat covers the trick. */
-@container table-grid (max-height: 80px) {
+@container table-grid (max-height: 104px) {
   .table-grid__north {
+    display: none;
+  }
+}
+
+@container table-grid (max-height: 160px) {
+  .table-screen--bidding .table-grid__north,
+  .table-screen--passing .table-grid__north {
     display: none;
   }
 }
@@ -1095,10 +1148,7 @@
   }
 
   .table-screen--passing .pass-ui__round {
-    position: absolute;
-    z-index: 2;
-    top: 6px;
-    left: 6px;
+    position: static;
     flex-direction: row;
     align-items: baseline;
     gap: 4px;
@@ -1106,7 +1156,6 @@
     padding: 2px 8px;
     border-radius: 999px;
     background: rgba(8, 14, 28, 0.78);
-    pointer-events: none;
   }
 
   .table-screen--passing .pass-ui__round-label {
@@ -1235,8 +1284,11 @@
 }
 
 .your-turn-banner--below-hud {
-  margin-top: 0.4rem;
-  margin-bottom: 0.1rem;
+  margin: 0;
+  height: 36px;
+  line-height: 36px;
+  padding: 0 12px;
+  box-sizing: border-box;
 }
 
 
@@ -1764,7 +1816,7 @@ html[data-reduce-motion='true'] .drama-flash {
   }
 
   .table-hand {
-    max-height: min(34svh, 168px);
+    max-height: 180px;
   }
 
   .status-bar {

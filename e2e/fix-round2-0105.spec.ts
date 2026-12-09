@@ -155,7 +155,7 @@ async function measurePlay(page: Page) {
     }
     const first = slots[0] ? rect(slots[0]) : null
     const rail = live(document.querySelector('.table-hand--euchre-rail'))
-    const dock = live(document.querySelector('.table-hand__dock'))
+    const dock = live(document.querySelector('.table-you'))
     const seatName: Record<string, string> = { '1': 'west', '2': 'north', '3': 'east' }
     return {
       collecting,

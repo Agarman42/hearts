@@ -1092,7 +1092,7 @@ message: humorMode
               })}
             </div>
           )}
-          {statusText && !humanBidTurn && (
+          {!humanBidTurn && (
             <p
               className={[
                 'spades-status',
@@ -1149,25 +1149,23 @@ message: humorMode
       </div>
 
       <div className="table-you">
-        {(yourTurn || (!online && canUndo && onUndoPlay)) && (
-          <div className="table-you__tools">
-            {!online && canUndo && onUndoPlay && yourTurn && (
-              <button
-                type="button"
-                className="undo-play-btn"
-                onClick={onUndoPlay}
-                aria-label="Undo last card"
-              >
-                Undo card
-              </button>
-            )}
-            {yourTurn && !humanBidTurn && (
-              <div className="your-turn-banner your-turn-banner--below-hud" role="status">
-                Your turn
-              </div>
-            )}
-          </div>
-        )}
+        <div className="table-you__tools">
+          {!online && canUndo && onUndoPlay && yourTurn && (
+            <button
+              type="button"
+              className="undo-play-btn"
+              onClick={onUndoPlay}
+              aria-label="Undo last card"
+            >
+              Undo card
+            </button>
+          )}
+          {yourTurn && !humanBidTurn && (
+            <div className="your-turn-banner your-turn-banner--below-hud" role="status">
+              Your turn
+            </div>
+          )}
+        </div>
         {(state.phase === 'bidding' ||
           state.phase === 'playing' ||
           state.phase === 'trick_reveal') && (
