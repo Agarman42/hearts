@@ -240,6 +240,134 @@ async function sample(page: Page) {
       }
     }
 
+    const sheetBox = first('.overlay__card')?.getBoundingClientRect() ?? null
+    const fullyIn = (el: Element, bounds: DOMRect) => {
+      const r = el.getBoundingClientRect()
+      if (r.width < 2 || r.height < 2) return false
+      const ix = Math.min(r.right, bounds.right) - Math.max(r.left, bounds.left)
+      const iy = Math.min(r.bottom, bounds.bottom) - Math.max(r.top, bounds.top)
+      return ix >= r.width - 1 && iy >= r.height - 1
+    }
+    const recapRows = [
+      ...document.querySelectorAll('.overlay--hand-result .score-list__row'),
+    ]
+    const spadesRows = [
+      ...document.querySelectorAll('.overlay--hand-result .spades-hand-breakdown__player'),
+    ]
+    const euchreRows = [
+      ...document.querySelectorAll('.overlay--hand-result .euchre-hand-breakdown__player'),
+    ]
+    const scoreRows = recapRows.length ? recapRows : spadesRows.length ? spadesRows : euchreRows
+    if (document.querySelector('.overlay--hand-result')) {
+      if (scoreRows.length !== 4) failures.unshift(`recap rows ${scoreRows.length}/4`)
+      if (sheetBox) {
+        const blockers = [...document.querySelectorAll('.overlay button')].filter((el) => visible(el))
+        scoreRows.forEach((row, index) => {
+          if (!fullyIn(row, sheetBox)) failures.unshift(`recap row ${index + 1} cut`)
+          const rowBox = boxOf(row)
+          for (const button of blockers) {
+            const area = hit(rowBox, boxOf(button))
+            if (area) {
+              const label = (button.textContent || 'button').replace(/\s+/g, ' ').trim().slice(0, 24)
+              failures.unshift(`recap row ${index + 1} under ${label}`)
+            }
+          }
+        })
+      }
+      const names = [
+        ...document.querySelectorAll(
+          '.overlay--hand-result .score-list__name, .overlay--hand-result .euchre-hand-breakdown__name, .overlay--hand-result .spades-hand-breakdown__who',
+        ),
+      ]
+      for (const name of names) {
+        if (name.scrollWidth > name.clientWidth + 1) {
+          const text = (name.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24)
+          failures.unshift(`name clipped ${text}`)
+        }
+      }
+    }
+
+    if (!document.querySelector('.overlay')) {
+      const handCards = [...document.querySelectorAll('.table-hand .card')]
+      if (handCards.length > 0) {
+        const view = new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+        const seen = handCards.filter((card) => {
+          const rank = card.querySelector('.card__corner--tl')
+          const face = rank ?? (card.classList.contains('card--back') ? card : null)
+          if (!face) return false
+          const r = face.getBoundingClientRect()
+          const shown = (bounds: DOMRect) => {
+            const ix = Math.min(r.right, bounds.right) - Math.max(r.left, bounds.left)
+            const iy = Math.min(r.bottom, bounds.bottom) - Math.max(r.top, bounds.top)
+            return ix >= 6 && iy >= 6
+          }
+          if (!shown(view)) return false
+          let node: Element | null = face.parentElement
+          while (node) {
+            const st = getComputedStyle(node)
+            if (st.overflow !== 'visible' || st.overflowX !== 'visible' || st.overflowY !== 'visible') {
+              if (!shown(node.getBoundingClientRect())) return false
+            }
+            node = node.parentElement
+          }
+          const hitTarget = document.elementFromPoint(
+            Math.min(Math.max(r.left + r.width / 2, 1), window.innerWidth - 1),
+            Math.min(Math.max(r.top + r.height / 2, 1), window.innerHeight - 1),
+          )
+          if (hitTarget?.closest('.pwa-tip--update, .toast')) return false
+          return true
+        }).length
+        if (seen !== handCards.length) failures.unshift(`hand faces ${seen}/${handCards.length}`)
+      }
+    }
+
+    const confirm = document.querySelector('.spades-bid__confirm')
+    if (confirm && visible(confirm)) {
+      const line = parseFloat(getComputedStyle(confirm).lineHeight)
+      const range = document.createRange()
+      range.selectNodeContents(confirm)
+      const textBox = range.getBoundingClientRect()
+      const label = (confirm.textContent || 'Lock in').replace(/\s+/g, ' ').trim()
+      if (line > 0 && textBox.height > line * 1.45) failures.unshift(`wrap ${label}`)
+      if (confirm.getBoundingClientRect().height < 40) failures.unshift(`short ${label}`)
+    }
+
+    const toast = first('.toast')
+    if (toast) {
+      const toastBox = boxOf(toast)
+      for (const sel of ['.spades-bid', '.table-hand', '.match-strip']) {
+        const el = first(sel)
+        if (!el) continue
+        const area = hit(toastBox, boxOf(el))
+        if (area) failures.unshift(`toast over ${sel.replace('.', '')} ${area.w}x${area.h}`)
+      }
+    }
+
+    for (const pill of document.querySelectorAll('.spades-hud__dealer, .spades-hud__you, .spades-hud__maker')) {
+      if (!visible(pill)) continue
+      const host = pill.closest('.spades-hud__name')
+      const label = (pill.textContent || 'pill').replace(/\s+/g, ' ').trim()
+      if (pill.scrollWidth > pill.clientWidth + 1) failures.unshift(`pill ${label} clipped`)
+      if (host) {
+        const pr = pill.getBoundingClientRect()
+        const hr = host.getBoundingClientRect()
+        if (pr.right > hr.right + 1 || pr.bottom > hr.bottom + 1 || pr.left < hr.left - 1) {
+          failures.unshift(`pill ${label} clipped`)
+        }
+      }
+    }
+
+    const nil = document.querySelector('.spades-bid__nil:not(.spades-bid__nil--blind)')
+    const confirmEl = document.querySelector('.spades-bid__confirm')
+    let bidShape = ''
+    if (nil && confirmEl && visible(nil) && visible(confirmEl)) {
+      const n = nil.getBoundingClientRect()
+      const c = confirmEl.getBoundingClientRect()
+      const mode = Math.abs(n.top - c.top) < 8 ? 'row' : 'stack'
+      const tile = (r: DOMRect) => `${r.width < 56 ? 'tile' : 'wide'}x${r.height < 48 ? 'short' : 'tall'}`
+      bidShape = `${mode}:${tile(n)}:${tile(c)}`
+    }
+
     const leadText = (first('.table-grid__center > .spades-status')?.textContent || '').replace(/\s+/g, ' ').trim()
     const banner = (first('.your-turn-banner')?.textContent || '').replace(/\s+/g, ' ').trim()
     // In-flight plays stay in the DOM at opacity 0. Count only cards the player can see.
@@ -270,6 +398,7 @@ async function sample(page: Page) {
       trickEnd: collect || cards >= 4,
       handRecap: Boolean(first('.overlay')) && /hand|score|points|march|euchre|set/i.test(overlayText),
       bar: Boolean(first('.pwa-tip--update')),
+      bidShape,
     }
   })
 }
@@ -303,11 +432,12 @@ test.describe('layout matrix', () => {
         viewport,
         bar,
         result: failures.length ? 'fail' : 'pass',
-        failure: failures[0] || '',
+        failure: failures.slice(0, 3).join('; '),
       })
     }
 
     for (const size of VIEWPORTS) {
+      let bidOffShape = ''
       for (const barOn of [false, true]) {
         const viewport = `${size.width}x${size.height}`
         const bar: 'on' | 'off' = barOn ? 'on' : 'off'
@@ -434,7 +564,12 @@ test.describe('layout matrix', () => {
         push('hearts', 'hand recap', viewport, bar, heartsRecap.handRecap, noteBar(heartsRecap), 'hand result overlay was not shown')
 
         const spades = await visit('spadesBid')
-        push('spades', 'bid', viewport, bar, spades.spadesBid, noteBar(spades), 'bid sheet was not shown')
+        const spadesFail = noteBar(spades)
+        if (!barOn) bidOffShape = spades.bidShape
+        else if (bidOffShape && spades.bidShape && bidOffShape !== spades.bidShape) {
+          spadesFail.unshift('bid layout differs from bar off')
+        }
+        push('spades', 'bid', viewport, bar, spades.spadesBid, spadesFail, 'bid sheet was not shown')
         const spadesT1 = await visit('spadesTrick1', { cards: 1 })
         push('spades', 'trick 1', viewport, bar, spadesT1.cards === 1, noteBar(spadesT1), 'trick did not show 1 card')
         const spadesT2 = await visit('spadesTrick2', { cards: 2 })
