@@ -83,6 +83,9 @@ export function Hand({
   const lastFireRef = useRef(0)
   const dragRef = useRef<DragState | null>(null)
   const [layout, setLayout] = useState({ cardW: 86, step: 28, cardH: 122 })
+  // Mount the fan at the measured size. Updating an already-mounted fan can
+  // leave the used box on the first height while the slots move.
+  const [fitted, setFitted] = useState(false)
   const [pressedId, setPressedId] = useState<string | null>(null)
   const [drag, setDrag] = useState<DragState | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
@@ -117,6 +120,7 @@ export function Hand({
             ? Math.max(52, room - 46)
             : Math.max(36, Math.min(79, room - 8))
           : undefined
+      if (el.clientWidth < 8) return
       const next = layoutHandFan(
         el.clientWidth,
         cards.length,
@@ -125,6 +129,7 @@ export function Hand({
         maxCardH,
       )
       setLayout({ cardW: next.cardW, step: next.step, cardH: next.cardH })
+      setFitted(true)
     }
 
     measure()
@@ -337,6 +342,7 @@ export function Hand({
       aria-label={handAria}
     >
       <div className="hand__rail" ref={railRef}>
+        {fitted && (
         <div
           className="hand__fan"
           style={{ width: fanWidth || '100%', height: fanHeight }}
@@ -496,6 +502,7 @@ export function Hand({
             )
           })}
         </div>
+        )}
       </div>
       {drag && !passMode && (
         <div

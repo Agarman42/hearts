@@ -1048,27 +1048,7 @@
 }
 
 @container table-center (max-height: 150px) {
-  .spades-bid {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    width: 100%;
-    max-width: 100%;
-    padding: 2px;
-  }
-
-  .spades-bid__controls,
-  .spades-bid__picker,
-  .spades-bid__specials {
-    display: contents;
-  }
-
-  .spades-bid__pick,
-  .spades-bid__nil,
-  .spades-bid__confirm.btn {
+  .spades-bid__pick {
     flex: 0 0 44px;
     width: 44px;
     height: 44px;
@@ -1076,5 +1056,78 @@
     min-height: 44px;
     max-width: 44px;
     padding: 0;
+  }
+}
+
+/* The update bar shortens the center, so a container query would change Nil vs Lock in.
+   Key this off the viewport. Both bar states then share one row. */
+@media (max-height: 900px) {
+  .spades-bid__nil-hint,
+  .spades-bid__title,
+  .spades-bid-track {
+    display: none;
+  }
+
+  .spades-bid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+    padding: 4px 6px;
+    align-items: stretch;
+  }
+
+  .spades-bid__controls {
+    display: contents;
+  }
+
+  .spades-bid__picker,
+  .spades-bid__specials {
+    display: flex;
+  }
+
+  .spades-bid__picker {
+    grid-column: 1 / -1;
+    gap: 2px;
+  }
+
+  .spades-bid__specials {
+    grid-column: 1;
+    flex-direction: row;
+    min-width: 0;
+  }
+
+  .spades-bid__nil,
+  .spades-bid__confirm.btn {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 48px;
+    padding: 8px 10px;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  .spades-bid__confirm {
+    grid-column: 2;
+    align-self: stretch;
+  }
+}
+
+/* 320px-tall landscape has no spare row under two pick lines plus Nil. */
+@media (max-height: 360px) {
+  .spades-bid {
+    gap: 2px;
+    padding: 2px 4px;
+  }
+
+  .spades-bid__picker {
+    gap: 2px;
+  }
+
+  .spades-bid__nil,
+  .spades-bid__confirm.btn {
+    min-height: 44px;
+    padding: 4px 8px;
   }
 }

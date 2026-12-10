@@ -1,8 +1,16 @@
 .toast {
-  position: fixed;
+  /* Anchor to the header cell, then sit just under the match strip.
+     A fixed top landed on the strip or the bid sheet. Filling the header
+     covered the title and the Scores button. */
+  position: absolute;
+  grid-area: header;
   left: 50%;
-  top: calc(env(safe-area-inset-top) + 88px);
+  top: calc(100% + 32px);
+  bottom: auto;
+  width: max-content;
+  height: auto;
   transform: translateX(-50%);
+  box-sizing: border-box;
   z-index: 40;
   display: flex;
   align-items: center;
@@ -17,15 +25,6 @@
   animation: toastIn 220ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
   pointer-events: none;
-}
-
-/* Short phones: 88px cleared the header and landed on the bid sheet. A shorter bar sits between them. Taller phones keep 88px so the bar stays under the full header. */
-@media (max-width: 799px) and (max-height: 700px) {
-  .toast {
-    top: calc(env(safe-area-inset-top) + 56px);
-    padding: 6px 12px;
-    gap: 8px;
-  }
 }
 
 .toast--warn {
@@ -109,6 +108,56 @@
   }
 }
 
+/* Short landscape phones: the bid pad starts a few pixels under the header
+   once the update bar is up. Tuck one line under the title, clear of the
+   icon buttons, so it misses the pad. */
+@media (orientation: landscape) and (max-height: 430px) and (max-width: 799px) {
+  .toast {
+    left: 58px;
+    right: 156px;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    height: 20px;
+    transform: none;
+    padding: 0 4px;
+    gap: 4px;
+    overflow: hidden;
+    justify-content: center;
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .toast .toast__icon {
+    width: 12px;
+    height: 12px;
+    font-size: 9px;
+  }
+}
+
+/* 960x540 still shows the match strip under a short header. 32px lands on it. */
+@media (orientation: landscape) and (min-width: 800px) and (min-height: 431px) and (max-height: 560px) {
+  .toast {
+    top: calc(100% + 40px);
+  }
+}
+
+/* Wide short landscape keeps a gap under the header. A full toast would
+   reach the bid pad, so the bar stays one line in that gap. */
+@media (orientation: landscape) and (max-height: 430px) and (min-width: 800px) {
+  .toast {
+    top: calc(100% + 4px);
+    padding: 2px 10px;
+    gap: 6px;
+  }
+
+  .toast .toast__icon {
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+  }
+}
+
 .toast__text {
   min-width: 0;
   letter-spacing: 0;
@@ -124,12 +173,12 @@
 }
 
 @keyframes toastIn {
+  /* Opacity only. The old 12px rise crossed the match strip on the frame
+     the matrix samples, while the update bar is still appearing. */
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(-12px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
   }
 }

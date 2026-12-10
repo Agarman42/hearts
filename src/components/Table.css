@@ -167,13 +167,25 @@
   }
 }
 
-/* The update bar takes a real row. On a short phone the sheet keeps the center. */
+/* A 184px hand plus the update bar pushes the bid pad onto the You row.
+   The bar-off hand stays tall so a Euchre face stays at least 108px. */
 @media (max-height: 700px) and (max-width: 799px) {
   .table-screen:has(.pwa-tip--update).table-screen--bidding,
   .table-screen:has(.pwa-tip--update).table-screen--passing,
   .table-screen:has(.pwa-tip--update).table-screen--euchre-bid,
   .table-screen:has(.pwa-tip--update).table-screen--euchre-loner,
   .table-screen:has(.pwa-tip--update).table-screen--euchre-discard {
+    grid-template-rows: auto auto minmax(0, 1fr) auto minmax(52px, 72px) auto;
+  }
+}
+
+/* 320px wide, the tall hand covers Nil even before the update bar is up. */
+@media (max-height: 640px) and (max-width: 360px) {
+  .table-screen.table-screen--bidding,
+  .table-screen.table-screen--passing,
+  .table-screen.table-screen--euchre-bid,
+  .table-screen.table-screen--euchre-loner,
+  .table-screen.table-screen--euchre-discard {
     grid-template-rows: auto auto minmax(0, 1fr) auto minmax(52px, 72px) auto;
   }
 }
@@ -226,6 +238,12 @@
   .table-screen.table-screen--euchre-loner,
   .table-screen.table-screen--euchre-discard {
     grid-template-rows: auto auto minmax(0, 1fr) auto 44px auto;
+  }
+
+  /* North's row is what leaves Nil under the You bar once the update notice is up. */
+  .table-screen--bidding .table-grid__north,
+  .table-screen--passing .table-grid__north {
+    display: none;
   }
 }
 
@@ -485,13 +503,13 @@
 }
 
 @keyframes dealFanIn {
+  /* Opacity only. A translate replaced the fan transform and parked every
+     rank below a short rail for the whole intro. */
   from {
     opacity: 0;
-    transform: translateY(48px) scale(0.88) rotate(-4deg);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1) rotate(0deg);
   }
 }
 
@@ -1995,6 +2013,15 @@ html[data-reduce-motion='true'] .drama-flash {
   }
 }
 
+/* 568x320 with the update bar: the header's padding is the spare 8px. */
+@media (orientation: landscape) and (max-height: 360px) and (max-width: 799px) {
+  .table-top {
+    padding-top: 0;
+    padding-bottom: 0;
+    gap: 0;
+  }
+}
+
 @media (orientation: landscape) and (max-height: 400px) {
   .table-hand {
     height: 100%;
@@ -2047,6 +2074,72 @@ html[data-reduce-motion='true'] .drama-flash {
 .table-screen.table-screen--euchre-bid .table-hand .hand,
 .table-screen.table-screen--euchre .table-hand--euchre-rail .hand {
   transform: none;
+}
+
+/* Short rails used to pin the fan to the bottom, so the rank sat above the clip.
+   Pin it to the top of the same row. The rank stays in the rail.
+   A tall hand keeps the bottom pin so the corner stays within 96px of You. */
+@media (max-height: 700px) and (max-width: 799px) {
+  .table-screen:has(.pwa-tip--update).table-screen--bidding .table-hand,
+  .table-screen:has(.pwa-tip--update).table-screen--passing .table-hand,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-bid .table-hand,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-loner .table-hand,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-discard .table-hand {
+    justify-content: flex-start;
+    padding-top: 2px;
+  }
+
+  .table-screen:has(.pwa-tip--update).table-screen--bidding .table-hand .hand,
+  .table-screen:has(.pwa-tip--update).table-screen--passing .table-hand .hand,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-bid .table-hand .hand,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-loner .table-hand .hand,
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-discard .table-hand .hand {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: 1px;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-height: 640px) and (max-width: 360px) {
+  .table-screen.table-screen--bidding .table-hand,
+  .table-screen.table-screen--passing .table-hand,
+  .table-screen.table-screen--euchre-bid .table-hand,
+  .table-screen.table-screen--euchre-loner .table-hand,
+  .table-screen.table-screen--euchre-discard .table-hand {
+    justify-content: flex-start;
+    padding-top: 2px;
+  }
+
+  .table-screen.table-screen--bidding .table-hand .hand,
+  .table-screen.table-screen--passing .table-hand .hand,
+  .table-screen.table-screen--euchre-bid .table-hand .hand,
+  .table-screen.table-screen--euchre-loner .table-hand .hand,
+  .table-screen.table-screen--euchre-discard .table-hand .hand {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: 1px;
+    padding-bottom: 0;
+  }
+}
+
+/* One line of title at the top of a short landscape header leaves a band
+   for the toast. The icon buttons stay full height on either side. */
+@media (orientation: landscape) and (max-height: 430px) and (max-width: 799px) {
+  .table-top__center {
+    align-self: start;
+  }
+
+  .table-top__title {
+    font-size: 14px;
+    line-height: 16px;
+    height: 16px;
+  }
+
+  .table-top__suit {
+    font-size: 12px;
+    line-height: 16px;
+  }
 }
 
 /* Play uses the hand row. A fixed rail height used to cover the update notice. */
