@@ -2,6 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 0.85rem 1rem 0.9rem;
   background: linear-gradient(180deg, rgba(12, 20, 40, 0.97), rgba(4, 8, 18, 0.99));
   border: 1.5px solid rgba(212, 175, 55, 0.42);
@@ -56,19 +60,31 @@
 
 .euchre-trump__actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
+  width: 100%;
+}
+
+.euchre-trump__actions > .btn {
+  flex: 1 1 auto;
+  min-width: min(100%, max-content);
+  min-height: 44px;
+  padding-left: 10px;
+  padding-right: 10px;
+  box-sizing: border-box;
 }
 
 .euchre-trump__suit-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 8px;
   width: 100%;
-  max-width: 19rem;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 0 100%;
 }
 
 /* Shared dark tile — no red wash so suit color stays pure and bold */
@@ -78,8 +94,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
+  min-width: 44px;
   min-height: 5rem;
-  padding: 0.5rem 0.3rem 0.45rem;
+  padding: 8px;
+  box-sizing: border-box;
   border-radius: 0.9rem;
   border: 1.5px solid rgba(255, 255, 255, 0.14);
   background: linear-gradient(180deg, rgba(28, 36, 56, 0.98), rgba(12, 16, 28, 0.99));
@@ -135,9 +153,10 @@
 }
 
 .euchre-trump__suit-name {
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
+  max-width: 100%;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.7);
 }
@@ -177,7 +196,8 @@
   align-items: center;
   gap: 0.45rem;
   pointer-events: none;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-height: 0;
   margin: 0 auto;
   padding-bottom: 0;
   box-sizing: border-box;
@@ -270,7 +290,9 @@
   transform: none;
   margin-inline: auto;
   z-index: 6;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: 100%;
   flex-direction: column;
   align-items: center;
   gap: 0.55rem;
@@ -280,11 +302,13 @@
   position: relative;
   z-index: 8;
   flex-shrink: 0;
-  white-space: nowrap;
-  width: max-content;
-  max-width: min(92vw, 20rem);
+  white-space: normal;
+  width: 100%;
+  max-width: 100%;
   padding: 0 0.25rem 0.1rem;
   margin: 0;
+  font-size: 12px;
+  line-height: 1.2;
 }
 
 /*
@@ -570,463 +594,193 @@
   font-weight: 600;
 }
 
-/* ---- Short / narrow phones: shrink chrome before the kitty ---- */
-
-.table-screen--euchre-bid .euchre-trump .btn--lg {
-  min-height: 48px;
-  padding: 12px 16px;
-  font-size: 16px;
+/* One center slot. Container size shrinks the kitty, then hides the label, then the title. */
+.table-screen--euchre-bid .euchre-kitty--center-stage {
+  max-width: 100%;
 }
 
-/* 390×844 / 430×932: shrink kitty padding, never the label-to-card gap. */
-@media (max-height: 860px) {
-  .table-screen--euchre-bid .euchre-kitty--center-stage {
-    padding: 0.4rem 0.65rem 0.45rem;
-    gap: 0.5rem;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
-    --card-w: clamp(82px, 18vw, 118px);
-    --card-h: clamp(116px, 26vw, 164px);
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
-  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
-    width: clamp(82px, 18vw, 118px);
-    height: clamp(116px, 26vw, 164px);
-  }
+.table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+  --card-w: 72px;
+  --card-h: 100px;
 }
 
-@media (max-width: 390px) {
-  .euchre-table-stage {
-    width: min(360px, calc(100% - 10px));
+.table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+.table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+  width: 72px;
+  height: 100px;
+}
+
+@container table-center (max-height: 460px) {
+  .euchre-trump {
     gap: 0.35rem;
-  }
-
-  .euchre-trump {
-    padding: 0.7rem 0.8rem 0.75rem;
-    gap: 0.45rem;
-  }
-
-  .euchre-trump__title {
-    font-size: 1rem;
-  }
-
-  .euchre-trump__suit-grid {
-    gap: 0.4rem;
-    max-width: 100%;
-  }
-
-  .euchre-trump__suit-btn {
-    min-height: 4.5rem;
-    padding: 0.4rem 0.25rem 0.35rem;
-  }
-
-  .euchre-trump__suit-symbol {
-    font-size: 2.55rem;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage {
-    padding: 0.65rem 0.85rem 0.7rem;
-    gap: 0.5rem;
-  }
-}
-
-@media (max-height: 700px) {
-  .euchre-trump {
-    padding: 0.55rem 0.75rem 0.65rem;
-    gap: 0.32rem;
-  }
-
-  .euchre-trump__eyebrow {
-    font-size: 0.62rem;
-  }
-
-  .euchre-trump__title {
-    font-size: 0.98rem;
-  }
-
-  .euchre-trump__hint {
-    font-size: 0.76rem;
-  }
-
-  .euchre-trump__actions {
-    gap: 0.4rem;
-  }
-
-  .euchre-trump__suit-btn {
-    min-height: 4.25rem;
-  }
-
-  .euchre-trump__suit-symbol {
-    font-size: 2.4rem;
-  }
-
-  .table-screen--euchre-bid .euchre-trump .btn--lg {
-    min-height: 46px;
-    padding: 10px 14px;
-    font-size: 15px;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage {
     padding: 0.4rem 0.65rem 0.45rem;
-    gap: 0.5rem;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
-    font-size: 0.72rem;
   }
 
   .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
-    --card-w: clamp(82px, 18vw, 118px);
-    --card-h: clamp(116px, 26vw, 164px);
+    --card-w: 56px;
+    --card-h: 78px;
   }
 
   .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
   .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
-    width: clamp(82px, 18vw, 118px);
-    height: clamp(116px, 26vw, 164px);
-  }
-
-  .euchre-discard__explain {
-    font-size: 0.78rem;
+    width: 56px;
+    height: 78px;
   }
 }
 
-@media (max-height: 680px) and (max-width: 390px) {
-  .euchre-trump {
-    padding: 0.42rem 0.65rem 0.55rem;
-    gap: 0.26rem;
-    border-radius: 0.85rem;
-  }
-
-  .euchre-trump__suit-btn {
-    min-height: 3.5rem;
-    border-radius: 0.75rem;
-  }
-
-  .euchre-trump__suit-symbol {
-    font-size: 2.1rem;
-  }
-
-  .euchre-trump__suit-name {
-    font-size: 0.55rem;
-  }
-
-  .table-screen--euchre-bid .euchre-trump .btn--lg {
-    min-height: 44px;
-    padding: 8px 12px;
-    font-size: 15px;
-    border-radius: 14px;
-  }
-
+@container table-center (max-height: 420px) {
   .table-screen--euchre-bid .euchre-kitty--center-stage {
-    padding: 0.35rem 0.55rem 0.4rem;
-    gap: 0.45rem;
+    padding: 2px 8px;
+    gap: 2px;
   }
 
-  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
-    --card-w: clamp(78px, 20vw, 104px);
-    --card-h: clamp(110px, 28vw, 148px);
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
-  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
-    width: clamp(78px, 20vw, 104px);
-    height: clamp(110px, 28vw, 148px);
-  }
-
-  .euchre-discard__pickup {
-    gap: 0.4rem;
-  }
-
-  .euchre-trump--discard .euchre-discard__card-wrap {
-    transform: scale(0.82);
-    transform-origin: center top;
-  }
-
-  .euchre-discard__explain {
-    font-size: 0.74rem;
-    line-height: 1.35;
-  }
-}
-
-@media (max-height: 600px) {
-  .euchre-trump__eyebrow {
-    display: none;
-  }
-
-  .euchre-trump {
-    padding: 0.3rem 0.55rem 0.5rem;
-    gap: 0.2rem;
-  }
-
-  .euchre-trump__title {
-    font-size: 0.9rem;
-  }
-
-  .euchre-trump__hint {
-    font-size: 0.68rem;
-    line-height: 1.25;
-  }
-
-  .euchre-trump__suit-grid {
-    gap: 0.28rem;
-  }
-
-  .euchre-trump__suit-btn {
-    min-height: 3.1rem;
-    padding: 0.25rem 0.15rem 0.22rem;
-  }
-
-  .euchre-trump__suit-symbol {
-    font-size: 1.8rem;
-  }
-
-  .table-screen--euchre-bid .euchre-trump .btn--lg {
-    min-height: 44px;
-    padding: 8px 10px;
-    font-size: 14px;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage {
-    padding: 0.3rem 0.5rem 0.35rem;
-    gap: 0.45rem;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
-    --card-w: clamp(76px, 22vw, 100px);
-    --card-h: clamp(108px, 30vw, 142px);
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
-  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
-    width: clamp(76px, 22vw, 100px);
-    height: clamp(108px, 30vw, 142px);
-  }
-
-  .euchre-trump--discard .euchre-discard__card-wrap {
-    transform: scale(0.64);
-    transform-origin: center top;
-  }
-
-  .euchre-discard__explain {
-    font-size: 0.68rem;
-  }
-
-  .euchre-discard__highlight-note {
-    display: none;
-  }
-}
-
-/*
- * Short phones: one row of actions, a smaller kitty, no Round eyebrow.
- * The kitty row stays min-content, so the sheet still cannot cover the card.
- * 44px is the minimum tap size. Comes after the 600px rules so it wins.
- */
-@media (max-height: 800px) and (max-width: 799px) {
-  .table-screen--euchre-bid .euchre-trump {
-    padding: 6px 10px 8px;
+  .table-screen--euchre-bid .table-grid__center {
     gap: 4px;
   }
 
-  .table-screen--euchre-bid .euchre-trump__eyebrow {
+  .euchre-trump__eyebrow,
+  .euchre-trump__hint,
+  .euchre-trump__suit-name {
     display: none;
   }
 
-  .table-screen--euchre-bid .euchre-trump__title {
-    font-size: 0.95rem;
-    line-height: 1.15;
+  .euchre-trump__suit-grid {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
   }
 
-  .table-screen--euchre-bid .euchre-trump__hint,
-  .table-screen--euchre-bid .euchre-trump__stuck {
-    font-size: 0.78rem;
-    line-height: 1.2;
-  }
-
-  .table-screen--euchre-bid .euchre-trump__actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: stretch;
-    justify-content: stretch;
-    gap: 6px;
-    width: 100%;
-  }
-
-  .table-screen--euchre-bid .euchre-trump__suit-grid {
-    display: contents;
-  }
-
-  .table-screen--euchre-bid .euchre-trump__suit-btn {
-    flex: 1 1 0;
-    min-width: 0;
+  .euchre-trump__suit-btn,
+  .euchre-trump__actions > .btn {
     min-height: 44px;
-    padding: 4px 2px;
-    gap: 0;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 13px;
+    line-height: 1.15;
+    white-space: normal;
   }
 
-  .table-screen--euchre-bid .euchre-trump__suit-name {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 44px;
+    --card-h: 62px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 44px;
+    height: 62px;
+  }
+
+  .euchre-trump__suit-symbol {
+    font-size: 1.25rem;
+  }
+}
+
+@container table-center (max-height: 240px) {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
     display: none;
   }
 
-  .table-screen--euchre-bid .euchre-trump__suit-symbol {
-    font-size: 1.6rem;
+  .euchre-trump {
+    gap: 4px;
+    padding: 4px 8px;
   }
 
-  .table-screen--euchre-bid .euchre-trump__title .euchre-trump__suit-symbol {
-    font-size: 1.4em;
+  .euchre-trump__title {
+    font-size: 0.75rem;
     line-height: 1;
   }
 
-  .table-screen--euchre-bid .euchre-trump__actions .btn--lg {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 44px;
-    padding: 6px 8px;
-  }
-
-  .table-screen--euchre-bid .euchre-trump__stuck {
-    flex: 1 0 100%;
-    order: -1;
-    margin: 0;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage {
-    padding: 0.2rem 0.4rem 0.25rem;
-    gap: 0.2rem;
-  }
-
   .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
-    --card-w: 54px;
-    --card-h: 76px;
-    --rank-size: 14px;
-    --suit-size: 12px;
-    --pip-size: 22px;
+    --card-w: 36px;
+    --card-h: 50px;
   }
 
   .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
   .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
-    width: 54px;
-    height: 76px;
+    width: 36px;
+    height: 50px;
   }
 }
 
-/* 375x560: the loner hint wraps to two lines and pushes Go alone under the hand. */
-@media (max-height: 600px) {
-  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .euchre-trump__hint {
+@container table-center (max-height: 70px) {
+  .table-screen--euchre-bid .euchre-kitty,
+  .euchre-kitty--center-stage {
     display: none;
   }
 }
 
-@media (max-width: 320px) {
-  .euchre-table-stage {
-    width: calc(100% - 8px);
+@container table-center (max-height: 200px) {
+  /* The sheet keeps its buttons. The kitty gives up the leftover height. */
+  .table-screen--euchre-bid .euchre-kitty--center-stage {
+    padding: 2px 6px;
+    gap: 2px;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    flex: 0 0 auto;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 32px;
+    --card-h: 44px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 32px;
+    height: 44px;
   }
 
   .euchre-trump {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-  }
-
-  .euchre-kitty {
-    max-width: calc(100vw - 16px);
-  }
-}
-
-/*
- * Stacked dealer discard. The pickup card plus the note is taller than the
- * felt under the opponents, so the last line was clipped onto the HUD.
- * Card size matches .card--mini. Gaps match the 4 / 8 / 12 scale.
- */
-@media (max-width: 799px) {
-  .table-screen--euchre-bid .euchre-trump.euchre-trump--discard {
-    padding: 8px 12px;
     gap: 4px;
+    padding: 4px 6px;
   }
 
-  .table-screen--euchre-bid .euchre-trump--discard .euchre-trump__title {
-    font-size: 1rem;
-    line-height: 1.2;
+  .euchre-trump__title,
+  .euchre-trump__eyebrow,
+  .euchre-trump__hint,
+  .euchre-trump__stuck {
+    display: none;
   }
 
-  .table-screen--euchre-bid .euchre-discard__pickup {
-    gap: 4px;
+  .euchre-trump__actions {
+    display: grid;
+    grid-template-columns: minmax(44px, 1fr) minmax(44px, 1fr);
+    gap: 8px;
+    align-items: stretch;
   }
 
-  .table-screen--euchre-bid .euchre-trump--discard .card--hand {
-    --card-w: 42px;
-    --card-h: 60px;
-    --rank-size: 12px;
-    --suit-size: 11px;
-    --pip-size: 18px;
-  }
-
-  .table-screen--euchre-bid .euchre-discard__explain {
-    font-size: 0.74rem;
-    line-height: 1.25;
-  }
-
-  /* Same stack. Two 48px actions sat on the south HUD. 44px still meets the tap size. */
-  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] {
-    padding: 8px 12px;
-    gap: 4px;
-  }
-
-  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .euchre-trump__hint {
-    font-size: 0.78rem;
-    line-height: 1.25;
-  }
-
-  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .euchre-trump__actions {
-    gap: 4px;
-  }
-
-  .table-screen--euchre-bid .euchre-trump[aria-label='Loner choice'] .btn--lg {
-    min-height: 44px;
-    padding: 8px 16px;
-  }
-}
-
-/* One line, 44px. "With partner" was wrapping and growing past the grid. */
-@media (max-height: 800px) and (max-width: 799px) {
-  .table-screen--euchre-bid .euchre-trump {
+  .euchre-trump__suit-grid {
+    min-width: 0;
     width: 100%;
-    box-sizing: border-box;
+    max-width: 100%;
+    flex: none;
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
   }
 
-  .table-screen--euchre-bid .euchre-trump__actions .btn.btn--lg {
-    flex: 1 1 72px;
-    height: 44px;
+  .euchre-trump__suit-btn,
+  .euchre-trump__actions > .btn {
     min-height: 44px;
-    max-height: 44px;
-    min-width: 44px;
-    padding: 0 8px;
-    line-height: 1.1;
-    white-space: nowrap;
-  }
-
-  .table-screen--euchre-bid .euchre-trump__suit-btn {
-    flex: 1 1 72px;
-    min-width: 44px;
-  }
-
-  /* The question lives on the sheet. Keep the kitty label inside its column and above the card. */
-  .table-screen--euchre-bid .euchre-kitty--center-stage {
-    max-width: 84px;
-    gap: 6px;
-  }
-
-  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__label {
-    white-space: normal;
-    max-width: 80px;
-    text-align: center;
+    min-width: 0;
+    padding: 4px 8px;
+    font-size: 13px;
     line-height: 1.15;
-    font-size: 0.58rem;
+    white-space: normal;
+  }
+}
+
+@container table-grid (max-height: 200px) {
+  .seat--west .seat__diff,
+  .seat--east .seat__diff,
+  .seat--west .seat__score-line,
+  .seat--east .seat__score-line,
+  .seat__dealer,
+  .seat__maker {
+    display: none;
+  }
+}
+
+@container table-grid (max-height: 340px) {
+  .seat .avatar {
+    display: none;
   }
 }

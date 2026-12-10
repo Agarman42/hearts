@@ -3,6 +3,7 @@ import type { Card, Suit } from '../core/types'
 import { SUIT_SYMBOL } from '../core/types'
 import { formatCard } from '../core/cards'
 import type { TrumpCallMethod } from '../games/euchre/engine'
+import { namedAction } from '../games/namedAction'
 import { CardView } from './CardView'
 import { dramaHoldMs, systemReduceMotion } from '../dramaHold'
 import type { GameSpeed } from '../prefs'
@@ -86,7 +87,7 @@ export function EuchreTrumpCallRecap({
             <p className="euchre-trump-recap__kitty-label">
               {makerName === dealerName
                 ? `${dealerName} ordered and picked up`
-                : `${makerName} ordered up: ${dealerName} picks up`}
+                : `${makerName} ordered up: ${namedAction(dealerName, 'pick up', 'picks up')}`}
             </p>
             <div className="euchre-trump-recap__kitty-card">
               <CardView card={pickedUpCard} size="hand" />

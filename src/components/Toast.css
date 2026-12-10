@@ -1,8 +1,16 @@
 .toast {
-  position: fixed;
+  /* Anchor to the strip cell and sit just under it. A fixed offset from
+     the header covered a two-line strip on the discard screen. Filling
+     the header covered the title and the Scores button. */
+  position: absolute;
+  grid-area: strip;
   left: 50%;
-  top: max(16px, env(safe-area-inset-top));
+  top: calc(100% + 8px);
+  bottom: auto;
+  width: max-content;
+  height: auto;
   transform: translateX(-50%);
+  box-sizing: border-box;
   z-index: 40;
   display: flex;
   align-items: center;
@@ -79,6 +87,88 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
+/* 560: the sheet starts near y=77 and the header ends by y=56. This follows the 32px icon rule so the short icon wins. */
+@media (max-width: 799px) and (max-height: 620px) {
+  .toast {
+    padding: 1px 10px;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.1;
+  }
+
+  .toast .toast__icon {
+    width: 14px;
+    height: 14px;
+    font-size: 10px;
+  }
+
+  .toast .toast__icon svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* Short landscape phones: the bid pad starts a few pixels under the header
+   once the update bar is up. Tuck one line under the title, clear of the
+   icon buttons, so it misses the pad. */
+@media (orientation: landscape) and (max-height: 430px) and (max-width: 799px) {
+  .toast {
+    /* The strip is hidden here, so the line sits in the header band. */
+    grid-area: header;
+    left: 58px;
+    right: 156px;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    height: 20px;
+    transform: none;
+    padding: 0 4px;
+    gap: 4px;
+    overflow: hidden;
+    justify-content: center;
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .toast .toast__icon {
+    width: 12px;
+    height: 12px;
+    font-size: 9px;
+  }
+}
+
+/* 960x540 keeps the strip, and the bid sheet starts about 55px under it.
+   A 58px toast cannot fit there, so this band stays one line. */
+@media (orientation: landscape) and (min-width: 800px) and (min-height: 431px) and (max-height: 560px) {
+  .toast {
+    padding: 2px 10px;
+    gap: 6px;
+  }
+
+  .toast .toast__icon {
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+  }
+}
+
+/* Wide short landscape hides the strip. A full toast would reach the bid
+   pad, so the line stays in the header gap. */
+@media (orientation: landscape) and (max-height: 430px) and (min-width: 800px) {
+  .toast {
+    grid-area: header;
+    top: calc(100% + 4px);
+    padding: 2px 10px;
+    gap: 6px;
+  }
+
+  .toast .toast__icon {
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+  }
+}
+
 .toast__text {
   min-width: 0;
   letter-spacing: 0;
@@ -94,12 +184,12 @@
 }
 
 @keyframes toastIn {
+  /* Opacity only. The old 12px rise crossed the match strip on the frame
+     the matrix samples, while the update bar is still appearing. */
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(-12px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
   }
 }

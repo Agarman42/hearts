@@ -35,11 +35,10 @@
    * Stage + south are min-content so the Pick up sheet cannot collapse
    * onto the DEALER HUD. The kitty row stays at least as tall as the card.
    */
-  grid-template-rows: auto minmax(min-content, 1fr) min-content;
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     'north north north'
-    'west center east'
-    'stage stage stage';
+    'west center east';
   align-items: start;
   align-content: start;
   min-height: 0;
@@ -63,7 +62,8 @@
 
 .table-screen--euchre-bid .table-grid__center {
   grid-area: center;
-  min-height: min-content;
+  min-height: 0;
+  justify-content: center;
 }
 
 .table-screen--euchre-bid .table-grid__east {
@@ -76,8 +76,9 @@
 }
 
 .table-screen--euchre-bid .euchre-table-stage {
-  grid-area: stage;
-  width: min(360px, calc(100% - 12px));
+  width: min(360px, 100%);
+  max-height: 100%;
+  min-height: 0;
 }
 
 /* Overlay only — never a named track (that steals the east column). */
@@ -169,149 +170,6 @@
   align-content: end;
   padding-bottom: 0.35rem;
 }
-
-/*
- * Play status is a fixed slot. It used to sit in the end-aligned
- * center, so a new line or a vanished line slid the trick.
- * Phone only: desktop keeps the 0.3.104 in-flow line.
- */
-@media (max-width: 799px) {
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center {
-    padding-bottom: 1.9rem;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
-    position: absolute;
-    left: 0.4rem;
-    right: 0.4rem;
-    bottom: 0.2rem;
-    z-index: 2;
-    margin: 0;
-    height: 1.15rem;
-    min-height: 1.15rem;
-    max-height: 1.15rem;
-    line-height: 1.15rem;
-    padding: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    pointer-events: none;
-  }
-}
-
-.table-screen--euchre .table-grid__center .trick {
-  margin-top: 1.1rem;
-  transform: translateY(14px);
-}
-
-/* Phone play: one constant lift. Clears Scott and still clears the YOU bar. */
-@media (max-width: 799px) {
-  /*
-   * A card that hangs past the rail must not scroll the table when it
-   * is focused. overflow: hidden still scrolls. clip does not.
-   */
-  .table-screen--euchre:not(.table-screen--euchre-bid) {
-    overflow: clip;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-grid__center .trick {
-    transform: translateY(-6px);
-  }
-
-  /*
-   * The fan is taller than the rail, so an in-flow YOU bar was pushed up
-   * onto the trick. Pin the bar to the top of the rail.
-   */
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand {
-    position: relative;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    z-index: 6;
-    pointer-events: none;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
-    pointer-events: auto;
-  }
-
-  /*
-   * Same row as Hearts and Spades: Undo on the left, Your turn on the right,
-   * directly above the YOU bar. A second stacked row covered the trick pills.
-   */
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .your-turn-banner,
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
-    position: absolute;
-    bottom: calc(100% + 4px);
-    margin: 0;
-    transform: none;
-    animation: none;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .your-turn-banner {
-    left: calc(50% + 6px);
-    right: auto;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand__dock .undo-play-btn {
-    right: calc(50% + 6px);
-    left: auto;
-  }
-
-  /*
-   * That row still shares the bottom of the felt with the lead line and the
-   * Lead / Winning pills at 375x560. Hide both while Your turn is up. The
-   * banner already says whose turn it is, and the pill slot keeps its height
-   * so the felt does not move.
-   */
-  .table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .trick__status,
-  .table-screen--euchre.table-screen--your-turn:not(.table-screen--euchre-bid) .table-grid__center > .spades-status {
-    visibility: hidden;
-  }
-
-  /*
-   * The dock is pinned over the top of the rail. Start the fan under it
-   * so a shorter hand does not rise into the YOU bar.
-   * 64px left about 45px of empty cloth and only 63px of card at 375x560.
-   * The dock measures 54px there and 64px once the partner line fits, so
-   * dock plus 6px would not lift the fan. The lift below is the one that
-   * keeps every rank 4 to 30px under the YOU bar. One card grows upward,
-   * so it gets a little of that padding back.
-   */
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail {
-    justify-content: flex-start;
-    padding-top: 34px;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail:has(.hand__slot:only-child) {
-    padding-top: 44px;
-  }
-}
-
-@media (max-width: 799px) and (max-height: 600px) {
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail {
-    padding-top: 27px;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail:has(.hand__slot:only-child) {
-    padding-top: 34px;
-  }
-}
-
-@media (max-width: 380px) and (min-height: 601px) {
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail {
-    padding-top: 30px;
-  }
-
-  .table-screen--euchre:not(.table-screen--euchre-bid) .table-hand--euchre-rail:has(.hand__slot:only-child) {
-    padding-top: 36px;
-  }
-}
-
 .table-screen--euchre .spades-status {
   margin-top: 0.35rem;
   font-size: 0.82rem;
@@ -371,10 +229,14 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: stretch;
-  gap: 10px;
-  flex: 0 0 auto;
-  overflow: visible;
-  padding-top: 8px;
+  gap: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding-top: 0;
   z-index: 4;
 }
 
@@ -391,14 +253,17 @@
 
 .table-hand--euchre-rail .hand,
 .table-hand--euchre-rail .hand__fan {
-  overflow: visible;
+  overflow: hidden;
   transform: none;
 }
 
 .table-hand--euchre-rail .hand {
   position: relative;
   z-index: 2;
-  padding-top: 4px;
+  padding-top: 2px;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
 }
 
 .spades-hud--euchre.spades-hud--seatlike {
@@ -575,19 +440,17 @@
   flex-shrink: 0;
 }
 
-/* Bid/discard/loner: kitty stays in-flow in center; sheet is the next
- * grid row so they cannot overlap. South HUD is the row after the sheet,
- * then the hand rail (flex sibling under the grid). */
+/* Bid, discard, and loner keep the kitty and the sheet in the center column. */
 .table-screen--euchre-bid .table-grid__center {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
+  justify-content: flex-start;
+  gap: 0.35rem;
   align-content: unset;
   padding: 0.15rem 0.2rem 0.2rem;
-  min-height: min-content;
-  overflow: visible;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .table-screen--euchre-bid .table-grid__center .trick {
@@ -614,12 +477,27 @@
 
 .table-screen--euchre-bid .euchre-table-stage {
   margin: 0 auto;
-  padding-top: 8px;
-  padding-bottom: 16px;
-  min-height: min-content;
+  padding-top: 0;
+  padding-bottom: 0;
+  min-height: 0;
+  max-height: 100%;
+  flex: 1 1 auto;
+  width: min(360px, 100%);
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
-  z-index: 95;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-screen--euchre-bid .euchre-table-stage .euchre-trump {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 /*
@@ -628,14 +506,14 @@
  * rail for a full face, then park the HUD in .euchre-bid-south above it.
  */
 .table-screen--euchre-bid .table-hand {
-  flex: 0 0 auto;
-  height: auto;
-  max-height: none;
+  flex: 1 1 auto;
+  height: 100%;
+  max-height: 100%;
   min-height: 0;
-  overflow: visible;
-  margin-top: 8px;
-  padding-top: 8px;
-  padding-bottom: max(28px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  margin-top: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
   box-sizing: border-box;
   z-index: 4;
   border-top-color: rgba(201, 168, 76, 0.12);
@@ -647,8 +525,9 @@
 }
 
 .table-screen--euchre-bid .table-hand .hand {
-  min-height: min-content;
-  padding-bottom: 4px;
+  min-height: 0;
+  /* Holds the rotated end cards inside the row, clear of the update bar. */
+  padding-bottom: 8px;
 }
 
 @media (max-width: 390px) {
@@ -678,10 +557,11 @@
   }
 
   .table-screen--euchre-bid .table-hand {
+    height: 100%;
     min-height: 0;
-    max-height: none;
-    overflow: visible;
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    max-height: 100%;
+    overflow: hidden;
+    padding-bottom: 2px;
   }
 
   .table-screen--euchre-bid .spades-hud--euchre.spades-hud--seatlike {
@@ -711,16 +591,7 @@
 
   .table-screen--euchre-bid .euchre-table-stage {
     margin-bottom: 0;
-    padding-bottom: 12px;
-  }
-
-  .table-screen--euchre-bid .table-grid__south {
-    transform: none;
-    margin-bottom: 0;
-    min-height: min-content;
-    padding-top: 12px;
-    padding-bottom: 4px;
-    gap: 8px;
+    padding-bottom: 0;
   }
 
   .table-screen--euchre-bid .spades-hud--euchre.spades-hud--seatlike {
@@ -768,7 +639,7 @@
 
 .table-screen--euchre-bid .table-grid__west,
 .table-screen--euchre-bid .table-grid__east {
-  align-self: start;
+  align-self: stretch;
   padding-top: 0.2rem;
 }
 
@@ -778,161 +649,4 @@
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-/*
- * Wide tables have room beside the kitty. Park the sheet in its own
- * column so a tall upcard cannot slide under the Order up panel.
- */
-@media (min-width: 800px) {
-  .table-screen--euchre-bid .table-grid {
-    grid-template-columns: minmax(64px, max-content) minmax(0, auto) minmax(168px, max-content) minmax(64px, max-content);
-    grid-template-rows: auto minmax(min-content, 1fr);
-    grid-template-areas:
-      'north north north north'
-      'west center stage east';
-    overflow: visible;
-  }
-
-  .table-screen--euchre-bid .table-grid__center {
-    overflow: visible;
-    justify-content: center;
-  }
-
-  .table-screen--euchre-bid .euchre-table-stage {
-    width: min(280px, 100%);
-    align-self: center;
-    justify-self: center;
-    overflow: visible;
-    z-index: 2;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-}
-
-/* Short phones. Loner and dealer discard have no kitty, so the empty
- * middle row pushed those sheets under the hand. Park them between the
- * side seats. Order, pick up, and name trump keep the kitty row. */
-@media (max-height: 800px) and (max-width: 799px) {
-  .table-screen--euchre-loner .table-grid,
-  .table-screen--euchre-discard .table-grid {
-    grid-template-rows: auto minmax(min-content, 1fr);
-    grid-template-areas:
-      'north north north'
-      'west stage east';
-  }
-
-  .table-screen--euchre-loner .table-grid__center,
-  .table-screen--euchre-discard .table-grid__center {
-    display: none;
-  }
-
-  .table-screen--euchre-loner .euchre-table-stage,
-  .table-screen--euchre-discard .euchre-table-stage {
-    width: 100%;
-    align-self: center;
-    overflow: visible;
-  }
-
-  .table-screen--euchre-bid .euchre-table-stage {
-    padding-top: 2px;
-    padding-bottom: 4px;
-  }
-
-  .table-screen--euchre-bid .table-hand {
-    margin-top: 4px;
-    padding-top: 4px;
-  }
-
-  /* Side "Medium" chips stay on Spades and on a tall phone. During a short
-     Euchre bid they make the side seats taller than the kitty row. */
-  .table-screen--euchre-bid .seat--west .seat__diff,
-  .table-screen--euchre-bid .seat--east .seat__diff {
-    display: none;
-  }
-}
-
-/* 375x560: the 28px rail pad pushed the sheet past the grid and cut the
- * bottom of the 44px buttons. The cards sit closer to the screen edge. */
-@media (max-height: 600px) and (max-width: 799px) {
-  .table-screen--euchre-bid .table-hand {
-    margin-top: 0;
-    padding-top: 0;
-    padding-bottom: 4px;
-  }
-
-  .table-screen--euchre-bid .euchre-table-stage {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-}
-
-/*
- * Phone bid: kitty and the sheet share one row, and the rows stay
- * content-sized. A 1fr kitty row was eating the viewport, so the fan
- * was clipped under the screen and the side seats collapsed.
- */
-@media (max-height: 800px) and (max-width: 799px) {
-  .table-screen--euchre-bid .table-grid {
-    grid-template-columns: minmax(48px, max-content) minmax(64px, max-content) minmax(0, 1fr) minmax(48px, max-content);
-    grid-template-rows: auto auto;
-    grid-template-areas:
-      'north north north north'
-      'west center stage east';
-    align-content: end;
-    align-items: center;
-    overflow: visible;
-  }
-
-  .table-screen--euchre-loner .table-grid,
-  .table-screen--euchre-discard .table-grid {
-    grid-template-columns: minmax(48px, max-content) minmax(0, 1fr) minmax(48px, max-content);
-    grid-template-areas:
-      'north north north'
-      'west stage east';
-  }
-
-  .table-screen--euchre-bid .table-grid__north,
-  .table-screen--euchre-bid .table-grid__west,
-  .table-screen--euchre-bid .table-grid__east,
-  .table-screen--euchre-bid .table-grid__center,
-  .table-screen--euchre-bid .euchre-table-stage {
-    min-height: min-content;
-    min-width: 0;
-  }
-
-  .table-screen--euchre-bid .euchre-table-stage {
-    width: 100%;
-    max-width: none;
-    align-self: center;
-    justify-self: stretch;
-    overflow: visible;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-
-  .table-screen--euchre-bid .table-grid__center {
-    justify-content: center;
-    overflow: visible;
-  }
-
-  .table-screen--euchre-bid .seat--west,
-  .table-screen--euchre-bid .seat--east {
-    width: 58px;
-    max-width: 58px;
-    padding: 4px 3px;
-  }
-
-  .table-screen--euchre-bid .seat--west .avatar--sm,
-  .table-screen--euchre-bid .seat--east .avatar--sm,
-  .table-screen--euchre-bid .seat--north .avatar,
-  .table-screen--euchre-bid .seat--north .avatar--lg {
-    --avatar-size: 36px;
-    --avatar-emoji: 16px;
-  }
-
-  .table-screen--euchre-bid .seat--west .seat__score-line,
-  .table-screen--euchre-bid .seat--east .seat__score-line {
-    display: none;
-  }
 }

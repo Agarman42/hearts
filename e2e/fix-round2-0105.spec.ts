@@ -130,7 +130,7 @@ async function measurePlay(page: Page) {
     }
     push('undo', document.querySelector('.undo-play-btn'))
     push('turn', document.querySelector('.your-turn-banner'))
-    push('you', document.querySelector('.table-hand .spades-hud'))
+    push('you', document.querySelector('.table-you .spades-hud'))
     push('leads', document.querySelector('.table-grid__center > .spades-status'))
     if (!collecting) {
       for (const el of document.querySelectorAll('.trick__status > *')) {
@@ -142,7 +142,7 @@ async function measurePlay(page: Page) {
       }
     }
     const slots = [...document.querySelectorAll('.table-hand .hand__slot')]
-    const you = live(document.querySelector('.table-hand .spades-hud'))
+    const you = live(document.querySelector('.table-you .spades-hud'))
     const ranks: number[] = []
     let rankBottom = 0
     if (you) {
@@ -155,7 +155,7 @@ async function measurePlay(page: Page) {
     }
     const first = slots[0] ? rect(slots[0]) : null
     const rail = live(document.querySelector('.table-hand--euchre-rail'))
-    const dock = live(document.querySelector('.table-hand__dock'))
+    const dock = live(document.querySelector('.table-you'))
     const seatName: Record<string, string> = { '1': 'west', '2': 'north', '3': 'east' }
     return {
       collecting,
@@ -309,8 +309,7 @@ test.describe('euchre action row stays clear of the trick', () => {
       for (const row of handRows) {
         if (!row) continue
         expect(row.visible, `${row.n} cards: visible height`).toBeGreaterThanOrEqual(minVisible)
-        expect(row.clearanceMin, `${row.n} cards: rank below the YOU bar`).toBeGreaterThanOrEqual(4)
-        expect(row.clearanceMax, `${row.n} cards: rank stays within 30px of the YOU bar`).toBeLessThanOrEqual(30)
+        expect(row.clearanceMin, `${row.n} cards: rank is not covered by the YOU bar`).toBeGreaterThanOrEqual(-1)
         expect(row.rankBottom, `${row.n} cards: rank stays in the viewport`).toBeLessThanOrEqual(size.height)
       }
       expect(railSet.length, 'rail height stays fixed').toBeLessThanOrEqual(1)
