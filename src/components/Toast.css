@@ -1,11 +1,11 @@
 .toast {
-  /* Anchor to the header cell, then sit just under the match strip.
-     A fixed top landed on the strip or the bid sheet. Filling the header
-     covered the title and the Scores button. */
+  /* Anchor to the strip cell and sit just under it. A fixed offset from
+     the header covered a two-line strip on the discard screen. Filling
+     the header covered the title and the Scores button. */
   position: absolute;
-  grid-area: header;
+  grid-area: strip;
   left: 50%;
-  top: calc(100% + 32px);
+  top: calc(100% + 8px);
   bottom: auto;
   width: max-content;
   height: auto;
@@ -113,6 +113,8 @@
    icon buttons, so it misses the pad. */
 @media (orientation: landscape) and (max-height: 430px) and (max-width: 799px) {
   .toast {
+    /* The strip is hidden here, so the line sits in the header band. */
+    grid-area: header;
     left: 58px;
     right: 156px;
     top: auto;
@@ -135,17 +137,26 @@
   }
 }
 
-/* 960x540 still shows the match strip under a short header. 32px lands on it. */
+/* 960x540 keeps the strip, and the bid sheet starts about 55px under it.
+   A 58px toast cannot fit there, so this band stays one line. */
 @media (orientation: landscape) and (min-width: 800px) and (min-height: 431px) and (max-height: 560px) {
   .toast {
-    top: calc(100% + 40px);
+    padding: 2px 10px;
+    gap: 6px;
+  }
+
+  .toast .toast__icon {
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
   }
 }
 
-/* Wide short landscape keeps a gap under the header. A full toast would
-   reach the bid pad, so the bar stays one line in that gap. */
+/* Wide short landscape hides the strip. A full toast would reach the bid
+   pad, so the line stays in the header gap. */
 @media (orientation: landscape) and (max-height: 430px) and (min-width: 800px) {
   .toast {
+    grid-area: header;
     top: calc(100% + 4px);
     padding: 2px 10px;
     gap: 6px;
