@@ -139,17 +139,16 @@ test('a dead network is not a bad room code', async ({ page }) => {
   await expect(page.locator('.friends-lobby__felt')).toHaveCount(0)
 })
 
-test('joining after the deal explains that the hand already started', async ({ browser, page }) => {
+test('joining after the deal takes a computer chair', async ({ browser, page }) => {
   test.setTimeout(40_000)
   const code = await hostTable(page, 'Hearts')
   await page.getByRole('button', { name: 'Deal now' }).click()
   await page.getByRole('button', { name: 'Menu' }).waitFor({ timeout: 20_000 })
   const joined = await guest(browser, code, 'Bea', 'hearts')
+  await expect(joined.page.getByRole('button', { name: 'Menu' })).toBeVisible({ timeout: 20_000 })
   await expect(
     joined.page.getByText('This hand already started. Ask the host for a new table.'),
-  ).toBeVisible({ timeout: 20_000 })
-  await expect(joined.page.locator('.friends-lobby__felt')).toHaveCount(0)
-  await expect(joined.page.getByRole('button', { name: 'Back home' })).toBeVisible()
+  ).toHaveCount(0)
   await joined.ctx.close()
 })
 

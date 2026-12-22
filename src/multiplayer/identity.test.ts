@@ -37,7 +37,8 @@ describe('identity', () => {
   it('after partner-with-neighbor, vacated south is not You and Scotts disambiguate', () => {
     let l = createLobby({ code: 'K7QM', gameId: 'euchre', hostId: 'p0', hostName: 'Scott' })
     l = reduceLobby(l, { type: 'hello', name: 'Scott' }, 'p1').state
-    expect(l.chairs[1]?.playerId).toBe('p1')
+    expect(l.chairs[2]?.playerId).toBe('p1')
+    l = reduceLobby(l, { type: 'sit', seat: 1 }, 'p1').state
     l = reduceLobby(l, { type: 'sit_relative', vsSeat: 1, relation: 'partner' }, 'p0').state
     expect(l.chairs[3]?.playerId).toBe('p0')
     expect(l.chairs[1]?.playerId).toBe('p1')
@@ -82,6 +83,7 @@ describe('identity', () => {
   it('honors host-edited fill names on empty chairs', () => {
     let l = createLobby({ code: 'K7QM', gameId: 'spades', hostId: 'p0', hostName: 'Ada' })
     l = reduceLobby(l, { type: 'hello', name: 'Ben' }, 'p1').state
+    l = reduceLobby(l, { type: 'sit', seat: 1 }, 'p1').state
     l = reduceLobby(l, { type: 'sit_relative', vsSeat: 1, relation: 'partner' }, 'p0').state
     l = reduceLobby(l, { type: 'set_name', seat: 2, name: 'Righty' }, 'p0').state
     expect(l.fillNames[2]).toBe('Righty')

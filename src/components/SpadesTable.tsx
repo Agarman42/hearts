@@ -130,6 +130,7 @@ interface Props {
   hostAway?: boolean
   /** Server `error` while the table is mounted (illegal play, not your turn). */
   onlineWarning?: string | null
+  onCoachOpenChange?: (open: boolean) => void
 }
 
 interface FlightState {
@@ -177,6 +178,7 @@ export function SpadesTable({
   hostName = 'the host',
   hostAway = false,
   onlineWarning = null,
+  onCoachOpenChange,
 }: Props) {
   const [showLast, setShowLast] = useState(false)
   const [showScores, setShowScores] = useState(false)
@@ -942,6 +944,7 @@ message: humorMode
         dealing ? 'table-screen--dealing' : '',
         humanBidTurn ? 'table-screen--bidding' : '',
         yourTurn || humanBidTurn ? 'table-screen--your-turn' : '',
+        coachOpen ? 'table-screen--coach' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -1270,12 +1273,15 @@ message: humorMode
           mode={passDeviceMode}
         />
       )}
-      <CoachTips
-        open={coachOpen}
-        onDone={() => setCoachOpen(false)}
-        tips={gameCoachTips('spades', pp)}
-        gameId="spades"
-      />
+      {coachOpen && (
+        <CoachTips
+          open={coachOpen}
+          onDone={() => setCoachOpen(false)}
+          tips={gameCoachTips('spades', pp)}
+          gameId="spades"
+          onOpenChange={onCoachOpenChange}
+        />
+      )}
       <SpadesScoreboard
         state={state}
         open={showScores}

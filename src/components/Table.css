@@ -902,11 +902,11 @@
  * Pass focus mode: hide opponents, scores, trick pile —
  * only the pass UI + your hand remain (screenshot-style).
  */
-.table-screen--passing .table-grid__north,
-.table-screen--passing .table-grid__west,
-.table-screen--passing .table-grid__east,
-.table-screen--passing .table-grid__center,
-.table-screen--passing .table-grid__south {
+.table-screen--passing:not(.table-screen--online-pass) .table-grid__north,
+.table-screen--passing:not(.table-screen--online-pass) .table-grid__west,
+.table-screen--passing:not(.table-screen--online-pass) .table-grid__east,
+.table-screen--passing:not(.table-screen--online-pass) .table-grid__center,
+.table-screen--passing:not(.table-screen--online-pass) .table-grid__south {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
@@ -914,6 +914,21 @@
 
 .table-screen--passing .table-top__meta {
   opacity: 0.5;
+}
+
+/* Online pass keeps the other people on the felt. Lift the pass tray so
+   Pass Left stays off the south player bar. */
+.table-screen--online-pass .pass-stage {
+  top: 33%;
+}
+
+.table-screen--online-pass .table-grid__south {
+  position: relative;
+  z-index: 7;
+}
+
+.table-screen--coach .coach {
+  flex: 0 0 auto;
 }
 
 /* Footer: hand only — room for larger faces; overflow visible so drag can leave the rail */
@@ -1782,6 +1797,10 @@ html[data-reduce-motion='true'] .drama-flash {
 
   .drama-banner__title {
     font-size: 14px;
+  }
+
+  .table-screen--online-pass .pass-stage {
+    top: 34%;
   }
 
   .pass-stage {

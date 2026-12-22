@@ -12,6 +12,7 @@ describe('partner swap → Us/Them and You follow mySeat', () => {
   function partnerSwapOntoEast() {
     let l = createLobby({ code: 'K7QM', gameId: 'spades', hostId: 'p0', hostName: 'Scott' })
     l = reduceLobby(l, { type: 'hello', name: 'Scott' }, 'p1').state
+    l = reduceLobby(l, { type: 'sit', seat: 1 }, 'p1').state
     l = reduceLobby(l, { type: 'sit_relative', vsSeat: 1, relation: 'partner' }, 'p0').state
     return l
   }

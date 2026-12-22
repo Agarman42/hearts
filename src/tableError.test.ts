@@ -49,7 +49,9 @@ describe('tableErrorModel', () => {
       errorCode: 'unknown_token',
       errorMessage: 'Unknown token.',
     })
-    expect(model?.message).toBe('This hand already started. Ask the host for a new table.')
+    expect(model?.message).toBe(
+      'This hand already started. Join again when a computer chair is open, or wait for the next hand.',
+    )
     expect(model?.action).toBe('home')
   })
 

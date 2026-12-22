@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { CoachTip } from '../coach'
 import { markCoachSeen, markPassAndPlayCoachSeen, PASS_AND_PLAY_COACH_TIP } from '../coach'
 import type { GameId } from '../games/registry'
@@ -9,9 +9,14 @@ interface Props {
   onDone: () => void
   tips: readonly CoachTip[]
   gameId?: GameId
+  onOpenChange?: (open: boolean) => void
 }
 
-export function CoachTips({ open, onDone, tips, gameId = 'hearts' }: Props) {
+export function CoachTips({ open, onDone, tips, gameId = 'hearts', onOpenChange }: Props) {
+  useEffect(() => {
+    onOpenChange?.(open)
+    return () => onOpenChange?.(false)
+  }, [open, onOpenChange])
   const [step, setStep] = useState(0)
   if (!open) return null
 
@@ -31,16 +36,8 @@ export function CoachTips({ open, onDone, tips, gameId = 'hearts' }: Props) {
         <p className="coach__eyebrow">
           Quick tip {step + 1} / {tips.length}
         </p>
-        <div className="coach__icon" aria-hidden>
-          {tip.icon}
-        </div>
         <h2 className="coach__title">{tip.title}</h2>
         <p className="coach__body">{tip.body}</p>
-        <div className="coach__dots" aria-hidden>
-          {tips.map((_, i) => (
-            <span key={i} className={i === step ? 'is-on' : ''} />
-          ))}
-        </div>
         <div className="coach__actions">
           {!last ? (
             <button

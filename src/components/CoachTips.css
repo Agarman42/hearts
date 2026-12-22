@@ -1,6 +1,8 @@
 .coach {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 95;
   display: flex;
   align-items: flex-start;
@@ -8,17 +10,18 @@
   padding:
     max(8px, env(safe-area-inset-top))
     max(12px, env(safe-area-inset-right))
-    12px
+    8px
     max(12px, env(safe-area-inset-left));
   background: transparent;
   pointer-events: none;
   animation: coachFade 200ms ease;
+  box-sizing: border-box;
 }
 
 .coach__card {
   pointer-events: auto;
   width: min(420px, 100%);
-  padding: 12px 14px 12px;
+  padding: 8px 10px 8px;
   border-radius: 24px;
   text-align: center;
   color: #f8fafc;
@@ -31,7 +34,7 @@
 }
 
 .coach__eyebrow {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -40,13 +43,13 @@
 }
 
 .coach__icon {
-  width: 36px;
-  height: 36px;
-  margin: 0 auto 6px;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 4px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 18px;
+  font-size: 16px;
   background: rgba(253, 200, 80, 0.12);
   border: 1px solid rgba(253, 200, 80, 0.35);
   box-shadow: 0 0 20px rgba(253, 200, 80, 0.15);
@@ -55,24 +58,28 @@
 .coach__title {
   margin: 0 0 4px;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0;
 }
 
 .coach__body {
-  margin: 0 0 8px;
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.3;
   color: rgba(226, 232, 240, 0.75);
   font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .coach__dots {
   display: flex;
   justify-content: center;
   gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .coach__dots span {
@@ -97,8 +104,8 @@
   flex: 1;
   width: auto;
   min-height: 44px;
-  padding: 8px 12px;
-  font-size: 15px;
+  padding: 6px 10px;
+  font-size: 14px;
 }
 
 @keyframes coachFade {

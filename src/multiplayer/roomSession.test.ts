@@ -60,6 +60,7 @@ describe('RoomSession', () => {
     })
     room.handle('p0', { type: 'hello', name: 'Scott' }, 0)
     room.handle('p1', { type: 'hello', name: 'Scott' }, 0)
+    room.handle('p1', { type: 'sit', seat: 1 }, 0)
     room.handle('p0', { type: 'sit_relative', vsSeat: 1, relation: 'partner' }, 0)
     expect(room.debugLobby().chairs[3]?.playerId).toBe('p0')
     room.handle('p0', { type: 'set_name', seat: 2, name: 'Righty' }, 0)
@@ -193,6 +194,45 @@ describe('RoomSession', () => {
     }
   })
 
+  it('lets a late friend take a computer chair after the deal', () => {
+    const room = RoomSession.create({
+      code: 'K7QM',
+      gameId: 'spades',
+      hostId: 'p0',
+      hostName: 'Ada',
+    })
+    room.handle('p0', { type: 'hello', name: 'Ada' }, 0)
+    room.handle('p0', { type: 'start' }, 0)
+    const out = room.handle('p9', { type: 'hello', name: 'Bea' }, 1)
+    const joined = out.to.find((m) => m.msg.type === 'joined')
+    expect(joined?.msg.type).toBe('joined')
+    if (joined?.msg.type === 'joined') expect(joined.msg.seat).toBe(2)
+    expect(room.debugLobby().chairs[2]?.name).toBe('Bea')
+    expect(room.debugBundle()?.state.players[2].isHuman).toBe(true)
+    expect(room.debugLobby().chairs[0]?.playerId).toBe('p0')
+  })
+
+  it('does not let a late stranger take a seated human chair', () => {
+    const room = RoomSession.create({
+      code: 'K7QM',
+      gameId: 'hearts',
+      hostId: 'p0',
+      hostName: 'Ada',
+    })
+    room.handle('p0', { type: 'hello', name: 'Ada' }, 0)
+    room.handle('p1', { type: 'hello', name: 'Bea' }, 0)
+    room.handle('p2', { type: 'hello', name: 'Cam' }, 0)
+    room.handle('p3', { type: 'hello', name: 'Dee' }, 0)
+    room.handle('p0', { type: 'start' }, 0)
+    const out = room.handle('p9', { type: 'hello', name: 'Eve' }, 1)
+    const joined = out.to.find((m) => m.msg.type === 'joined')
+    expect(joined?.msg.type).toBe('joined')
+    if (joined?.msg.type === 'joined') expect(joined.msg.seat).toBeNull()
+    expect(room.debugLobby().chairs[0]?.playerId).toBe('p0')
+    expect(room.debugLobby().chairs[1]?.playerId).toBe('p1')
+    expect(room.debugLobby().waiters?.[0]?.name).toBe('Eve')
+  })
+
   it('rejects unknown token after the match has started', () => {
     const room = RoomSession.create({
       code: 'K7QM',
@@ -254,10 +294,8 @@ describe('RoomSession', () => {
     room.handle('p0', { type: 'vote_fill_ai', approve: true }, 0)
     room.handle('p1', { type: 'vote_fill_ai', approve: true }, 0)
     room.handle('p0', { type: 'start' }, 0)
-    const actor =
-      room.debugBundle()?.gameId === 'spades' && room.debugBundle()?.state.whoseTurn === 1
-        ? 'p0'
-        : 'p1'
+    const turn = room.debugBundle()?.state.whoseTurn
+    const actor = turn === 0 ? 'p1' : 'p0'
     const action = {
       type: 'game_action' as const,
       action: { type: 'submit_bid' as const, bid: 3 },

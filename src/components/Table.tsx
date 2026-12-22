@@ -123,6 +123,7 @@ interface Props {
   hostAway?: boolean
   /** Server `error` while the table is mounted (illegal play, not your turn). */
   onlineWarning?: string | null
+  onCoachOpenChange?: (open: boolean) => void
 }
 
 type FlightKind = 'pass' | 'pass-out' | 'pass-in' | 'play-in' | 'play-ai'
@@ -177,6 +178,7 @@ export function Table({
   hostName = 'the host',
   hostAway = false,
   onlineWarning = null,
+  onCoachOpenChange,
 }: Props) {
   const [showLast, setShowLast] = useState(false)
   const [showScores, setShowScores] = useState(false)
@@ -1021,6 +1023,8 @@ export function Table({
         'table-screen',
         'table-screen--hearts',
         passFocus ? 'table-screen--passing' : '',
+        online && passFocus ? 'table-screen--online-pass' : '',
+        coachOpen ? 'table-screen--coach' : '',
         drama === 'hearts' ? 'table-screen--drama-hearts' : '',
         drama === 'queen' ? 'table-screen--drama-queen' : '',
         yourTurn ? 'table-screen--your-turn' : '',
@@ -1288,6 +1292,7 @@ export function Table({
           onDone={() => setCoachOpen(false)}
           tips={gameCoachTips('hearts', pp, { heartsPassCount: state.rules.passCount })}
           gameId="hearts"
+          onOpenChange={onCoachOpenChange}
         />
       )}
 

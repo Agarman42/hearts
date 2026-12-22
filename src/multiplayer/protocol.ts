@@ -59,6 +59,8 @@ export type ClientMessage =
   | { type: 'set_name'; seat: Seat; name: string }
   | { type: 'vote_fill_ai'; approve: boolean }
   | { type: 'vote_replace_ai'; approve: boolean }
+  | { type: 'set_ready'; ready: boolean }
+  | { type: 'hold_clock'; hold: boolean }
   | { type: 'start' }
   | { type: 'game_action'; action: GameAction; clientSeq: number }
   | { type: 'rematch' }
@@ -106,6 +108,8 @@ export interface LobbyOccupant {
   playerId: string
   name: string
   connected: boolean
+  /** Guest ready signal. Missing means not ready. The host can still deal. */
+  ready?: boolean
 }
 
 export interface PendingSwap {
@@ -123,6 +127,8 @@ export interface LobbyState {
   pendingSwap: PendingSwap | null
   /** Host/anyone-reserved AI names for empty chairs — survive seat rotates. */
   fillNames: Partial<Record<Seat, string>>
+  /** Late friends waiting for a computer chair or the next hand. Older clients ignore this. */
+  waiters?: { playerId: string; name: string }[]
   aiDifficulty: 'easy' | 'medium' | 'hard'
   rules: RoomRulesSnapshot
   /**

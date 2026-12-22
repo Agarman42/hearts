@@ -49,7 +49,9 @@ import {
 } from '../games/euchre/engine'
 import { applyGameAction } from './apply'
 import { canStart, createLobby, normalizeTurnClock, reduceLobby } from './lobby'
+import { lateJoinSeat } from './seats'
 import { projectForSeat } from './project'
+import { cleanDisplayName } from '../displayName'
 import type {
   ClientMessage,
   ErrorCode,
@@ -101,6 +103,9 @@ export type RoomSessionJSON = {
   closed?: boolean
   /** When the current human obligation started. Missing on older rooms. */
   turnWait?: { key: string; since: number } | null
+  waiters?: Record<string, string>
+  clockHolds?: string[]
+  clockHoldSince?: number | null
 }
 
 const LOBBY_GRACE_MS = SEAT_HOLD_MS
@@ -272,6 +277,9 @@ export class RoomSession {
   private closed = false
   private turnWait: { key: string; since: number } | null = null
   private clockNote: string | null = null
+  private waiters = new Map<string, string>()
+  private clockHolds = new Set<string>()
+  private clockHoldSince: number | null = null
 
   private constructor(lobby: LobbyState) {
     this.lobby = lobby
@@ -306,6 +314,9 @@ export class RoomSession {
     room.idleSince = data.idleSince ?? null
     room.closed = data.closed ?? false
     room.turnWait = data.turnWait ?? null
+    room.waiters = mapFromRecord(data.waiters ?? {})
+    room.clockHolds = new Set(data.clockHolds ?? [])
+    room.clockHoldSince = data.clockHoldSince ?? null
     return room
   }
 
@@ -326,6 +337,9 @@ export class RoomSession {
       idleSince: this.idleSince,
       closed: this.closed,
       turnWait: this.turnWait,
+      waiters: recordFromMap(this.waiters),
+      clockHolds: [...this.clockHolds],
+      clockHoldSince: this.clockHoldSince,
     }
   }
 
@@ -408,6 +422,12 @@ export class RoomSession {
     if (msg.type === 'rematch') {
       return this.handleRematch(playerId, now)
     }
+    if (msg.type === 'hold_clock') {
+      return this.handleHoldClock(playerId, msg, now)
+    }
+    if (msg.type === 'sit' && this.bundle != null) {
+      return this.handleLateSit(playerId, msg, now)
+    }
     return this.handleLobbyAction(playerId, msg)
   }
 
@@ -440,6 +460,7 @@ export class RoomSession {
       }
       if (this.bundle.state.phase === 'hand_result' && !this.bundle.state.matchComplete) {
         this.bundle = { gameId: 'spades', state: nextSpadesHand(this.bundle.state) }
+        this.seatWaiters()
         this.seq += 1
         this.pendingDelay = null
         return this.snapshotsWithAiDelay(now)
@@ -454,7 +475,9 @@ export class RoomSession {
         return this.snapshotsWithAiDelay(now)
       }
       if (this.bundle.state.phase === 'hand_result' && !this.bundle.state.matchComplete) {
-        this.bundle = { gameId: 'hearts', state: fillAiPassSelections(nextHeartsHand(this.bundle.state)) }
+        this.bundle = { gameId: 'hearts', state: nextHeartsHand(this.bundle.state) }
+        this.seatWaiters()
+        this.bundle = { gameId: 'hearts', state: fillAiPassSelections(this.bundle.state) }
         this.seq += 1
         this.pendingDelay = null
         return this.snapshotsWithAiDelay(now)
@@ -489,6 +512,7 @@ export class RoomSession {
       }
       if (s.phase === 'hand_result' && !s.matchComplete) {
         this.bundle = { gameId: 'euchre', state: nextEuchreHand(s) }
+        this.seatWaiters()
         this.seq += 1
         this.pendingDelay = null
         return this.snapshotsWithAiDelay(now)
@@ -594,7 +618,7 @@ export class RoomSession {
       return this.helloKnown(playerId, msg, now)
     }
     if (this.bundle != null) {
-      return this.err(playerId, 'unknown_token', 'Unknown token.')
+      return this.helloLate(playerId, msg, now)
     }
     return this.helloNew(playerId, msg)
   }
@@ -613,6 +637,115 @@ export class RoomSession {
     return {
       to: [{ playerId, msg: joined }, ...this.broadcastLobby().to],
     }
+  }
+
+  private helloLate(
+    playerId: string,
+    msg: Extract<ClientMessage, { type: 'hello' }>,
+    now: number,
+  ): Outbox {
+    const token = newPlayerToken()
+    this.tokens.set(playerId, token)
+    this.disconnectedAt.delete(playerId)
+    const name = cleanDisplayName(msg.name)
+    const seat = lateJoinSeat(this.lobby.chairs, this.lobby.gameId)
+    if (seat != null && this.lobby.chairs[seat] == null) {
+      this.claimComputerSeat(playerId, name, seat)
+      this.seq += 1
+      const joined: ServerMessage = { type: 'joined', token, playerId, seat }
+      const snaps = this.snapshotsWithAiDelay(now)
+      return { ...snaps, to: [{ playerId, msg: joined }, ...this.broadcastLobby().to, ...snaps.to] }
+    }
+    this.waiters.set(playerId, name)
+    this.syncWaiters()
+    const joined: ServerMessage = { type: 'joined', token, playerId, seat: null }
+    return this.withWake(
+      { to: [{ playerId, msg: joined }, ...this.broadcastLobby().to] },
+      now,
+    )
+  }
+
+  private handleLateSit(
+    playerId: string,
+    msg: Extract<ClientMessage, { type: 'sit' }>,
+    now: number,
+  ): Outbox {
+    if (!this.waiters.has(playerId) && seatOf(this.lobby.chairs, playerId) == null) {
+      return this.err(playerId, 'not_in_lobby', 'Not waiting at this table.', this.seq)
+    }
+    if (seatOf(this.lobby.chairs, playerId) != null) {
+      return this.err(playerId, 'illegal', 'You already have a seat.', this.seq)
+    }
+    const target = msg.seat
+    if (this.lobby.chairs[target] != null) {
+      return this.err(playerId, 'seat_taken', 'That chair is taken.', this.seq)
+    }
+    const name = this.waiters.get(playerId) ?? 'Player'
+    this.claimComputerSeat(playerId, name, target)
+    this.seq += 1
+    const snaps = this.snapshotsWithAiDelay(now)
+    return { ...snaps, to: [...this.broadcastLobby().to, ...snaps.to] }
+  }
+
+  private claimComputerSeat(playerId: string, name: string, seat: Seat): void {
+    this.waiters.delete(playerId)
+    const chairs = { ...this.lobby.chairs, [seat]: { playerId, name, connected: true, ready: true } }
+    this.lobby = { ...this.lobby, chairs }
+    this.syncWaiters()
+    if (!this.bundle) return
+    this.bundle = {
+      ...this.bundle,
+      state: patchIdentities(this.bundle.state, this.lobby, this.spectators),
+    } as GameBundle
+    if (this.bundle.gameId === 'hearts' && this.bundle.state.phase === 'passing') {
+      const passSelections = { ...this.bundle.state.passSelections }
+      delete passSelections[seat]
+      const players = { ...this.bundle.state.players }
+      players[seat] = { ...players[seat], selectedPass: [], isHuman: true }
+      this.bundle = {
+        gameId: 'hearts',
+        state: { ...this.bundle.state, passSelections, players },
+      }
+    }
+  }
+
+  private seatWaiters(): void {
+    if (this.waiters.size === 0) return
+    for (const [playerId, name] of [...this.waiters.entries()]) {
+      const seat = lateJoinSeat(this.lobby.chairs, this.lobby.gameId)
+      if (seat == null || this.lobby.chairs[seat] != null) break
+      this.claimComputerSeat(playerId, name, seat)
+    }
+  }
+
+  private syncWaiters(): void {
+    const waiters = [...this.waiters.entries()].map(([playerId, name]) => ({ playerId, name }))
+    this.lobby = { ...this.lobby, waiters }
+  }
+
+  private handleHoldClock(
+    playerId: string,
+    msg: Extract<ClientMessage, { type: 'hold_clock' }>,
+    now: number,
+  ): Outbox {
+    if (seatOf(this.lobby.chairs, playerId) == null) return { to: [] }
+    if (msg.hold) {
+      if (this.clockHolds.has(playerId)) return { to: [] }
+      if (this.clockHolds.size === 0) this.clockHoldSince = now
+      this.clockHolds.add(playerId)
+    } else {
+      if (!this.clockHolds.has(playerId)) return { to: [] }
+      this.clockHolds.delete(playerId)
+      if (this.clockHolds.size === 0 && this.clockHoldSince != null && this.turnWait) {
+        this.turnWait = {
+          ...this.turnWait,
+          since: this.turnWait.since + (now - this.clockHoldSince),
+        }
+        this.clockHoldSince = null
+      }
+    }
+    if (!this.bundle) return { to: [] }
+    return this.withWake({ to: this.snapshotMessages() }, now)
   }
 
   private helloKnown(
@@ -755,6 +888,7 @@ export class RoomSession {
 
   private handleLobbyAction(playerId: string, msg: ClientMessage): Outbox {
     if (this.bundle != null) {
+      if (msg.type === 'sit') return this.handleLateSit(playerId, msg, Date.now())
       return this.err(playerId, 'not_in_lobby', 'Match already started.', this.seq)
     }
     const result = reduceLobby(this.lobby, msg, playerId)
@@ -847,6 +981,7 @@ export class RoomSession {
   }
 
   private broadcastLobby(): Outbox {
+    this.syncWaiters()
     const lobbyMsg: ServerMessage = { type: 'lobby', lobby: this.lobby }
     return {
       to: this.connectedIds().map((playerId) => ({ playerId, msg: lobbyMsg })),
@@ -919,9 +1054,12 @@ export class RoomSession {
       return this.err(playerId, 'illegal', 'Rematch is only available after the match ends.')
     }
     this.bundle = startBundle(this.lobby, this.spectators)
+    this.seatWaiters()
     this.seq += 1
     this.lastClientSeq.clear()
     this.clearPause()
+    this.clockHolds.clear()
+    this.clockHoldSince = null
     this.lobby = { ...this.lobby, phase: 'starting', fillAiVotes: {}, pendingSwap: null }
     return this.snapshotsWithAiDelay(now)
   }
@@ -1194,10 +1332,15 @@ export class RoomSession {
   private turnClockDeadline(): number | null {
     const limit = turnClockMs(this.lobby.turnClock)
     if (limit == null || !this.turnWait) return null
+    if (this.clockHoldSince != null) {
+      const remaining = Math.max(0, this.turnWait.since + limit - this.clockHoldSince)
+      return Date.now() + remaining
+    }
     return this.turnWait.since + limit
   }
 
   private takeClockPlay(now: number): Outbox | null {
+    if (this.clockHolds.size > 0) return null
     const waiting = this.humanWait()
     const limit = turnClockMs(this.lobby.turnClock)
     if (!waiting || limit == null || !this.turnWait || this.turnWait.key !== waiting.key) return null

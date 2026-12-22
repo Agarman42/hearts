@@ -2,12 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { canStart, createLobby, lobbyRosterLine, reduceLobby } from './lobby'
 
 describe('lobby', () => {
-  it('seats creator South and first joiner West', () => {
-    const l = createLobby({ code: 'K7QM', gameId: 'spades', hostId: 'p0', hostName: 'Ada' })
+  it('seats creator South and first Hearts joiner West', () => {
+    const l = createLobby({ code: 'K7QM', gameId: 'hearts', hostId: 'p0', hostName: 'Ada' })
     expect(l.chairs[0]?.playerId).toBe('p0')
     const r = reduceLobby(l, { type: 'hello', name: 'Ben' }, 'p1')
     expect(r.state.chairs[1]?.playerId).toBe('p1')
     expect(r.state.chairs[2]).toBeNull()
+  })
+
+  it('seats the first Spades or Euchre friend across as partner', () => {
+    for (const gameId of ['spades', 'euchre'] as const) {
+      const l = createLobby({ code: 'K7QM', gameId, hostId: 'p0', hostName: 'Ada' })
+      const r = reduceLobby(l, { type: 'hello', name: 'Bea' }, 'p1')
+      expect(r.state.chairs[2]?.playerId).toBe('p1')
+      expect(r.state.chairs[1]).toBeNull()
+    }
   })
 
   it('resets fill-AI votes when someone sits', () => {
@@ -51,12 +60,12 @@ describe('lobby', () => {
     let l = createLobby({ code: 'K7QM', gameId: 'euchre', hostId: 'p0', hostName: 'Scott' })
     l = reduceLobby(l, { type: 'hello', name: 'Scott' }, 'p1').state
     expect(l.chairs[0]?.name).toBe('Scott')
-    expect(l.chairs[1]?.name).toBe('Scott 2')
+    expect(l.chairs[2]?.name).toBe('Scott 2')
     const kept = reduceLobby(l, { type: 'set_name', seat: 0, name: 'Scott' }, 'p0')
     expect(kept.state.chairs[0]?.name).toBe('Scott')
     const clash = reduceLobby(l, { type: 'set_name', seat: 0, name: 'Scott 2' }, 'p0')
     expect(clash.state.chairs[0]?.name).toBe('Scott 3')
-    expect(clash.state.chairs[1]?.name).toBe('Scott 2')
+    expect(clash.state.chairs[2]?.name).toBe('Scott 2')
   })
 
   it('says who is here and that a full table has no open seats', () => {
@@ -88,6 +97,7 @@ describe('lobby', () => {
   it('set_name on an empty chair after rotate stores a fill name', () => {
     let l = createLobby({ code: 'K7QM', gameId: 'euchre', hostId: 'p0', hostName: 'Scott' })
     l = reduceLobby(l, { type: 'hello', name: 'Scott' }, 'p1').state
+    l = reduceLobby(l, { type: 'sit', seat: 1 }, 'p1').state
     l = reduceLobby(l, { type: 'sit_relative', vsSeat: 1, relation: 'partner' }, 'p0').state
     expect(l.chairs[3]?.playerId).toBe('p0')
     const right = ((l.chairs[3] ? 3 : 0) + 3) % 4 // visual right of host at 3 is engine 2
@@ -100,6 +110,8 @@ describe('lobby', () => {
   it('sit_relative partner claims the across chair', () => {
     let l = createLobby({ code: 'K7QM', gameId: 'spades', hostId: 'p0', hostName: 'Ada' })
     l = reduceLobby(l, { type: 'hello', name: 'Ben' }, 'p1').state
+    expect(l.chairs[2]?.playerId).toBe('p1')
+    l = reduceLobby(l, { type: 'sit', seat: 1 }, 'p1').state
     l = reduceLobby(l, { type: 'sit_relative', vsSeat: 0, relation: 'partner' }, 'p1').state
     expect(l.chairs[2]?.playerId).toBe('p1')
     expect(l.chairs[1]).toBeNull()
@@ -108,7 +120,7 @@ describe('lobby', () => {
   it('swap_request + accept exchanges two humans', () => {
     let l = createLobby({ code: 'K7QM', gameId: 'spades', hostId: 'p0', hostName: 'Ada' })
     l = reduceLobby(l, { type: 'hello', name: 'Ben' }, 'p1').state
-    l = reduceLobby(l, { type: 'sit', seat: 2 }, 'p1').state
+    expect(l.chairs[2]?.playerId).toBe('p1')
     l = reduceLobby(l, { type: 'hello', name: 'Cam' }, 'p2').state
     l = reduceLobby(l, { type: 'hello', name: 'Dee' }, 'p3').state
     expect(l.chairs[0]?.playerId).toBe('p0')
@@ -151,6 +163,15 @@ describe('lobby', () => {
     const sit = reduceLobby(l, { type: 'sit', seat: 2 }, 'p1')
     expect(sit.error?.code).toMatch(/not_in_lobby|cannot_start/)
     expect(sit.state.chairs).toEqual(before)
-    expect(sit.state.chairs[1]?.playerId).toBe('p1')
+    expect(sit.state.chairs[2]?.playerId).toBe('p1')
+  })
+
+  it('lets a guest mark ready without blocking the host deal', () => {
+    let l = createLobby({ code: 'K7QM', gameId: 'spades', hostId: 'p0', hostName: 'Ada' })
+    l = reduceLobby(l, { type: 'hello', name: 'Bea' }, 'p1').state
+    expect(canStart(l, 'p0')).toBe(true)
+    l = reduceLobby(l, { type: 'set_ready', ready: true }, 'p1').state
+    expect(l.chairs[2]?.ready).toBe(true)
+    expect(canStart(l, 'p0')).toBe(true)
   })
 })
