@@ -1114,6 +1114,43 @@
   }
 }
 
+/* A short center cannot hold two pick rows and a Nil row. Wrap Nil and Lock in
+   onto the last pick line so every control stays inside the table. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .spades-bid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .spades-bid__controls,
+  .spades-bid__picker,
+  .spades-bid__specials,
+  .spades-bid__prepeek {
+    display: contents;
+  }
+
+  .spades-bid__pick {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .spades-bid__nil,
+  .spades-bid__confirm.btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 64px;
+    min-height: 44px;
+    height: 44px;
+    padding: 4px 8px;
+  }
+}
+
 /* 320px-tall landscape has no spare row under two pick lines plus Nil. */
 @media (max-height: 360px) {
   .spades-bid {

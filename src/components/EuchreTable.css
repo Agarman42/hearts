@@ -251,7 +251,11 @@
   box-sizing: border-box;
 }
 
-.table-hand--euchre-rail .hand,
+.table-hand--euchre-rail .hand {
+  overflow: visible;
+  transform: none;
+}
+
 .table-hand--euchre-rail .hand__fan {
   overflow: hidden;
   transform: none;
@@ -527,7 +531,7 @@
 .table-screen--euchre-bid .table-hand .hand {
   min-height: 0;
   /* Holds the rotated end cards inside the row, clear of the update bar. */
-  padding-bottom: 8px;
+  padding-bottom: 4px;
 }
 
 @media (max-width: 390px) {
@@ -585,8 +589,8 @@
   .table-screen--euchre-bid .table-hand {
     min-height: 0;
     max-height: none;
-    overflow: visible;
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    overflow: hidden;
+    padding-bottom: 2px;
   }
 
   .table-screen--euchre-bid .euchre-table-stage {
@@ -649,4 +653,29 @@
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* A short table still shows Scott, the kitty, and the bid buttons. */
+@container table-grid (max-height: 148px) {
+  .table-screen--euchre-bid .table-grid {
+    gap: 2px;
+    padding: 2px;
+    align-content: start;
+  }
+
+  .table-screen--euchre-bid .table-grid__north {
+    max-height: 28px;
+    overflow: hidden;
+    padding-top: 0;
+  }
+
+  .table-screen--euchre-bid .table-grid__center {
+    gap: 2px;
+    padding: 0;
+  }
+
+  .table-screen--euchre-bid .euchre-trump {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
 }

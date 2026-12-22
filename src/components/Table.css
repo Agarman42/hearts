@@ -9,7 +9,7 @@
   height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* Readable floor, luxury cap, and a height share so a short table keeps its seats. */
+  /* Play keeps a taller fan. Bid sheets take the leftover table height. */
   grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(100px, min(184px, 32dvh)) auto;
   grid-template-areas:
     'header'
@@ -110,6 +110,16 @@
   display: none;
 }
 
+/* A bid, pass, or discard sheet needs the table. The fan stays readable
+   without taking a third of a short phone. */
+.table-screen--bidding,
+.table-screen--passing,
+.table-screen--euchre-bid,
+.table-screen--euchre-loner,
+.table-screen--euchre-discard {
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(96px, min(136px, 20dvh)) auto;
+}
+
 /* Wide landscape keeps the update in a side column instead of a fixed corner. */
 @media (orientation: landscape) and (min-width: 800px) {
   .table-screen {
@@ -121,6 +131,14 @@
       'notice table'
       'notice you'
       'notice hand';
+  }
+
+  .table-screen--bidding,
+  .table-screen--passing,
+  .table-screen--euchre-bid,
+  .table-screen--euchre-loner,
+  .table-screen--euchre-discard {
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(96px, min(136px, 20dvh));
   }
 
   .table-notice {
@@ -152,6 +170,31 @@
   max-height: 112px;
   overflow: hidden;
   box-sizing: border-box;
+}
+
+/* A 320px-tall table cannot stack a bid sheet, a readable hand, and the update
+   bar. The bar shares the header row, and the title yields that width. */
+@media (orientation: landscape) and (max-height: 360px) {
+  .table-screen:has(.pwa-tip--update) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'header notice'
+      'strip strip'
+      'table table'
+      'you you'
+      'hand hand';
+  }
+
+  .table-screen:has(.pwa-tip--update) .table-notice {
+    align-self: center;
+    width: max-content;
+    max-width: 46vw;
+  }
+
+  .table-screen:has(.pwa-tip--update) .table-top__title,
+  .table-screen:has(.pwa-tip--update) .table-top__suit {
+    display: none;
+  }
 }
 
 /* Short landscape: the strip row collides with the lead line, so it stays off.
@@ -2037,7 +2080,7 @@ html[data-reduce-motion='true'] .drama-flash {
     align-items: flex-start;
     justify-content: flex-start;
     padding-top: 1px;
-    padding-bottom: 0;
+    padding-bottom: 6px;
   }
 }
 

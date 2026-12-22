@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { Card } from '../core/types'
-import { layoutHandFan, type HandFanSize } from '../handFan'
+import { handFanTiltRad, layoutHandFan, type HandFanSize } from '../handFan'
 import { nextHandCardId, type HandMoveKey } from '../handKeys'
 import {
   HAND_TAP_SLOP_PX,
@@ -113,12 +113,12 @@ export function Hand({
       }
       const room = slot > pad + handPad ? slot - pad - handPad : 0
       // A tall face also grows an arch. Leave that room so the fan stays in the row.
-      // The last 8px keeps the rotated fan inside the row, clear of the bar.
+      // The last 12px keeps the rotated fan inside the row, clear of the bar.
       const maxCardH =
-        room > 8
+        room > 12
           ? room >= 126
             ? Math.max(52, room - 46)
-            : Math.max(36, Math.min(79, room - 8))
+            : Math.max(36, Math.min(79, room - 12))
           : undefined
       if (el.clientWidth < 8) return
       const next = layoutHandFan(
@@ -163,7 +163,14 @@ export function Hand({
 
   const archPx = layout.cardH < 80 || n <= 1 ? 0 : Math.min(22, 8 + n * 0.9)
   const maxRotate = Math.min(12, 5 + n * 0.45)
-  const fanHeight = layout.cardH + (layout.cardH < 80 ? 0 : 16) + archPx
+  const tilt = handFanTiltRad(n)
+  // End cards rotate around the bottom edge, so the axis box grows past cardH.
+  const tiltSlack =
+    n <= 1
+      ? 0
+      : Math.ceil((layout.cardW / 2) * Math.sin(tilt) + layout.cardH * (1 - Math.cos(tilt)))
+  const pickSlack = 12
+  const fanHeight = layout.cardH + tiltSlack + pickSlack + (layout.cardH < 80 ? 0 : 16) + archPx
 
   const isPlayable = useCallback(
     (card: Card) => {
