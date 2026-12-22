@@ -612,6 +612,29 @@
   z-index: 50;
 }
 
+@media (max-width: 799px) {
+  .table-screen--coach.table-screen--euchre-bid .table-grid__center {
+    padding-bottom: 0;
+    gap: 0.2rem;
+  }
+
+  .table-screen--coach.table-screen--euchre-bid .euchre-trump {
+    gap: 0.25rem;
+    padding: 0.35rem 0.6rem 0.4rem;
+  }
+
+  .table-screen--coach.table-screen--euchre-bid .euchre-trump__actions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+
+  .table-screen--coach.table-screen--euchre-bid .euchre-trump__actions .btn {
+    flex: 1;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
+
 .table-screen--euchre-bid .euchre-table-stage {
   margin: 0 auto;
   padding-top: 8px;
@@ -936,3 +959,4 @@
     display: none;
   }
 }
+

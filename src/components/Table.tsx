@@ -1047,6 +1047,15 @@ export function Table({
         compact
         lastTrickPip={Boolean(state.lastTrick)}
       />
+      {coachOpen && (
+        <CoachTips
+          open={coachOpen}
+          onDone={() => setCoachOpen(false)}
+          tips={gameCoachTips('hearts', pp, { heartsPassCount: state.rules.passCount })}
+          gameId="hearts"
+          onOpenChange={onCoachOpenChange}
+        />
+      )}
       <MatchStrip
         nowrap
         kicker={`Hand ${state.handNumber || 1}`}
@@ -1105,6 +1114,7 @@ export function Table({
         </div>
 
         <div className="table-grid__center">
+          {online && passFocus ? null : (
           <TrickArea
             plays={toScreenPlays(trickPlays)}
             playerNames={screenPlayerNames}
@@ -1117,6 +1127,43 @@ export function Table({
               state.whoseTurn != null ? state.players[state.whoseTurn].name : undefined
             }
           />
+          )}
+          {online &&
+            passFocus &&
+            ((state.phase === 'passing' && !hasConfirmedPass) ||
+              (state.phase === 'receiving' && receiveYourTurn)) &&
+            !showMenu &&
+            !showScores && (
+            <div className="pass-stage pass-stage--online">
+              <PassTray
+                selected={
+                  state.phase === 'receiving' ? state.receivedCards : viewer.selectedPass
+                }
+                passCount={state.rules.passCount}
+                direction={state.passDirection}
+                handNumber={state.handNumber}
+                receiving={state.phase === 'receiving'}
+                receivedFromName={receivedFromName}
+                activePlayerName={
+                  state.whoseTurn != null ? state.players[state.whoseTurn].name : undefined
+                }
+                online={online}
+                canInteract={passYourTurn || receiveYourTurn}
+                onConfirm={
+                  state.phase === 'receiving' ? emitAcceptReceived : handleConfirmPass
+                }
+                onRemove={
+                  state.phase === 'passing' && passYourTurn ? emitCard : undefined
+                }
+                nextSlotIndex={
+                  state.phase === 'passing' &&
+                  viewer.selectedPass.length < state.rules.passCount
+                    ? viewer.selectedPass.length
+                    : undefined
+                }
+              />
+            </div>
+          )}
         </div>
 
         <div className="table-grid__east">
@@ -1194,8 +1241,9 @@ export function Table({
         </div>
       </div>
 
-      {((state.phase === 'passing' && (!online || !hasConfirmedPass)) ||
-        (state.phase === 'receiving' && (!online || receiveYourTurn))) &&
+      {!online &&
+        ((state.phase === 'passing' && !hasConfirmedPass) ||
+        (state.phase === 'receiving' && receiveYourTurn)) &&
         !showMenu &&
         !showScores && (
         <div className="pass-stage">
@@ -1285,16 +1333,6 @@ export function Table({
           onDone={() => finishBatchFlight(f.card.id)}
         />
       ))}
-
-      {coachOpen && (
-        <CoachTips
-          open={coachOpen}
-          onDone={() => setCoachOpen(false)}
-          tips={gameCoachTips('hearts', pp, { heartsPassCount: state.rules.passCount })}
-          gameId="hearts"
-          onOpenChange={onCoachOpenChange}
-        />
-      )}
 
       {/* Full-screen purple/rose flash + center banner — hard to miss on mobile */}
       {drama === 'queen' && (

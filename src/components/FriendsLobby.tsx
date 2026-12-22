@@ -20,6 +20,7 @@ import { ensureTurnNotifications, useYourTurnNudge } from '../hooks/useYourTurnN
 import type { GameSpeed } from '../prefs'
 import { tableErrorModel } from '../tableError'
 import { ConnectionBanner, TurnClockBanner } from './ConnectionBanner'
+import { AppVersionStamp } from './AppVersionStamp'
 import { TableError } from './TableError'
 import { EuchreTable } from './EuchreTable'
 import { SpadesTable } from './SpadesTable'
@@ -669,6 +670,7 @@ export function FriendsLobby({
         <main className="friends-lobby__stage">
           <div className="friends-lobby__starting" role="status">
             <p className="friends-lobby__kicker">{meta.title}</p>
+            <AppVersionStamp />
             <h1 className="friends-lobby__title">This hand already started</h1>
             <p className="friends-lobby__sub">
               {openSeats.length > 0
@@ -724,6 +726,7 @@ export function FriendsLobby({
           <div className="friends-lobby__brand">
             <p className="friends-lobby__kicker">Friends table</p>
             <h1 className="friends-lobby__title">{meta.title}</h1>
+            <AppVersionStamp />
           </div>
           {onSettings && (
             <button type="button" className="friends-lobby__gear" onClick={onSettings}>

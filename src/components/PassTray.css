@@ -67,6 +67,28 @@
   width: 100%;
 }
 
+.table-screen--online-pass .pass-ui {
+  gap: 8px;
+}
+
+.table-screen--online-pass .pass-ui__banner {
+  min-width: 0;
+  width: min(220px, 100%);
+  padding: 8px 14px;
+  font-size: 15px;
+}
+
+.table-screen--online-pass .pass-ui__slot {
+  width: clamp(64px, 16vw, 96px);
+  height: clamp(90px, 22vw, 132px);
+}
+
+@media (min-width: 800px) {
+  .table-screen--online-pass .pass-ui__arrows {
+    display: none;
+  }
+}
+
 .pass-ui__slot {
   width: clamp(100px, 28vw, 136px);
   height: clamp(140px, 39vw, 192px);

@@ -916,10 +916,21 @@
   opacity: 0.5;
 }
 
-/* Online pass keeps the other people on the felt. Lift the pass tray so
-   Pass Left stays off the south player bar. */
-.table-screen--online-pass .pass-stage {
-  top: 33%;
+/* Online pass keeps the other people on the felt. The tray sits in the
+   center hole so it stays off the north seat and the south bar. */
+.table-screen--online-pass .table-grid__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.table-screen--online-pass .pass-stage--online {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 100%;
+  z-index: 6;
 }
 
 .table-screen--online-pass .table-grid__south {
@@ -1797,10 +1808,6 @@ html[data-reduce-motion='true'] .drama-flash {
 
   .drama-banner__title {
     font-size: 14px;
-  }
-
-  .table-screen--online-pass .pass-stage {
-    top: 34%;
   }
 
   .pass-stage {

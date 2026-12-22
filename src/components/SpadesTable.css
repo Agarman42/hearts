@@ -437,6 +437,20 @@
   color: #e9d5ff;
 }
 
+.table-screen--spades.table-screen--bidding .table-grid__center {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+}
+
+.table-screen--spades .table-grid__center > .spades-bid-track {
+  align-self: end;
+  margin-top: auto;
+  margin-bottom: 4px;
+}
+
 .spades-bid-track {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

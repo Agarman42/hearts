@@ -1,3 +1,5 @@
+import { AppVersionStamp } from './AppVersionStamp'
+
 interface Props {
   gameLabel: string
   gameIcon?: string
@@ -59,6 +61,7 @@ export function TableHeader({
             {metaExtra ? ` · ${metaExtra}` : ''}
           </div>
         )}
+        <AppVersionStamp />
       </div>
       <div className="table-top__actions">
         <button

@@ -963,6 +963,15 @@ message: humorMode
         compact
         lastTrickPip={Boolean(state.lastTrick)}
       />
+      {coachOpen && (
+        <CoachTips
+          open={coachOpen}
+          onDone={() => setCoachOpen(false)}
+          tips={gameCoachTips('spades', pp)}
+          gameId="spades"
+          onOpenChange={onCoachOpenChange}
+        />
+      )}
       <MatchStrip
         nowrap
         kicker={`Hand ${state.handNumber || 1}`}
@@ -1034,7 +1043,7 @@ message: humorMode
             onDismiss={passAndPlay && drama === 'bids' ? dismissDrama : undefined}
             centered
           />
-          {!humanBidTurn && (
+          {!humanBidTurn && !biddingPhase && (
           <TrickArea
             plays={toScreenPlays(trickPlays)}
             playerNames={screenPlayerNames}
@@ -1095,7 +1104,7 @@ message: humorMode
               })}
             </div>
           )}
-          {statusText && !humanBidTurn && (
+          {statusText && !humanBidTurn && !biddingPhase && (
             <p
               className={[
                 'spades-status',
@@ -1271,15 +1280,6 @@ message: humorMode
           characterId={state.players[state.whoseTurn].characterId}
           onReady={acknowledge}
           mode={passDeviceMode}
-        />
-      )}
-      {coachOpen && (
-        <CoachTips
-          open={coachOpen}
-          onDone={() => setCoachOpen(false)}
-          tips={gameCoachTips('spades', pp)}
-          gameId="spades"
-          onOpenChange={onCoachOpenChange}
         />
       )}
       <SpadesScoreboard

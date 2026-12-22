@@ -935,6 +935,15 @@ export function EuchreTable({
         compact
         lastTrickPip={Boolean(state.lastTrick)}
       />
+      {coachOpen && (
+        <CoachTips
+          open={coachOpen}
+          onDone={() => setCoachOpen(false)}
+          tips={gameCoachTips('euchre', pp)}
+          gameId="euchre"
+          onOpenChange={onCoachOpenChange}
+        />
+      )}
       <MatchStrip
         nowrap
         kicker={`Hand ${state.handNumber || 1}`}
@@ -1321,15 +1330,6 @@ export function EuchreTable({
           playerName={state.players[state.whoseTurn].name}
           onReady={acknowledge}
           mode={passDeviceMode}
-        />
-      )}
-      {coachOpen && (
-        <CoachTips
-          open={coachOpen}
-          onDone={() => setCoachOpen(false)}
-          tips={gameCoachTips('euchre', pp)}
-          gameId="euchre"
-          onOpenChange={onCoachOpenChange}
         />
       )}
       <EuchreScoreboard
