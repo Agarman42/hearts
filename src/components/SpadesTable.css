@@ -986,12 +986,15 @@
   }
 }
 
-@container table-grid (max-height: 460px) {
-  .table-screen--bidding .table-grid__west,
-  .table-screen--bidding .table-grid__east {
-    max-width: 48px;
-  }
+/* Side seats stay wide enough for the full name, and no wider than that. */
+.table-screen--bidding .seat--west,
+.table-screen--bidding .seat--east {
+  width: 52px;
+  min-width: 52px;
+  max-width: 52px;
+}
 
+@container table-grid (max-height: 460px) {
   .table-screen--bidding .table-grid__north {
     max-height: 36px;
     overflow: hidden;
@@ -1083,6 +1086,7 @@
   .spades-bid__picker,
   .spades-bid__specials {
     display: flex;
+    flex-wrap: wrap;
   }
 
   .spades-bid__picker {

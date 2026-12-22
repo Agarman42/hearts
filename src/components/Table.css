@@ -120,17 +120,31 @@
   grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(96px, min(136px, 20dvh)) auto;
 }
 
-/* Wide landscape keeps the update in a side column instead of a fixed corner. */
+.table-screen--euchre-discard {
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(118px, min(136px, 24dvh)) auto;
+}
+
+/* On a short screen the update bar takes the bottom row. Keep the bid fan
+   at a readable floor so the sheet still has the table. */
+@media (max-height: 700px) {
+  .table-screen--bidding:has(.pwa-tip--update),
+  .table-screen--passing:has(.pwa-tip--update) {
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto 100px auto;
+  }
+}
+
+/* Wide landscape keeps the update in the same bottom bar as the other screens. */
 @media (orientation: landscape) and (min-width: 800px) {
   .table-screen {
-    grid-template-columns: 168px minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(100px, min(184px, 32dvh));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(100px, min(184px, 32dvh)) auto;
     grid-template-areas:
-      'notice header'
-      'notice strip'
-      'notice table'
-      'notice you'
-      'notice hand';
+      'header'
+      'strip'
+      'table'
+      'you'
+      'hand'
+      'notice';
   }
 
   .table-screen--bidding,
@@ -138,12 +152,26 @@
   .table-screen--euchre-bid,
   .table-screen--euchre-loner,
   .table-screen--euchre-discard {
-    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(96px, min(136px, 20dvh));
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(118px, min(136px, 24dvh)) auto;
+  }
+
+  .table-screen--bidding,
+  .table-screen--passing,
+  .table-screen--euchre-bid,
+  .table-screen--euchre-loner {
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(96px, min(136px, 20dvh)) auto;
+  }
+
+  @media (max-height: 700px) {
+    .table-screen--bidding:has(.pwa-tip--update),
+    .table-screen--passing:has(.pwa-tip--update) {
+      grid-template-rows: auto auto minmax(min-content, 1fr) auto 100px auto;
+    }
   }
 
   .table-notice {
-    align-self: end;
-    width: 168px;
+    align-self: stretch;
+    width: auto;
   }
 
   /* The You bar was 2px taller than its row and crossed the hand. */
@@ -2081,6 +2109,11 @@ html[data-reduce-motion='true'] .drama-flash {
     justify-content: flex-start;
     padding-top: 1px;
     padding-bottom: 6px;
+  }
+
+  .table-screen:has(.pwa-tip--update).table-screen--euchre-discard .table-hand .hand {
+    padding-top: 16px;
+    padding-bottom: 10px;
   }
 }
 

@@ -587,7 +587,7 @@
   }
 }
 
-@container table-center (max-height: 120px) {
+@container table-center (max-height: 140px) {
   .pass-ui__round {
     display: none;
   }

@@ -449,7 +449,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   gap: 0.35rem;
   align-content: unset;
   padding: 0.15rem 0.2rem 0.2rem;
@@ -485,7 +485,7 @@
   padding-bottom: 0;
   min-height: 0;
   max-height: 100%;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   width: min(360px, 100%);
   max-width: 100%;
   min-width: 0;
@@ -530,7 +530,7 @@
 
 .table-screen--euchre-bid .table-hand .hand {
   min-height: 0;
-  /* Holds the rotated end cards inside the row, clear of the update bar. */
+  /* Room for the Kitty badge above the picked card, and a clear bottom edge. */
   padding-bottom: 4px;
 }
 
@@ -584,6 +584,10 @@
     gap: 0.22rem;
     justify-content: flex-start;
     padding-top: 0.05rem;
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage {
+    flex: 1 1 auto;
   }
 
   .table-screen--euchre-bid .table-hand {
@@ -658,8 +662,8 @@
 /* A short table still shows Scott, the kitty, and the bid buttons. */
 @container table-grid (max-height: 148px) {
   .table-screen--euchre-bid .table-grid {
-    gap: 2px;
-    padding: 2px;
+    gap: 0;
+    padding: 0;
     align-content: start;
   }
 
@@ -670,8 +674,12 @@
   }
 
   .table-screen--euchre-bid .table-grid__center {
-    gap: 2px;
+    gap: 0;
     padding: 0;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage {
+    gap: 0;
   }
 
   .table-screen--euchre-bid .euchre-trump {

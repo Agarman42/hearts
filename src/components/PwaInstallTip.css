@@ -302,16 +302,7 @@
 
 @media (orientation: landscape) and (min-width: 800px) {
   .table-notice .pwa-tip--update {
-    flex-wrap: wrap;
-    width: 168px;
-  }
-
-  .table-notice .pwa-tip--update .pwa-tip__body {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .table-notice .pwa-tip--update .pwa-tip__install {
+    flex-wrap: nowrap;
     width: 100%;
   }
 }

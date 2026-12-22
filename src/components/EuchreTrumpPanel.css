@@ -768,6 +768,19 @@
   }
 }
 
+@container table-grid (max-height: 148px) {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 26px;
+    --card-h: 36px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 26px;
+    height: 36px;
+  }
+}
+
 @container table-grid (max-height: 200px) {
   .seat--west .seat__diff,
   .seat--east .seat__diff,
