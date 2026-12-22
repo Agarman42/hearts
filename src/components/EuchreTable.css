@@ -35,13 +35,13 @@
    * Stage + south are min-content so the Pick up sheet cannot collapse
    * onto the DEALER HUD. The kitty row stays at least as tall as the card.
    */
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(min-content, 1fr);
   grid-template-areas:
     'north north north'
     'west center east';
   align-items: start;
   align-content: start;
-  min-height: 0;
+  min-height: min-content;
   overflow: hidden;
 }
 
@@ -493,7 +493,7 @@
 }
 
 .table-screen--euchre-bid .euchre-table-stage .euchre-trump {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   max-height: 100%;
   overflow: hidden;

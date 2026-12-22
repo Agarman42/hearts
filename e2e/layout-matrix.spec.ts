@@ -296,17 +296,23 @@ async function sample(page: Page) {
           const face = rank ?? (card.classList.contains('card--back') ? card : null)
           if (!face) return false
           const r = face.getBoundingClientRect()
+          const cardBox = card.getBoundingClientRect()
+          if (cardBox.height < 72) return false
           const shown = (bounds: DOMRect) => {
             const ix = Math.min(r.right, bounds.right) - Math.max(r.left, bounds.left)
             const iy = Math.min(r.bottom, bounds.bottom) - Math.max(r.top, bounds.top)
             return ix >= 6 && iy >= 6
           }
-          if (!shown(view)) return false
+          const faceShown = (bounds: DOMRect) => {
+            const iy = Math.min(cardBox.bottom, bounds.bottom) - Math.max(cardBox.top, bounds.top)
+            return iy >= cardBox.height * 0.9
+          }
+          if (!shown(view) || !faceShown(view)) return false
           let node: Element | null = face.parentElement
           while (node) {
             const st = getComputedStyle(node)
             if (st.overflow !== 'visible' || st.overflowX !== 'visible' || st.overflowY !== 'visible') {
-              if (!shown(node.getBoundingClientRect())) return false
+              if (!shown(node.getBoundingClientRect()) || !faceShown(node.getBoundingClientRect())) return false
             }
             node = node.parentElement
           }

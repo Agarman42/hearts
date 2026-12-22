@@ -9,8 +9,8 @@
   height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* 184px fits a 108px face, the fan arch, and a gap above the update bar. */
-  grid-template-rows: auto auto minmax(0, 1fr) auto 184px auto;
+  /* Readable floor, luxury cap, and a height share so a short table keeps its seats. */
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(100px, min(184px, 32dvh)) auto;
   grid-template-areas:
     'header'
     'strip'
@@ -114,7 +114,7 @@
 @media (orientation: landscape) and (min-width: 800px) {
   .table-screen {
     grid-template-columns: 168px minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto minmax(56px, 0.34fr);
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(100px, min(184px, 32dvh));
     grid-template-areas:
       'notice header'
       'notice strip'
@@ -145,13 +145,6 @@
   }
 }
 
-/* A tall wide screen can hold the same 184px hand. A short one keeps the fraction above. */
-@media (orientation: landscape) and (min-width: 800px) and (min-height: 700px) {
-  .table-screen {
-    grid-template-rows: auto auto minmax(0, 1fr) auto 184px;
-  }
-}
-
 /* Play keeps the You row one height so the trick circle does not jump. */
 .table-screen:not(.table-screen--bidding):not(.table-screen--passing):not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .table-you {
   height: 112px;
@@ -159,35 +152,6 @@
   max-height: 112px;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-@media (orientation: landscape) and (max-width: 799px) {
-  .table-screen {
-    grid-template-rows: auto auto minmax(0, 1fr) auto 56px auto;
-  }
-}
-
-/* A 184px hand plus the update bar pushes the bid pad onto the You row.
-   The bar-off hand stays tall so a Euchre face stays at least 108px. */
-@media (max-height: 700px) and (max-width: 799px) {
-  .table-screen:has(.pwa-tip--update).table-screen--bidding,
-  .table-screen:has(.pwa-tip--update).table-screen--passing,
-  .table-screen:has(.pwa-tip--update).table-screen--euchre-bid,
-  .table-screen:has(.pwa-tip--update).table-screen--euchre-loner,
-  .table-screen:has(.pwa-tip--update).table-screen--euchre-discard {
-    grid-template-rows: auto auto minmax(0, 1fr) auto minmax(52px, 72px) auto;
-  }
-}
-
-/* 320px wide, the tall hand covers Nil even before the update bar is up. */
-@media (max-height: 640px) and (max-width: 360px) {
-  .table-screen.table-screen--bidding,
-  .table-screen.table-screen--passing,
-  .table-screen.table-screen--euchre-bid,
-  .table-screen.table-screen--euchre-loner,
-  .table-screen.table-screen--euchre-discard {
-    grid-template-rows: auto auto minmax(0, 1fr) auto minmax(52px, 72px) auto;
-  }
 }
 
 /* Short landscape: the strip row collides with the lead line, so it stays off.
@@ -215,31 +179,7 @@
   }
 }
 
-/* Very short landscape sheets keep a 44px hand so the bid buttons stay hittable. */
-@media (orientation: landscape) and (max-height: 360px) and (max-width: 799px) {
-  .table-screen.table-screen--bidding,
-  .table-screen.table-screen--passing,
-  .table-screen.table-screen--euchre-bid,
-  .table-screen.table-screen--euchre-loner,
-  .table-screen.table-screen--euchre-discard,
-  .table-screen.table-screen--bidding:has(.pwa-tip--update),
-  .table-screen.table-screen--passing:has(.pwa-tip--update),
-  .table-screen.table-screen--euchre-bid:has(.pwa-tip--update),
-  .table-screen.table-screen--euchre-loner:has(.pwa-tip--update),
-  .table-screen.table-screen--euchre-discard:has(.pwa-tip--update) {
-    grid-template-rows: auto auto minmax(0, 1fr) auto 44px auto;
-  }
-}
-
 @media (orientation: landscape) and (max-height: 430px) and (max-width: 799px) {
-  .table-screen.table-screen--bidding,
-  .table-screen.table-screen--passing,
-  .table-screen.table-screen--euchre-bid,
-  .table-screen.table-screen--euchre-loner,
-  .table-screen.table-screen--euchre-discard {
-    grid-template-rows: auto auto minmax(0, 1fr) auto 44px auto;
-  }
-
   /* North's row is what leaves Nil under the You bar once the update notice is up. */
   .table-screen--bidding .table-grid__north,
   .table-screen--passing .table-grid__north {
