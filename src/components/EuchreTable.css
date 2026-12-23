@@ -444,12 +444,15 @@
   flex-shrink: 0;
 }
 
-/* Bid, discard, and loner keep the kitty and the sheet in the center column. */
+/* Bid, discard, and loner keep the kitty and the sheet in the center column.
+   On a tall table the stack sits in the middle of the felt, so the space
+   under Scott matches the space above You. Short tables override this to
+   the top so the sheet still fits. */
 .table-screen--euchre-bid .table-grid__center {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 0.35rem;
   align-content: unset;
   padding: 0.15rem 0.2rem 0.2rem;

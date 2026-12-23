@@ -962,8 +962,10 @@
   }
 }
 
-/* The center slot hides bid chrome before a button leaves the slot. */
-@container table-center (max-height: 400px) {
+/* Hide bid chrome only when the center can no longer hold the full pad.
+   A friends table with the timer still has room for the partner line
+   on a tall phone. Short centers keep the number buttons and Lock in. */
+@container table-center (max-height: 260px) {
   .spades-bid__header,
   .spades-bid__eyebrow,
   .spades-bid__sub,

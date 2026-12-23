@@ -505,6 +505,82 @@ test.describe('layout 0.3.106', () => {
       expect(problems, 'short phone bid is covered or the You bar is hidden').toEqual([])
     })
 
+    test('tall euchre bid centers the kitty and the order sheet', async ({ page }) => {
+      test.setTimeout(180_000)
+      const problems: string[] = []
+      for (const size of [
+        { width: 390, height: 844 },
+        { width: 768, height: 1024 },
+        { width: 1024, height: 1366 },
+      ]) {
+        await page.setViewportSize(size)
+        await openSeeded(page, FIXTURES.euchreRound1Order)
+        await expect(page.locator('.pwa-tip--update'), 'update bar never appeared').toBeVisible()
+        await expect(page.locator('.euchre-table-stage')).toBeVisible()
+        const sample = await page.evaluate(() => {
+          const box = (sel: string) => {
+            const el = document.querySelector(sel)
+            if (!el) return null
+            const r = el.getBoundingClientRect()
+            if (r.width < 1 || r.height < 1) return null
+            return {
+              top: Math.round(r.top),
+              bottom: Math.round(r.bottom),
+              left: Math.round(r.left),
+              right: Math.round(r.right),
+            }
+          }
+          const hit = (
+            a: { top: number; bottom: number; left: number; right: number } | null,
+            b: { top: number; bottom: number; left: number; right: number } | null,
+          ) => {
+            if (!a || !b) return false
+            return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1
+          }
+          const scott = box('.seat--north')
+          const kitty = box('.euchre-kitty')
+          const sheet = box('.euchre-table-stage')
+          const you = box('.table-you .spades-hud')
+          const west = box('.seat--west')
+          const east = box('.seat--east')
+          const felt = scott && you ? you.top - scott.bottom : 0
+          const above = scott && kitty ? kitty.top - scott.bottom : 0
+          const below = sheet && you ? you.top - sheet.bottom : 0
+          return {
+            scott,
+            kitty,
+            sheet,
+            you,
+            west,
+            east,
+            felt,
+            above,
+            below,
+            order: scott && kitty && sheet && you
+              ? scott.bottom <= kitty.top + 1 && kitty.bottom <= sheet.top + 1 && sheet.bottom <= you.top + 1
+              : false,
+            seatHit: hit(kitty, west) || hit(kitty, east) || hit(sheet, west) || hit(sheet, east) || hit(kitty, scott) || hit(sheet, scott),
+          }
+        })
+        if (!sample.scott || !sample.kitty || !sample.sheet || !sample.you) {
+          problems.push(`missing ${size.width}x${size.height} ${JSON.stringify(sample)}`)
+          continue
+        }
+        if (!sample.order) {
+          problems.push(`order broken ${size.width}x${size.height} ${JSON.stringify(sample)}`)
+        }
+        if (sample.seatHit) {
+          problems.push(`seat covered ${size.width}x${size.height} ${JSON.stringify(sample)}`)
+        }
+        if (sample.felt > 240 && Math.abs(sample.above - sample.below) > sample.felt * 0.28) {
+          problems.push(
+            `unbalanced ${size.width}x${size.height} above ${sample.above} below ${sample.below} felt ${sample.felt}`,
+          )
+        }
+      }
+      expect(problems, 'tall bid stack is off center or covers a seat').toEqual([])
+    })
+
     test('euchre phone lead info stays visible and clear with the update bar', async ({ page }) => {
       test.setTimeout(240_000)
       const problems: string[] = []
