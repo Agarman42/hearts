@@ -17,7 +17,11 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04. Playwright 1.61 install --with-deps asks for
+    # font packages that image does not ship. 24.04 still has them.
+    # This job deploys the Worker before the browser install, so a failed
+    # install would leave the Worker live and the site unpublished.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -62,7 +62,7 @@ export function EuchrePlayerHud({ state, active = false, yourSeat = 0 }: Props) 
         <Avatar characterId={you.characterId} size="md" active={active} />
         <div className="spades-hud__identity-text">
           <span className="spades-hud__name">
-            {you.name}
+            <span className="spades-hud__label">{you.name}</span>
             <span className="spades-hud__you">You</span>
             {youAreDealer && <span className="spades-hud__dealer">Dealer</span>}
             {youAreMaker && (

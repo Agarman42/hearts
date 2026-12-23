@@ -1113,6 +1113,48 @@ export function Table({
               state.whoseTurn != null ? state.players[state.whoseTurn].name : undefined
             }
           />
+          {((state.phase === 'passing' && (!online || !hasConfirmedPass)) ||
+            (state.phase === 'receiving' && (!online || receiveYourTurn))) &&
+            !showMenu &&
+            !showScores && (
+            <div className="pass-stage">
+              <PassTray
+                selected={
+                  state.phase === 'receiving' ? state.receivedCards : viewer.selectedPass
+                }
+                passCount={state.rules.passCount}
+                direction={state.passDirection}
+                handNumber={state.handNumber}
+                receiving={state.phase === 'receiving'}
+                receivedFromName={receivedFromName}
+                activePlayerName={
+                  state.whoseTurn != null ? state.players[state.whoseTurn].name : undefined
+                }
+                online={online}
+                canInteract={
+                  online
+                    ? passYourTurn || receiveYourTurn
+                    : !showPass &&
+                      state.whoseTurn === you &&
+                      (state.phase === 'passing' || state.phase === 'receiving')
+                }
+                onConfirm={
+                  state.phase === 'receiving' ? emitAcceptReceived : handleConfirmPass
+                }
+                onRemove={
+                  state.phase === 'passing' && (online ? passYourTurn : !showPass)
+                    ? emitCard
+                    : undefined
+                }
+                nextSlotIndex={
+                  state.phase === 'passing' &&
+                  viewer.selectedPass.length < state.rules.passCount
+                    ? viewer.selectedPass.length
+                    : undefined
+                }
+              />
+            </div>
+          )}
         </div>
 
         <div className="table-grid__east">
@@ -1129,49 +1171,10 @@ export function Table({
           />
         </div>
 
-        <div className="table-grid__south">
-          {(statusText || state.phase === 'playing' || state.phase === 'trick_reveal') && (
-            <div
-              className={`status-bar ${
-                state.racingOut && autoFinishHand ? 'status-bar--racing' : ''
-              } ${passFocus ? 'status-bar--pass' : ''} ${
-                yourTurn || passYourTurn ? 'status-bar--your-turn' : ''
-              }`}
-              role="status"
-            >
-              {statusText && statusText.trim() !== '' && (
-                <span className="status-bar__text">{statusText}</span>
-              )}
-              <span className="status-bar__score-block">
-                <span className="status-bar__score" title="Match score">
-                  <span className="status-bar__score-label">Score</span>
-                  <span className="status-bar__score-value">
-                    {viewer.totalScore}
-                  </span>
-                </span>
-                <span
-                  className={`status-bar__pill status-bar__pill--h ${
-                    viewer.handHearts > 0 ? 'is-hot' : ''
-                  }`}
-                  title="Hearts this hand"
-                >
-                  <span className="status-bar__pill-icon">♥</span>
-                  <span className="status-bar__pill-value">{viewer.handHearts}</span>
-                </span>
-                <span
-                  className={`status-bar__pill status-bar__pill--q ${
-                    viewer.hasQueen ? 'is-hot' : ''
-                  }`}
-                  title="Queen of Spades"
-                >
-                  <span className="status-bar__pill-icon">♠</span>
-                  <span className="status-bar__pill-value">
-                    {viewer.hasQueen ? 'Q' : 'no'}
-                  </span>
-                </span>
-              </span>
-            </div>
-          )}
+      </div>
+
+      <div className="table-you">
+        <div className="table-you__tools">
           {!online && canUndo && onUndoPlay && yourTurn && (
             <button
               type="button"
@@ -1188,50 +1191,49 @@ export function Table({
             </div>
           )}
         </div>
+        {(statusText || state.phase === 'playing' || state.phase === 'trick_reveal') && (
+          <div
+            className={`status-bar ${
+              state.racingOut && autoFinishHand ? 'status-bar--racing' : ''
+            } ${passFocus ? 'status-bar--pass' : ''} ${
+              yourTurn || passYourTurn ? 'status-bar--your-turn' : ''
+            }`}
+            role="status"
+          >
+            {statusText && statusText.trim() !== '' && (
+              <span className="status-bar__text">{statusText}</span>
+            )}
+            <span className="status-bar__score-block">
+              <span className="status-bar__score" title="Match score">
+                <span className="status-bar__score-label">Score</span>
+                <span className="status-bar__score-value">
+                  {viewer.totalScore}
+                </span>
+              </span>
+              <span
+                className={`status-bar__pill status-bar__pill--h ${
+                  viewer.handHearts > 0 ? 'is-hot' : ''
+                }`}
+                title="Hearts this hand"
+              >
+                <span className="status-bar__pill-icon">♥</span>
+                <span className="status-bar__pill-value">{viewer.handHearts}</span>
+              </span>
+              <span
+                className={`status-bar__pill status-bar__pill--q ${
+                  viewer.hasQueen ? 'is-hot' : ''
+                }`}
+                title="Queen of Spades"
+              >
+                <span className="status-bar__pill-icon">♠</span>
+                <span className="status-bar__pill-value">
+                  {viewer.hasQueen ? 'Q' : 'no'}
+                </span>
+              </span>
+            </span>
+          </div>
+        )}
       </div>
-
-      {((state.phase === 'passing' && (!online || !hasConfirmedPass)) ||
-        (state.phase === 'receiving' && (!online || receiveYourTurn))) &&
-        !showMenu &&
-        !showScores && (
-        <div className="pass-stage">
-          <PassTray
-            selected={
-              state.phase === 'receiving' ? state.receivedCards : viewer.selectedPass
-            }
-            passCount={state.rules.passCount}
-            direction={state.passDirection}
-            handNumber={state.handNumber}
-            receiving={state.phase === 'receiving'}
-            receivedFromName={receivedFromName}
-            activePlayerName={
-              state.whoseTurn != null ? state.players[state.whoseTurn].name : undefined
-            }
-            online={online}
-            canInteract={
-              online
-                ? passYourTurn || receiveYourTurn
-                : !showPass &&
-                  state.whoseTurn === you &&
-                  (state.phase === 'passing' || state.phase === 'receiving')
-            }
-            onConfirm={
-              state.phase === 'receiving' ? emitAcceptReceived : handleConfirmPass
-            }
-            onRemove={
-              state.phase === 'passing' && (online ? passYourTurn : !showPass)
-                ? emitCard
-                : undefined
-            }
-            nextSlotIndex={
-              state.phase === 'passing' &&
-              viewer.selectedPass.length < state.rules.passCount
-                ? viewer.selectedPass.length
-                : undefined
-            }
-          />
-        </div>
-      )}
 
       <footer
         className={`table-hand ${yourTurn ? 'table-hand--your-turn' : ''}`}
@@ -1390,6 +1392,7 @@ export function Table({
         connected={connected}
         connectionStopped={connectionStopped}
       />
+      <div className="table-notice" id="table-notice" />
     </div>
   )
 }

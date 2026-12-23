@@ -2,10 +2,10 @@ export type NoticeTone = 'info' | 'warn'
 
 /** Routine table news. Real errors stay on the warn tone. */
 const ROUTINE = [
-  /^.+ passes\.$/,
-  /^.+ bids \d+\.$/,
-  /^.+ bids nil!$/,
-  /^.+ bids blind nil!$/,
+  /^(?:You pass|.+ passes)\.$/,
+  /^(?:You bid|.+ bids) \d+\.$/,
+  /^(?:You bid|.+ bids) nil!$/,
+  /^(?:You bid|.+ bids) blind nil!$/,
   /^.+ ordered .+ trump\.$/,
   /^.+ calls .+ trump\.$/,
 ]

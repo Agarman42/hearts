@@ -192,10 +192,20 @@ export function rewriteStrippedYouCopy(
 ): string | null {
   if (!text) return text
   let out = text
+  let replaced = false
   for (const seat of SEATS) {
     if (!isYouName(rawNames[seat])) continue
     if (rawNames[seat] === shownNames[seat]) continue
-    out = out.replace(/\bYou\b(?!r)/g, shownNames[seat])
+    const next = out.replace(/\bYou\b(?!r)/g, shownNames[seat])
+    if (next !== out) replaced = true
+    out = next
   }
+  if (!replaced) return out
+  // The table says "You pass." Put the verb back in the third person for the seat that left.
   return out
+    .replace(/\bpass\./, 'passes.')
+    .replace(/\blead:/, 'leads:')
+    .replace(/\blead\./, 'leads.')
+    .replace(/\bbid\b/, 'bids')
+    .replace(/\bpick up\b/, 'picks up')
 }

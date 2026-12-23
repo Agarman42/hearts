@@ -20,6 +20,7 @@ import {
 import { dealersPartnerMustOrder, illegalReason, legalMoves, trickWinner } from './rules'
 import { checkMatchWinner, lonerBlockedNearWin, scoreHand } from './scoring'
 import { DEFAULT_EUCHRE_RULES, type EuchreRulesConfig } from './types'
+import { namedAction } from '../namedAction'
 
 export type EuchrePhase =
   | 'idle'
@@ -352,7 +353,7 @@ export function dealHand(state: EuchreState): EuchreState {
     lastHandSummary: null,
     winner: null,
     matchComplete: false,
-    message: `Hand ${state.handNumber + 1}: ${state.players[firstBidder].name} bids first.`,
+    message: `Hand ${state.handNumber + 1}: ${namedAction(state.players[firstBidder].name, 'bid first.', 'bids first.')}`,
     warning: null,
     awaitingTrumpAck: false,
     trumpCallMethod: null,
@@ -380,8 +381,8 @@ function beginPlay(state: EuchreState): EuchreState {
     trickLeader: leader,
     whoseTurn: leader,
     message: state.loner
-      ? `${players[leader].name} leads: ${state.players[state.maker!].name} is alone.`
-      : `${players[leader].name} leads.`,
+      ? `${namedAction(players[leader].name, 'lead:', 'leads:')} ${state.players[state.maker!].name} is alone.`
+      : namedAction(players[leader].name, 'lead.', 'leads.'),
     warning: null,
   }
 }
@@ -413,7 +414,7 @@ function afterOrderUp(state: EuchreState, maker: Seat): EuchreState {
     whoseTurn: dealer,
     message: isHumanDealer
       ? `${makerName} ordered ${trumpSym} trump: you picked up the kitty card (highlighted). Discard one.`
-      : `${dealerName} picks up the kitty card, discarding one.`,
+      : namedAction(dealerName, 'pick up the kitty card, discarding one.', 'picks up the kitty card, discarding one.'),
     warning: `${makerName} ordered ${trumpSym} trump.`,
     awaitingTrumpAck: true,
     trumpCallMethod: 'order_up',
@@ -539,7 +540,7 @@ export function passBid(state: EuchreState, seat: Seat): EuchreState {
   const next = {
     ...state,
     passedThisRound: passed,
-    warning: `${state.players[seat].name} passes.`,
+    warning: namedAction(state.players[seat].name, 'pass.', 'passes.'),
   }
   if (allPassed(next)) return advanceBiddingAfterAllPass(next)
   return { ...next, whoseTurn: nextBidder(next, seat) }
@@ -613,8 +614,8 @@ export function declareLoner(state: EuchreState, seat: Seat, alone: boolean): Eu
       loner: alone,
       sittingOut,
       warning: alone
-        ? `${state.players[seat].name} goes alone!`
-        : `${state.players[seat].name} plays with partner.`,
+        ? namedAction(state.players[seat].name, 'go alone!', 'goes alone!')
+        : namedAction(state.players[seat].name, 'play with partner.', 'plays with partner.'),
     }),
     awaitingLonerAck: true,
   }

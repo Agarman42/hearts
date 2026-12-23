@@ -77,6 +77,12 @@ describe('identity', () => {
     expect(shown[3]).toBe('Scott')
     expect(`${shown[0]} & ${shown[2]}`).not.toMatch(/\bYou\b/)
     expect(rewriteStrippedYouCopy('You passes.', raw, shown)).toBe(`${shown[0]} passes.`)
+    expect(rewriteStrippedYouCopy('You pass.', raw, shown)).toBe(`${shown[0]} passes.`)
+    expect(rewriteStrippedYouCopy('You lead.', raw, shown)).toBe(`${shown[0]} leads.`)
+    expect(rewriteStrippedYouCopy('You bid 1.', raw, shown)).toBe(`${shown[0]} bids 1.`)
+    expect(rewriteStrippedYouCopy('You pick up the kitty card, discarding one.', raw, shown)).toBe(
+      `${shown[0]} picks up the kitty card, discarding one.`,
+    )
   })
 
   it('honors host-edited fill names on empty chairs', () => {

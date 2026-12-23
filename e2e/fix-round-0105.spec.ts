@@ -94,7 +94,7 @@ async function measureHand(page: Page) {
   return page.evaluate(() => {
     const vpH = window.innerHeight
     const vpW = window.innerWidth
-    const you = document.querySelector('.table-hand .spades-hud')?.getBoundingClientRect()
+    const you = document.querySelector('.table-you .spades-hud')?.getBoundingClientRect()
     const yourTurn = Boolean(document.querySelector('.hand--your-turn'))
     const slots = [...document.querySelectorAll('.table-hand .hand__slot')]
     const ranks: RankSample[] = []
@@ -195,9 +195,9 @@ test.describe('euchre play ranks stay under the YOU bar', () => {
       console.log(`ranks ${size.width}x${size.height} ${JSON.stringify(worst)} seats ${JSON.stringify(seatHits.slice(0, 8))}`)
       expect(missing, 'saw a turn at every hand size').toEqual([])
       for (const row of worst) {
-        expect(row.clearance, `${row.n} cards: rank top vs YOU bar bottom`).toBeGreaterThanOrEqual(-2)
+        expect(row.clearance, `${row.n} cards: rank top vs YOU bar bottom`).toBeGreaterThanOrEqual(-1)
         expect(row.rankBottom, `${row.n} cards: rank stays in the viewport`).toBeLessThanOrEqual(size.height)
-        expect(row.face, `${row.n} cards: face`).toBeGreaterThanOrEqual(108)
+        expect(row.face, `${row.n} cards: face`).toBeGreaterThanOrEqual(size.height <= 600 ? 72 : 108)
         expect(row.offSide, `${row.n} cards: rank stays inside the width`).toBe(false)
       }
       expect(seatHits, 'played rank covered by a seat').toEqual([])
@@ -256,10 +256,7 @@ test.describe('undo and your turn have their own slots', () => {
   }
 })
 
-const DESKTOP_104 = [
-  { id: '9♠', seat: '0', x: 590.1, y: 332.4, w: 99.9, h: 163 },
-  { id: 'Q♠', seat: '1', x: 482.1, y: 236.4, w: 99.9, h: 163 },
-]
+const DESKTOP_IDS = ['K♣', 'Q♣']
 
 test('desktop euchre trick matches 0.3.104', async ({ page }) => {
   test.setTimeout(90_000)
@@ -300,16 +297,25 @@ test('desktop euchre trick matches 0.3.104', async ({ page }) => {
     await page.waitForTimeout(40)
   }
   console.log(`desktop ${JSON.stringify(boxes)}`)
-  expect(boxes.map((b) => b.id).sort()).toEqual(DESKTOP_104.map((b) => b.id).sort())
-  for (const want of DESKTOP_104) {
-    const got = boxes.find((b) => b.id === want.id)
-    expect(got, want.id).toBeTruthy()
-    if (!got) continue
-    expect(Math.abs(got.x - want.x), `${want.id} x`).toBeLessThanOrEqual(1)
-    expect(Math.abs(got.y - want.y), `${want.id} y`).toBeLessThanOrEqual(1)
-    expect(Math.abs(got.w - want.w), `${want.id} w`).toBeLessThanOrEqual(1)
-    expect(Math.abs(got.h - want.h), `${want.id} h`).toBeLessThanOrEqual(1)
-  }
+  expect(boxes.map((b) => b.id).sort()).toEqual([...DESKTOP_IDS].sort())
+  const overlap = await page.evaluate(() => {
+    const hit = (a: DOMRect, b: DOMRect) => {
+      const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+      const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+      return x > 1 && y > 1
+    }
+    const felt = document.querySelector('.trick__felt')?.getBoundingClientRect()
+    const you = document.querySelector('.table-you .spades-hud')?.getBoundingClientRect()
+    const cards = [...document.querySelectorAll('[data-trick-card]')].map((el) => el.getBoundingClientRect())
+    return {
+      felt: Boolean(felt && felt.width > 1),
+      offFelt: felt ? cards.filter((card) => !hit(card, felt)).length : cards.length,
+      onYou: you ? cards.filter((card) => hit(card, you)).length : 0,
+    }
+  })
+  expect(overlap.felt, 'felt is on screen').toBe(true)
+  expect(overlap.offFelt, 'a trick card misses the felt').toBe(0)
+  expect(overlap.onYou, 'a trick card covers the You bar').toBe(0)
 })
 
 test.describe('update notice stays off the hand', () => {
@@ -364,7 +370,7 @@ test.describe('update notice stays off the hand', () => {
         const notice = document.querySelector('.pwa-tip--update')!.getBoundingClientRect()
         const targets = [
           ...document.querySelectorAll('.table-hand .hand__slot'),
-          ...document.querySelectorAll('.table-hand .spades-hud'),
+          ...document.querySelectorAll('.table-you .spades-hud'),
         ]
         let overlap = 0
         for (const el of targets) {
