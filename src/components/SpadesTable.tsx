@@ -963,6 +963,7 @@ message: humorMode
         compact
         lastTrickPip={Boolean(state.lastTrick)}
       />
+      <div className="table-strip-stack">
       {coachOpen && (
         <CoachTips
           open={coachOpen}
@@ -1002,6 +1003,7 @@ message: humorMode
                 : null
         }
       />
+      </div>
 
       <div className="table-grid">
         <div className="table-grid__north">
@@ -1117,6 +1119,30 @@ message: humorMode
               {statusText}
             </p>
           )}
+          {humanBidTurn && !showMenu && !showScores && (
+            <div className="spades-bid-stage">
+              <SpadesBidPanel
+                key={state.handNumber}
+                nilAllowed={state.rules.nilBids}
+                blindNilAllowed={state.rules.blindNil}
+                handRevealed={handRevealed}
+                partnerName={state.players[partnerSeat].name}
+                bidderName={state.players[you].name}
+                passAndPlay={passAndPlay}
+                onPeek={() => {
+                  setHandRevealed(true)
+                  const bidder = state.players[you].name
+                  setPeekToast(
+                    passAndPlay
+                      ? `${bidder} peeked: blind nil is closed`
+                      : 'Cards revealed: blind nil is no longer available',
+                  )
+                  window.setTimeout(() => setPeekToast(null), 2800)
+                }}
+                onSubmit={emitBid}
+              />
+            </div>
+          )}
         </div>
         <div className="table-grid__east">
           <PlayerSeat
@@ -1134,21 +1160,10 @@ message: humorMode
           />
         </div>
 
-        <div className="table-grid__south">
-          {(state.phase === 'bidding' ||
-            state.phase === 'playing' ||
-            state.phase === 'trick_reveal') && (
-            <SpadesPlayerHud
-              player={seats[you]}
-              partner={seats[partnerSeat]}
-              teamBags={state.teamBags[yourTeam]}
-              bagsPerPenalty={state.rules.bagsPerPenalty}
-              active={yourTurn || humanBidTurn}
-              isDealer={state.dealer === you}
-              biddingPhase={biddingPhase}
-              yourBidTurn={humanBidTurn}
-            />
-          )}
+      </div>
+
+      <div className="table-you">
+        <div className="table-you__tools">
           {!online && canUndo && onUndoPlay && yourTurn && (
             <button
               type="button"
@@ -1165,29 +1180,20 @@ message: humorMode
             </div>
           )}
         </div>
-        {humanBidTurn && !showMenu && !showScores && (
-          <div className="spades-bid-stage">
-            <SpadesBidPanel
-              key={state.handNumber}
-              nilAllowed={state.rules.nilBids}
-              blindNilAllowed={state.rules.blindNil}
-              handRevealed={handRevealed}
-              partnerName={state.players[partnerSeat].name}
-              bidderName={state.players[you].name}
-              passAndPlay={passAndPlay}
-              onPeek={() => {
-                setHandRevealed(true)
-                const bidder = state.players[you].name
-                setPeekToast(
-                  passAndPlay
-                    ? `${bidder} peeked: blind nil is closed`
-                    : 'Cards revealed: blind nil is no longer available',
-                )
-                window.setTimeout(() => setPeekToast(null), 2800)
-              }}
-              onSubmit={emitBid}
-            />
-          </div>
+        {(state.phase === 'bidding' ||
+          state.phase === 'playing' ||
+          state.phase === 'trick_reveal' ||
+          state.phase === 'hand_result') && (
+          <SpadesPlayerHud
+            player={seats[you]}
+            partner={seats[partnerSeat]}
+            teamBags={state.teamBags[yourTeam]}
+            bagsPerPenalty={state.rules.bagsPerPenalty}
+            active={yourTurn || humanBidTurn}
+            isDealer={state.dealer === you}
+            biddingPhase={biddingPhase}
+            yourBidTurn={humanBidTurn}
+          />
         )}
       </div>
 
@@ -1337,6 +1343,7 @@ message: humorMode
         connected={connected}
         connectionStopped={connectionStopped}
       />
+      <div className="table-notice" id="table-notice" />
     </div>
   )
 }

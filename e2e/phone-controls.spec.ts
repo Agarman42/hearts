@@ -70,7 +70,7 @@ async function expectInside(page: Page, loc: Locator, what: string) {
 async function expectReadableHand(page: Page, dealt: number) {
   const slots = page.locator('.table-hand .hand__slot')
   await expect(slots, 'visible hand matches the dealt count').toHaveCount(dealt)
-  const dock = page.locator('.table-hand__dock')
+  const dock = page.locator('.table-you')
   const dockBox = await dock.boundingBox()
   expect(dockBox, 'YOU bar').toBeTruthy()
   if (!dockBox) return
@@ -241,12 +241,8 @@ for (const size of SIZES) {
   test(`euchre dealer discard at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size)
     await openSeeded(page, FIXTURES.euchreDealerDiscard)
-    const cont = page.getByRole('button', { name: 'Continue', exact: true })
-    await expect(cont).toBeVisible({ timeout: 15_000 })
-    await expectReachable(page, cont, 'Continue')
-    await cont.click()
     const sheet = page.getByRole('region', { name: 'Dealer discard' })
-    await expect(sheet).toBeVisible()
+    await expect(sheet).toBeVisible({ timeout: 15_000 })
     await expectReachable(page, sheet, 'Dealer discard')
     const card = page.locator('.table-hand .hand__hit:not([disabled])').last()
     await expect(card, 'a card can be discarded').toBeVisible()
@@ -300,7 +296,9 @@ test('euchre hand returns to normal size when the bid class leaves', async ({ pa
   await expect(partner).toBeVisible({ timeout: 10_000 })
   await partner.click()
   await expect(page.locator('.table-screen--euchre-bid')).toHaveCount(0, { timeout: 10_000 })
+  // The bid and the play share one hand row, so the face stays readable instead of growing.
   await expect
     .poll(async () => slot.evaluate((el) => (el as HTMLElement).offsetHeight), { timeout: 5_000 })
-    .toBeGreaterThan(during + 4)
+    .toBeGreaterThanOrEqual(108)
+  expect(during, 'bid face stays readable').toBeGreaterThanOrEqual(108)
 })

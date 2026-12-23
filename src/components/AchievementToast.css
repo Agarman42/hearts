@@ -1,9 +1,11 @@
 .ach-toast {
   position: fixed;
-  top: max(14px, env(safe-area-inset-top));
+  /* Under the header so Menu, Scores, Last trick, and Settings stay visible. */
+  top: calc(env(safe-area-inset-top) + 88px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 110;
+  pointer-events: none;
   width: min(360px, calc(100% - 24px));
   display: grid;
   grid-template-columns: auto 1fr;

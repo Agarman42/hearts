@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 /** Dedicated ports so a leftover preview or Worker cannot be reused. */
 const port = 5199
 const workerPort = 8799
-const baseURL = `http://127.0.0.1:${port}`
+const baseURL = `http://127.0.0.1:${port}/hearts/`
 
 export default defineConfig({
   testDir: './e2e',
@@ -25,7 +25,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `npm run build -- --outDir dist-e2e && npm run preview -- --outDir dist-e2e --port ${port} --strictPort --host 127.0.0.1`,
+      command: `npm run build -- --outDir dist-e2e && node scripts/preview-pages.mjs ${port}`,
       url: baseURL,
       reuseExistingServer: false,
       timeout: 180_000,

@@ -935,6 +935,7 @@ export function EuchreTable({
         compact
         lastTrickPip={Boolean(state.lastTrick)}
       />
+      <div className="table-strip-stack">
       {coachOpen && (
         <CoachTips
           open={coachOpen}
@@ -969,6 +970,7 @@ export function EuchreTable({
       >
         {state.trump && <EuchreTrumpChip trump={state.trump} compact loud />}
       </MatchStrip>
+      </div>
 
       <div className="table-grid">
         <div className="table-grid__north">
@@ -1042,6 +1044,42 @@ export function EuchreTable({
               </div>
             </div>
           )}
+          {showBidPanels && !showMenu && !showScores && (
+            <div className="euchre-table-stage">
+              {yourLonerChoice && (
+                <EuchreLonerPanel
+                  lonerAllowed={lonerAllowed}
+                  onGoAlone={emitGoAlone}
+                  onWithPartner={emitWithPartner}
+                />
+              )}
+              {showBidPanels && yourBidTurn && (
+                <EuchreTrumpPanel
+                  round={state.biddingRound}
+                  upcardSuit={state.upcard?.suit}
+                  turnedDown={state.turnedDownSuit}
+                  canOrder={state.biddingRound === 1}
+                  canName={state.biddingRound === 2}
+                  isDealer={state.dealer === you}
+                  canPass={!dealerMustCallTrump(state, you)}
+                  onPass={emitPass}
+                  onOrderUp={emitOrderUp}
+                  onNameTrump={emitNameTrump}
+                />
+              )}
+              {showBidPanels &&
+                yourDiscard &&
+                state.trump &&
+                state.maker != null &&
+                state.pickedUpCard && (
+                  <EuchreDiscardPanel
+                    makerName={state.players[state.maker].name}
+                    trump={state.trump}
+                    pickedUpCard={state.pickedUpCard}
+                  />
+                )}
+            </div>
+          )}
           <EuchreDramaBanners
             drama={drama === 'trump' ? drama : null}
             message={drama === 'trump' ? dramaMsg : null}
@@ -1063,7 +1101,7 @@ export function EuchreTable({
               }
             />
           )}
-          {statusText && state.phase !== 'bidding' && !yourDiscard && !yourLonerChoice && (
+          {state.phase !== 'bidding' && !yourDiscard && !yourLonerChoice && (
             <p
               className={[
                 'spades-status',
@@ -1093,42 +1131,6 @@ export function EuchreTable({
             onRename={onRenameSeat ? (name) => onRenameSeat(eastSeat, name) : undefined}
           />
         </div>
-        {showBidPanels && !showMenu && !showScores && (
-          <div className="euchre-table-stage">
-            {yourLonerChoice && (
-              <EuchreLonerPanel
-                lonerAllowed={lonerAllowed}
-                onGoAlone={emitGoAlone}
-                onWithPartner={emitWithPartner}
-              />
-            )}
-            {showBidPanels && yourBidTurn && (
-              <EuchreTrumpPanel
-                round={state.biddingRound}
-                upcardSuit={state.upcard?.suit}
-                turnedDown={state.turnedDownSuit}
-                canOrder={state.biddingRound === 1}
-                canName={state.biddingRound === 2}
-                isDealer={state.dealer === you}
-                canPass={!dealerMustCallTrump(state, you)}
-                onPass={emitPass}
-                onOrderUp={emitOrderUp}
-                onNameTrump={emitNameTrump}
-              />
-            )}
-            {showBidPanels &&
-              yourDiscard &&
-              state.trump &&
-              state.maker != null &&
-              state.pickedUpCard && (
-                <EuchreDiscardPanel
-                  makerName={state.players[state.maker].name}
-                  trump={state.trump}
-                  pickedUpCard={state.pickedUpCard}
-                />
-              )}
-          </div>
-        )}
       </div>
 
       {passAndPlay &&
@@ -1197,30 +1199,15 @@ export function EuchreTable({
         </div>
       )}
 
-      <footer
-        className={[
-          'table-hand',
-          'table-hand--euchre-rail',
-          yourTurn || yourDiscard ? 'table-hand--your-turn' : '',
-          youSittingOut ? 'table-hand--sitting-out' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        data-seat-anchor={String(you)}
-      >
-        <div className="table-hand__dock">
-          {statusText &&
-            (state.phase === 'bidding' || yourDiscard || yourLonerChoice) &&
-            !showBidPanels && (
-              <p className="euchre-bid-note" role="status">
-                {statusText}
-              </p>
-            )}
-          <EuchrePlayerHud
-            state={state}
-            yourSeat={you}
-            active={yourTurn || yourBidTurn || yourDiscard || yourLonerChoice}
-          />
+      <div className="table-you">
+        {statusText &&
+          (state.phase === 'bidding' || yourDiscard || yourLonerChoice) &&
+          !showBidPanels && (
+            <p className="euchre-bid-note" role="status">
+              {statusText}
+            </p>
+          )}
+        <div className="table-you__tools">
           {!online && canUndo && onUndoPlay && yourTurn && (
             <button
               type="button"
@@ -1237,6 +1224,24 @@ export function EuchreTable({
             </div>
           )}
         </div>
+        <EuchrePlayerHud
+          state={state}
+          yourSeat={you}
+          active={yourTurn || yourBidTurn || yourDiscard || yourLonerChoice}
+        />
+      </div>
+
+      <footer
+        className={[
+          'table-hand',
+          'table-hand--euchre-rail',
+          yourTurn || yourDiscard ? 'table-hand--your-turn' : '',
+          youSittingOut ? 'table-hand--sitting-out' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        data-seat-anchor={String(you)}
+      >
         {!youSittingOut && (
           <Hand
             leftHandLayout={leftHandLayout}
@@ -1388,6 +1393,7 @@ export function EuchreTable({
         connected={connected}
         connectionStopped={connectionStopped}
       />
+      <div className="table-notice" id="table-notice" />
     </div>
   )
 }

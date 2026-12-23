@@ -8,6 +8,14 @@
 export function publicUrl(path: string): string {
   const base = import.meta.env.BASE_URL || './'
   const clean = path.replace(/^\//, '')
-  if (base.endsWith('/')) return `${base}${clean}`
-  return `${base}/${clean}`
+  const relative = base.endsWith('/') ? `${base}${clean}` : `${base}/${clean}`
+  // An inline style feeds this into CSS variables. A relative url() is then
+  // resolved against the stylesheet in /assets/, which 404s. An absolute URL
+  // stays on the page origin, where the public files actually live.
+  if (typeof document === 'undefined' || !document.baseURI) return relative
+  try {
+    return new URL(relative, document.baseURI).href
+  } catch {
+    return relative
+  }
 }

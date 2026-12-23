@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { Card } from '../core/types'
-import { layoutHandFan, type HandFanSize } from '../handFan'
+import { handFanTiltRad, layoutHandFan, type HandFanSize } from '../handFan'
 import { nextHandCardId, type HandMoveKey } from '../handKeys'
 import {
   HAND_TAP_SLOP_PX,
@@ -83,6 +83,9 @@ export function Hand({
   const lastFireRef = useRef(0)
   const dragRef = useRef<DragState | null>(null)
   const [layout, setLayout] = useState({ cardW: 86, step: 28, cardH: 122 })
+  // Mount the fan at the measured size. Updating an already-mounted fan can
+  // leave the used box on the first height while the slots move.
+  const [fitted, setFitted] = useState(false)
   const [pressedId, setPressedId] = useState<string | null>(null)
   const [drag, setDrag] = useState<DragState | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
@@ -95,12 +98,30 @@ export function Hand({
     const measure = () => {
       const raw = document.documentElement.getAttribute('data-card-size')
       const size: HandFanSize = raw === 'small' || raw === 'large' ? raw : 'medium'
-      const bidding = Boolean(el.closest('.table-screen--euchre-bid'))
-      // Readable floor while the bid sheet is up. It stays under a normal
-      // five-card fan so the hand can grow once that class leaves.
-      const maxCardH = bidding
-        ? Math.max(136, Math.floor(window.innerHeight * 0.16))
-        : undefined
+      const footer = el.closest('.table-hand') as HTMLElement | null
+      const slot = footer ? footer.clientHeight : 0
+      let pad = 0
+      if (footer) {
+        const cs = getComputedStyle(footer)
+        pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+      }
+      const handEl = footer?.querySelector('.hand') as HTMLElement | null
+      let handPad = 0
+      if (handEl) {
+        const hs = getComputedStyle(handEl)
+        handPad = (parseFloat(hs.paddingTop) || 0) + (parseFloat(hs.paddingBottom) || 0)
+      }
+      const room = slot > pad + handPad ? slot - pad - handPad : 0
+      // Leave the tilt and a small inset so the face can use the rail.
+      // A larger reserve made Large and Medium collapse to the same width.
+      const narrow = el.clientWidth < 340
+      const short = window.innerHeight <= 430
+      const reserve = short && room >= 108 ? 36 : room >= 150 ? 52 : narrow ? 14 : 12
+      const fitted = room > 12 ? Math.max(36, room - reserve) : undefined
+      // Keep the fan inside the rail so it cannot cover the You bar.
+      const maxCardH =
+        fitted == null ? undefined : room >= 120 ? Math.min(fitted, Math.max(72, room - 32)) : fitted
+      if (el.clientWidth < 8) return
       const next = layoutHandFan(
         el.clientWidth,
         cards.length,
@@ -109,11 +130,14 @@ export function Hand({
         maxCardH,
       )
       setLayout({ cardW: next.cardW, step: next.step, cardH: next.cardH })
+      setFitted(true)
     }
 
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
+    const footer = el.closest('.table-hand')
+    if (footer) ro.observe(footer)
     const mo = new MutationObserver(measure)
     mo.observe(document.documentElement, {
       attributes: true,
@@ -138,9 +162,16 @@ export function Hand({
   const fanWidth =
     n === 0 ? 0 : layout.cardW + Math.max(0, n - 1) * layout.step
 
-  const archPx = n <= 1 ? 0 : Math.min(22, 8 + n * 0.9)
+  const archPx = layout.cardH < 80 || n <= 1 ? 0 : Math.min(22, 8 + n * 0.9)
   const maxRotate = Math.min(12, 5 + n * 0.45)
-  const fanHeight = layout.cardH + 16 + archPx
+  const tilt = handFanTiltRad(n)
+  // End cards rotate around the bottom edge, so the axis box grows past cardH.
+  const tiltSlack =
+    n <= 1
+      ? 0
+      : Math.ceil((layout.cardW / 2) * Math.sin(tilt) + layout.cardH * (1 - Math.cos(tilt)))
+  const pickSlack = 12
+  const fanHeight = layout.cardH + tiltSlack + pickSlack + (layout.cardH < 80 ? 0 : 16) + archPx
 
   const isPlayable = useCallback(
     (card: Card) => {
@@ -319,6 +350,7 @@ export function Hand({
       aria-label={handAria}
     >
       <div className="hand__rail" ref={railRef}>
+        {fitted && (
         <div
           className="hand__fan"
           style={{ width: fanWidth || '100%', height: fanHeight }}
@@ -389,13 +421,14 @@ export function Hand({
                 }}
                 style={{
                   left,
+                  bottom: archPx,
                   width: layout.cardW,
                   height: layout.cardH,
                   zIndex: dragging ? 50 : i + 1,
                   transform: dragging
                     ? `translate3d(${dragTx}px, ${dragTy}px, 0) translateY(${lift}px) rotate(${rotate * 0.2}deg) scale(1.08)`
                     : highlighted
-                      ? `translateY(${lift - 10}px) rotate(${rotate}deg) scale(1.08)`
+                      ? `translateY(${lift - 10}px) rotate(${rotate}deg)`
                       : `translateY(${lift}px) rotate(${rotate}deg)`,
                   visibility: flying ? 'hidden' : 'visible',
                   pointerEvents: flying || dimmed ? 'none' : 'auto',
@@ -477,6 +510,7 @@ export function Hand({
             )
           })}
         </div>
+        )}
       </div>
       {drag && !passMode && (
         <div

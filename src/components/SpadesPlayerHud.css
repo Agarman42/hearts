@@ -53,8 +53,8 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  min-width: 0;
-  flex: 1 1 auto;
+  min-width: max-content;
+  flex: 0 0 auto;
 }
 
 /* Must win over .spades-hud__identity { flex-direction: column } */
@@ -64,7 +64,7 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 10px;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -97,12 +97,21 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  width: max-content;
+  max-width: none;
+  min-width: max-content;
+  flex-shrink: 0;
   font-size: 11px;
   font-weight: 800;
   color: #f8fafc;
-  white-space: nowrap;
+}
+
+/* The name can shrink. Dealer, You, and Trump stay whole beside it. */
+.spades-hud__label {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .spades-hud__you {

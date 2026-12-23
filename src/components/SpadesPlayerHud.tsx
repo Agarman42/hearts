@@ -58,7 +58,7 @@ export function SpadesPlayerHud({
     >
       <div className="spades-hud__identity">
         <span className="spades-hud__name">
-          {player.name}
+          <span className="spades-hud__label">{player.name}</span>
           {isDealer && <span className="spades-hud__dealer">Dealer</span>}
         </span>
         {partnerExtras && (

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   applyPwaUpdate,
   dismissPwaUpdate,
@@ -12,6 +13,7 @@ export function PwaUpdateTip() {
   const [visible, setVisible] = useState(
     () => hasPwaUpdate() && !isPwaUpdateDismissed(),
   )
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
 
   useLayoutEffect(() => {
     const sync = () => {
@@ -22,9 +24,18 @@ export function PwaUpdateTip() {
     return onPwaUpdateReady(sync)
   }, [])
 
+  useLayoutEffect(() => {
+    const root = document.getElementById('root') ?? document.body
+    const find = () => setSlot(document.getElementById('table-notice'))
+    find()
+    const obs = new MutationObserver(find)
+    obs.observe(root, { childList: true, subtree: true })
+    return () => obs.disconnect()
+  }, [])
+
   if (!visible) return null
 
-  return (
+  const tip = (
     <aside className="pwa-tip pwa-tip--update" aria-label="App update available">
       <div className="pwa-tip__icon" aria-hidden>
         ↻
@@ -57,4 +68,5 @@ export function PwaUpdateTip() {
       </button>
     </aside>
   )
+  return slot ? createPortal(tip, slot) : tip
 }

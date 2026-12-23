@@ -472,6 +472,124 @@
   cursor: pointer;
 }
 
+/* A short sheet cannot scroll the four rows into view at once.
+   Compact the hand result so every row sits above Next hand and Home. */
+@media (max-height: 580px) {
+  .overlay--hand-result .overlay__card {
+    padding: 8px 10px 6px;
+  }
+
+  .overlay--hand-result .overlay__badge,
+  .overlay--hand-result .overlay__sub,
+  .overlay--hand-result .overlay__message,
+  .overlay--hand-result .score-list__head {
+    display: none;
+  }
+
+  .overlay--hand-result .overlay__title {
+    font-size: 16px;
+    line-height: 1.15;
+    margin: 0 0 4px;
+  }
+
+  .overlay--hand-result .overlay__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .overlay--hand-result .score-list {
+    gap: 3px;
+  }
+
+  .overlay--hand-result .score-list__row {
+    grid-template-columns: 18px minmax(0, 1fr) auto auto;
+    gap: 2px 6px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .overlay--hand-result .score-list__row .avatar,
+  .overlay--hand-result .euchre-hand-breakdown__who .avatar,
+  .overlay--hand-result .spades-hand-breakdown__player-name .avatar {
+    display: none;
+  }
+
+  .overlay--hand-result .score-list__name,
+  .overlay--hand-result .euchre-hand-breakdown__name,
+  .overlay--hand-result .spades-hand-breakdown__who {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .overlay--hand-result .score-list__name {
+    font-size: 13px;
+  }
+
+  .overlay--hand-result .euchre-hand-breakdown__players,
+  .overlay--hand-result .spades-hand-breakdown__players {
+    gap: 3px;
+    margin: 0 0 4px;
+  }
+
+  .overlay--hand-result .euchre-hand-breakdown__player,
+  .overlay--hand-result .spades-hand-breakdown__player {
+    padding: 2px 6px;
+    gap: 4px;
+  }
+
+  .overlay--hand-result .overlay__scores--teams,
+  .overlay--hand-result .spades-hand-breakdown__teams {
+    gap: 4px;
+    margin: 4px 0 0;
+  }
+
+  .overlay--hand-result .overlay__team-score,
+  .overlay--hand-result .spades-hand-breakdown__team {
+    padding: 4px 6px;
+  }
+
+  .overlay--hand-result .overlay__team-score strong {
+    font-size: 1rem;
+  }
+
+  .overlay--hand-result .spades-hand-breakdown__lines {
+    margin: 0;
+  }
+
+  .overlay--hand-result .overlay__actions,
+  .overlay--hand-result .overlay__actions--spades-hand {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    padding-top: 4px;
+  }
+
+  .overlay--hand-result .overlay__actions .btn,
+  .overlay--hand-result .overlay__actions--spades-hand .btn {
+    flex: 1 1 7rem;
+    width: auto;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+
+  .overlay--hand-result .overlay__links {
+    flex: 1 1 100%;
+    gap: 0 8px;
+  }
+
+  .overlay--hand-result .overlay__link {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 4px 8px;
+  }
+}
+
 @media (max-width: 380px) {
   .score-list__delta {
     font-size: 18px;
