@@ -1106,7 +1106,7 @@ message: humorMode
               })}
             </div>
           )}
-          {statusText && !humanBidTurn && !biddingPhase && (
+          {!humanBidTurn && !biddingPhase && (
             <p
               className={[
                 'spades-status',
