@@ -594,6 +594,8 @@ export function Settings({
           </div>
         </section>
 
+        {!friendsTable && (
+        <>
         <p className="settings__group-label">Game rules</p>
         <section className="settings__card settings__card--compact">
           <div className="settings__card-intro">
@@ -904,6 +906,8 @@ export function Settings({
               </div>
             </section>
           </>
+        )}
+        </>
         )}
 
         {/* —— Career backup —— */}

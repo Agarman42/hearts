@@ -20,6 +20,7 @@ import { ensureTurnNotifications, useYourTurnNudge } from '../hooks/useYourTurnN
 import type { GameSpeed } from '../prefs'
 import { tableErrorModel } from '../tableError'
 import { ConnectionBanner, TurnClockBanner } from './ConnectionBanner'
+import { AppVersionStamp } from './AppVersionStamp'
 import { TableError } from './TableError'
 import { EuchreTable } from './EuchreTable'
 import { SpadesTable } from './SpadesTable'
@@ -129,6 +130,7 @@ function LobbyChairName({
   isYou,
   host,
   away,
+  ready,
   onCommit,
 }: {
   name: string
@@ -136,6 +138,7 @@ function LobbyChairName({
   isYou: boolean
   host?: boolean
   away?: boolean
+  ready?: boolean
   onCommit: (name: string) => void
 }) {
   const [draft, setDraft] = useState(name)
@@ -167,6 +170,7 @@ function LobbyChairName({
         {isYou ? 'You' : empty ? computerSeatLabel() : ''}
         {host ? ' · host' : ''}
         {away ? ' · away' : ''}
+        {!empty && !host ? (ready ? ' · ready' : ' · sitting') : ''}
       </span>
     </label>
   )
@@ -248,6 +252,7 @@ export function FriendsLobby({
     hapticsEnabled,
     soundEnabled,
   })
+  const sendOnline = online.send
   const lobbyGame = online.lobby?.gameId
   useEffect(() => {
     if (lobbyGame && lobbyGame !== gameId) onLobbyGame?.(lobbyGame)
@@ -255,10 +260,17 @@ export function FriendsLobby({
   const tableGame = lobbyGame ?? gameId
   const meta = gameMeta(tableGame)
   const hasPartners = meta.hasPartners
+  const [coachOpen, setCoachOpen] = useState(false)
+  const joinedFromLink = Boolean(initialCode)
 
   useEffect(() => {
     if (code) saveLastFriendsRoom({ code, gameId: tableGame })
   }, [code, tableGame])
+
+  useEffect(() => {
+    if (!online.connected) return
+    sendOnline({ type: 'hold_clock', hold: coachOpen })
+  }, [coachOpen, online.connected, sendOnline])
 
   const leaving = useRef(false)
   const handleLeave = useCallback(() => {
@@ -498,6 +510,7 @@ export function FriendsLobby({
         connectionStopped={online.fatal != null}
         passAndPlay={false}
         humanSeats={{ 0: mySeat === 0, 1: mySeat === 1, 2: mySeat === 2, 3: mySeat === 3 }}
+        onCoachOpenChange={setCoachOpen}
         onCardClick={noop}
         onConfirmPass={noop}
         onAcceptReceived={noop}
@@ -549,6 +562,7 @@ export function FriendsLobby({
         connectionStopped={online.fatal != null}
         passAndPlay={false}
         humanSeats={{ 0: mySeat === 0, 1: mySeat === 1, 2: mySeat === 2, 3: mySeat === 3 }}
+        onCoachOpenChange={setCoachOpen}
         onCardClick={noop}
         onSubmitBid={noop}
         onNextHand={noop}
@@ -598,6 +612,7 @@ export function FriendsLobby({
         connectionStopped={online.fatal != null}
         passAndPlay={false}
         humanSeats={{ 0: mySeat === 0, 1: mySeat === 1, 2: mySeat === 2, 3: mySeat === 3 }}
+        onCoachOpenChange={setCoachOpen}
         onCardClick={noop}
         onPass={noop}
         onOrderUp={noop}
@@ -646,6 +661,41 @@ export function FriendsLobby({
     )
   }
 
+  if (online.lobby && online.playerId && mySeat == null && online.lobby.phase !== 'lobby') {
+    const openSeats = SEATS.filter((seat) => online.lobby!.chairs[seat] == null)
+    return (
+      <div className="friends-lobby">
+        {banner}
+        <div className="friends-lobby__vignette" aria-hidden />
+        <main className="friends-lobby__stage">
+          <div className="friends-lobby__starting" role="status">
+            <p className="friends-lobby__kicker">{meta.title}</p>
+            <AppVersionStamp />
+            <h1 className="friends-lobby__title">This hand already started</h1>
+            <p className="friends-lobby__sub">
+              {openSeats.length > 0
+                ? 'A computer is holding an open chair. Sit there, or wait for the next hand.'
+                : 'Every chair has a person. Wait for the next hand, then sit if a computer is in.'}
+            </p>
+            {openSeats.map((seat) => (
+              <button
+                key={seat}
+                type="button"
+                className="btn btn--primary btn--lg"
+                onClick={() => online.send({ type: 'sit', seat })}
+              >
+                Sit in the open chair
+              </button>
+            ))}
+            <button type="button" className="btn btn--ghost btn--lg" onClick={handleLeave}>
+              Back home
+            </button>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   if (online.view) {
     return (
       <div className="friends-lobby">
@@ -676,6 +726,7 @@ export function FriendsLobby({
           <div className="friends-lobby__brand">
             <p className="friends-lobby__kicker">Friends table</p>
             <h1 className="friends-lobby__title">{meta.title}</h1>
+            <AppVersionStamp />
           </div>
           {onSettings && (
             <button type="button" className="friends-lobby__gear" onClick={onSettings}>
@@ -723,7 +774,14 @@ export function FriendsLobby({
         </section>
 
         {code && !isStandaloneDisplay() && (
-          <p className="friends-lobby__pwa-hint" role="note">
+          <p
+            className={
+              joinedFromLink
+                ? 'friends-lobby__pwa-hint friends-lobby__pwa-hint--join'
+                : 'friends-lobby__pwa-hint'
+            }
+            role="note"
+          >
             Playing in the browser. To use the home-screen app, open Card Parlour and enter
             code <strong>{code}</strong>.
           </p>
@@ -804,6 +862,7 @@ export function FriendsLobby({
                     isYou={isMe}
                     host={Boolean(occupant && occupant.playerId === online.lobby?.hostId)}
                     away={occupant != null && !occupant.connected}
+                    ready={Boolean(occupant?.ready)}
                     onCommit={(next) => renameSeat(engineSeat, next)}
                   />
                   <button
@@ -926,6 +985,24 @@ export function FriendsLobby({
               })}
             </div>
           </div>
+          {!isHost && online.lobby && mySeat != null && (
+            <button
+              type="button"
+              className={
+                online.lobby.chairs[mySeat]?.ready
+                  ? 'btn btn--ghost btn--lg'
+                  : 'btn btn--primary btn--lg'
+              }
+              onClick={() =>
+                online.send({
+                  type: 'set_ready',
+                  ready: !online.lobby?.chairs[mySeat!]?.ready,
+                })
+              }
+            >
+              {online.lobby.chairs[mySeat]?.ready ? 'Ready' : 'Tap when ready'}
+            </button>
+          )}
           <button
             type="button"
             className="btn btn--primary btn--lg"

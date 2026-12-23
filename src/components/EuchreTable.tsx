@@ -150,6 +150,7 @@ interface Props {
   /** Server `error` while the table is mounted (illegal play, not your turn). */
   onlineWarning?: string | null
   onRenameSeat?: (seat: Seat, name: string) => void
+  onCoachOpenChange?: (open: boolean) => void
 }
 
 interface FlightState {
@@ -204,6 +205,7 @@ export function EuchreTable({
   hostAway = false,
   onlineWarning = null,
   onRenameSeat,
+  onCoachOpenChange,
 }: Props) {
   const [showMenu, setShowMenu] = useState(false)
   const [showScores, setShowScores] = useState(false)
@@ -908,6 +910,7 @@ export function EuchreTable({
         yourTurn || yourBidTurn || yourDiscard || yourLonerChoice
           ? 'table-screen--your-turn'
           : '',
+        coachOpen ? 'table-screen--coach' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -932,6 +935,16 @@ export function EuchreTable({
         compact
         lastTrickPip={Boolean(state.lastTrick)}
       />
+      <div className="table-strip-stack">
+      {coachOpen && (
+        <CoachTips
+          open={coachOpen}
+          onDone={() => setCoachOpen(false)}
+          tips={gameCoachTips('euchre', pp)}
+          gameId="euchre"
+          onOpenChange={onCoachOpenChange}
+        />
+      )}
       <MatchStrip
         nowrap
         kicker={`Hand ${state.handNumber || 1}`}
@@ -957,6 +970,7 @@ export function EuchreTable({
       >
         {state.trump && <EuchreTrumpChip trump={state.trump} compact loud />}
       </MatchStrip>
+      </div>
 
       <div className="table-grid">
         <div className="table-grid__north">
@@ -1323,12 +1337,6 @@ export function EuchreTable({
           mode={passDeviceMode}
         />
       )}
-      <CoachTips
-        open={coachOpen}
-        onDone={() => setCoachOpen(false)}
-        tips={gameCoachTips('euchre', pp)}
-        gameId="euchre"
-      />
       <EuchreScoreboard
         state={state}
         open={showScores}

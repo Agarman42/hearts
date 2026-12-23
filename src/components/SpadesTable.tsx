@@ -130,6 +130,7 @@ interface Props {
   hostAway?: boolean
   /** Server `error` while the table is mounted (illegal play, not your turn). */
   onlineWarning?: string | null
+  onCoachOpenChange?: (open: boolean) => void
 }
 
 interface FlightState {
@@ -177,6 +178,7 @@ export function SpadesTable({
   hostName = 'the host',
   hostAway = false,
   onlineWarning = null,
+  onCoachOpenChange,
 }: Props) {
   const [showLast, setShowLast] = useState(false)
   const [showScores, setShowScores] = useState(false)
@@ -808,12 +810,15 @@ message: humorMode
     const hadBid = prevHumanBid.current != null
     if (!hadBid && cur != null && state.phase === 'bidding') {
       setBidToast(withHumor('Bid locked in', humorSpadesBidLocked, humorMode))
-      const t = window.setTimeout(() => setBidToast(null), 2200)
-      prevHumanBid.current = cur
-      return () => window.clearTimeout(t)
     }
     prevHumanBid.current = cur
   }, [state.bids, state.phase, humorMode, you])
+
+  useEffect(() => {
+    if (!bidToast) return
+    const t = window.setTimeout(() => setBidToast(null), 2200)
+    return () => window.clearTimeout(t)
+  }, [bidToast])
 
   useEffect(() => {
     prevHumanBid.current = undefined
@@ -942,6 +947,7 @@ message: humorMode
         dealing ? 'table-screen--dealing' : '',
         humanBidTurn ? 'table-screen--bidding' : '',
         yourTurn || humanBidTurn ? 'table-screen--your-turn' : '',
+        coachOpen ? 'table-screen--coach' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -960,6 +966,16 @@ message: humorMode
         compact
         lastTrickPip={Boolean(state.lastTrick)}
       />
+      <div className="table-strip-stack">
+      {coachOpen && (
+        <CoachTips
+          open={coachOpen}
+          onDone={() => setCoachOpen(false)}
+          tips={gameCoachTips('spades', pp)}
+          gameId="spades"
+          onOpenChange={onCoachOpenChange}
+        />
+      )}
       <MatchStrip
         nowrap
         kicker={`Hand ${state.handNumber || 1}`}
@@ -990,6 +1006,7 @@ message: humorMode
                 : null
         }
       />
+      </div>
 
       <div className="table-grid">
         <div className="table-grid__north">
@@ -1031,7 +1048,7 @@ message: humorMode
             onDismiss={passAndPlay && drama === 'bids' ? dismissDrama : undefined}
             centered
           />
-          {!humanBidTurn && (
+          {!humanBidTurn && !biddingPhase && (
           <TrickArea
             plays={toScreenPlays(trickPlays)}
             playerNames={screenPlayerNames}
@@ -1092,7 +1109,7 @@ message: humorMode
               })}
             </div>
           )}
-          {!humanBidTurn && (
+          {!humanBidTurn && !biddingPhase && (
             <p
               className={[
                 'spades-status',
@@ -1274,12 +1291,6 @@ message: humorMode
           mode={passDeviceMode}
         />
       )}
-      <CoachTips
-        open={coachOpen}
-        onDone={() => setCoachOpen(false)}
-        tips={gameCoachTips('spades', pp)}
-        gameId="spades"
-      />
       <SpadesScoreboard
         state={state}
         open={showScores}

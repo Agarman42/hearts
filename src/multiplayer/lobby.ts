@@ -209,7 +209,7 @@ export function reduceLobby(
       if (lobbyLocked(state)) {
         return lockedError(state, 'cannot_start', 'Lobby is locked after start.')
       }
-      const seat = firstEmptyJoinerSeat(state.chairs)
+      const seat = firstEmptyJoinerSeat(state.chairs, state.gameId)
       if (seat == null) {
         return {
           state,
@@ -411,6 +411,22 @@ export function reduceLobby(
           ...clearVotesAndSwap(state),
         },
       }
+    }
+
+    case 'set_ready': {
+      if (lobbyLocked(state)) {
+        return lockedError(state, 'not_in_lobby', 'Lobby is locked after start.')
+      }
+      const me = seatOf(state.chairs, playerId)
+      if (me == null) {
+        return { state, error: { code: 'not_in_lobby', message: 'Not seated in lobby.' } }
+      }
+      const occ = state.chairs[me]!
+      const chairs = {
+        ...state.chairs,
+        [me]: { ...occ, ready: action.ready === true },
+      }
+      return { state: { ...state, chairs } }
     }
 
     case 'vote_fill_ai': {

@@ -41,6 +41,18 @@
   z-index: 5;
 }
 
+.table-strip-stack {
+  grid-area: strip;
+  z-index: 4;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-strip-stack .match-strip {
+  grid-area: auto;
+}
+
 .match-strip {
   grid-area: strip;
   z-index: 4;
@@ -1241,9 +1253,9 @@
  * Pass focus mode: hide opponents, scores, trick pile —
  * only the pass UI + your hand remain (screenshot-style).
  */
-.table-screen--passing .table-grid__north,
-.table-screen--passing .table-grid__west,
-.table-screen--passing .table-grid__east {
+.table-screen--passing:not(.table-screen--online-pass) .table-grid__north,
+.table-screen--passing:not(.table-screen--online-pass) .table-grid__west,
+.table-screen--passing:not(.table-screen--online-pass) .table-grid__east {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
@@ -1255,6 +1267,32 @@
 
 .table-screen--passing .table-top__meta {
   opacity: 0.5;
+}
+
+/* Online pass keeps the other people on the felt. The tray sits in the
+   center hole so it stays off the north seat and the south bar. */
+.table-screen--online-pass .table-grid__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.table-screen--online-pass .pass-stage--online {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 100%;
+  z-index: 6;
+}
+
+.table-screen--online-pass .table-grid__south {
+  position: relative;
+  z-index: 7;
+}
+
+.table-screen--coach .coach {
+  flex: 0 0 auto;
 }
 
 /* Footer: hand only. The row clips the fan so it cannot cover the You bar. */

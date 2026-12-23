@@ -9,7 +9,7 @@ export type TableErrorModel = {
   primaryLabel?: string
 }
 
-const LATE = 'This hand already started. Ask the host for a new table.'
+const LATE = 'This hand already started. Join again when a computer chair is open, or wait for the next hand.'
 const FULL = 'This table is full.'
 const BAD_CODE = 'No table with that code.'
 

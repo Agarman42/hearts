@@ -362,6 +362,39 @@
   padding: 28px 16px max(32px, env(safe-area-inset-bottom));
 }
 
+@media (min-width: 800px) {
+  .friends-lobby__stage {
+    max-width: 920px;
+    display: grid;
+    grid-template-columns: minmax(260px, 0.85fr) minmax(340px, 1.15fr);
+    grid-template-areas:
+      'head head'
+      'code felt'
+      'hint felt'
+      'rules felt'
+      'partners felt'
+      'seat felt'
+      'swap felt'
+      'actions felt';
+    align-items: start;
+    column-gap: 20px;
+    row-gap: 10px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .friends-lobby__head { grid-area: head; }
+  .friends-lobby__code-card { grid-area: code; }
+  .friends-lobby__pwa-hint { grid-area: hint; }
+  .friends-lobby__rules { grid-area: rules; }
+  .friends-lobby__partners { grid-area: partners; }
+  .friends-lobby__seat-hint { grid-area: seat; text-align: left; }
+  .friends-lobby__felt { grid-area: felt; min-height: 280px; }
+  .friends-lobby__swap { grid-area: swap; }
+  .friends-lobby__actions { grid-area: actions; }
+  .friends-lobby__error-block { grid-column: 1 / -1; }
+}
+
 .friends-lobby__partners {
   margin: 0;
   text-align: center;
@@ -555,8 +588,13 @@
 }
 
 @media (max-height: 900px) {
-  .friends-lobby__pwa-hint {
+  .friends-lobby__pwa-hint:not(.friends-lobby__pwa-hint--join) {
     display: none;
+  }
+
+  .friends-lobby__pwa-hint--join {
+    padding: 6px 10px;
+    font-size: 12px;
   }
 
   .friends-lobby__title {

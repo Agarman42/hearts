@@ -1,25 +1,23 @@
 .coach {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
+  position: relative;
+  z-index: 8;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding:
-    max(8px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
-    12px
-    max(12px, env(safe-area-inset-left));
+  width: 100%;
+  flex: 0 0 auto;
+  padding: 2px 12px 2px;
   background: transparent;
   pointer-events: none;
   animation: coachFade 200ms ease;
+  box-sizing: border-box;
 }
 
 .coach__card {
   pointer-events: auto;
   width: min(420px, 100%);
-  padding: 12px 14px 12px;
-  border-radius: 24px;
+  padding: 4px 10px 4px;
+  border-radius: 18px;
   text-align: center;
   color: #f8fafc;
   background:
@@ -31,7 +29,7 @@
 }
 
 .coach__eyebrow {
-  margin: 0 0 12px;
+  margin: 0 0 2px;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -40,13 +38,13 @@
 }
 
 .coach__icon {
-  width: 36px;
-  height: 36px;
-  margin: 0 auto 6px;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 4px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 18px;
+  font-size: 16px;
   background: rgba(253, 200, 80, 0.12);
   border: 1px solid rgba(253, 200, 80, 0.35);
   box-shadow: 0 0 20px rgba(253, 200, 80, 0.15);
@@ -55,24 +53,28 @@
 .coach__title {
   margin: 0 0 4px;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0;
 }
 
 .coach__body {
-  margin: 0 0 8px;
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.3;
   color: rgba(226, 232, 240, 0.75);
   font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .coach__dots {
   display: flex;
   justify-content: center;
   gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .coach__dots span {
@@ -93,12 +95,31 @@
   gap: 8px;
 }
 
+@media (min-width: 800px) {
+  .coach__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'eyebrow actions'
+      'title actions'
+      'body actions';
+    align-items: center;
+    column-gap: 12px;
+    text-align: left;
+  }
+
+  .coach__eyebrow { grid-area: eyebrow; }
+  .coach__title { grid-area: title; }
+  .coach__body { grid-area: body; margin-bottom: 0; }
+  .coach__actions { grid-area: actions; }
+}
+
 .coach__actions .btn.btn--lg {
   flex: 1;
   width: auto;
   min-height: 44px;
-  padding: 8px 12px;
-  font-size: 15px;
+  padding: 6px 10px;
+  font-size: 14px;
 }
 
 @keyframes coachFade {
@@ -128,12 +149,36 @@
   }
 }
 
+@media (max-width: 799px) {
+  .coach__body {
+    display: none;
+  }
+
+  .coach__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'eyebrow actions'
+      'title actions';
+    align-items: center;
+    column-gap: 8px;
+    text-align: left;
+  }
+
+  .coach__eyebrow { grid-area: eyebrow; }
+  .coach__title { grid-area: title; margin: 0; }
+  .coach__actions { grid-area: actions; }
+  .coach__actions .btn.btn--lg {
+    min-width: 72px;
+  }
+}
+
 @media (max-width: 360px) {
   .coach__card {
-    padding: 10px 12px 10px;
+    padding: 4px 8px 4px;
   }
 
   .coach__title {
-    font-size: 18px;
+    font-size: 16px;
   }
 }

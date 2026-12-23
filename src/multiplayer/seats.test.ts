@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   engineSeatFromSlot,
+  firstEmptyJoinerSeat,
   partnerSeat,
   preferredOpponentSeat,
   screenSlot,
@@ -40,5 +41,10 @@ describe('seats', () => {
     expect(preferredOpponentSeat(0, new Set())).toBe(1)
     expect(preferredOpponentSeat(0, new Set([1]))).toBe(3)
     expect(preferredOpponentSeat(0, new Set([1, 3]))).toBeNull()
+  })
+
+  it('seats the first partnership joiner across from the host', () => {
+    expect(firstEmptyJoinerSeat({ 0: {}, 1: null, 2: null, 3: null }, 'euchre')).toBe(2)
+    expect(firstEmptyJoinerSeat({ 0: {}, 1: null, 2: null, 3: null }, 'hearts')).toBe(1)
   })
 })

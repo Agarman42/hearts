@@ -46,7 +46,7 @@ describe('disconnect', () => {
     room.handle('p1', { type: 'hello', name: 'Ben' }, 0)
     room.markDisconnected('p1', 1000)
     room.tick(1000 + SEAT_HOLD_MS)
-    expect(room.debugLobby().chairs[1]).toBeNull()
+    expect(room.debugLobby().chairs[2]).toBeNull()
   })
 
   it('reconnect before 30s keeps the chair', () => {
@@ -63,7 +63,7 @@ describe('disconnect', () => {
     room.markDisconnected('p1', 1000)
     room.handle('p1', { type: 'hello', token, name: 'Ben' }, 20_000)
     room.tick(1000 + SEAT_HOLD_MS)
-    expect(room.debugLobby().chairs[1]?.playerId).toBe('p1')
+    expect(room.debugLobby().chairs[2]?.playerId).toBe('p1')
   })
 
   it('replace-with-AI after the seat hold when remaining humans agree', () => {
@@ -79,14 +79,14 @@ describe('disconnect', () => {
     room.handle('p0', { type: 'vote_fill_ai', approve: true }, 0)
     room.handle('p1', { type: 'vote_fill_ai', approve: true }, 0)
     room.handle('p0', { type: 'start' }, 0)
-    const seat1 = 1 as const
+    const partnerSeat = 2 as const
     room.markDisconnected('p1', 5_000)
     room.tick(5_000 + SEAT_HOLD_MS)
     room.handle('p0', { type: 'vote_replace_ai', approve: true }, 5_000 + SEAT_HOLD_MS + 1)
     const bundle = room.debugBundle()
     expect(bundle?.gameId).toBe('spades')
     if (bundle?.gameId === 'spades') {
-      expect(bundle.state.players[seat1].isHuman).toBe(false)
+      expect(bundle.state.players[partnerSeat].isHuman).toBe(false)
     }
   })
 
@@ -108,7 +108,7 @@ describe('disconnect', () => {
     if (paused?.msg.type === 'paused') {
       expect(paused.msg.name).toBe('Ben')
       expect(paused.msg.until).toBe(5_000 + SEAT_HOLD_MS)
-      expect(paused.msg.seat).toBe(1)
+      expect(paused.msg.seat).toBe(2)
     }
     const lobby = out.to.find((m) => m.msg.type === 'lobby' && m.playerId === 'p0')
     expect(lobby?.msg.type).toBe('lobby')
@@ -148,7 +148,7 @@ describe('disconnect', () => {
     room.handle('p0', { type: 'vote_replace_ai', approve: true }, 5_000 + SEAT_HOLD_MS + 1)
     const bundle = room.debugBundle()
     if (bundle?.gameId === 'spades') {
-      expect(bundle.state.players[1].isHuman).toBe(true)
+      expect(bundle.state.players[2].isHuman).toBe(true)
     }
   })
 
@@ -191,13 +191,13 @@ describe('disconnect', () => {
     const out = room.handle('p0', { type: 'rematch' }, 3)
     expect(out.to.some((m) => m.msg.type === 'snapshot')).toBe(true)
     expect(room.debugLobby().chairs[0]?.playerId).toBe('p0')
-    expect(room.debugLobby().chairs[1]?.playerId).toBe('p1')
+    expect(room.debugLobby().chairs[2]?.playerId).toBe('p1')
     const bundle = room.debugBundle()
     expect(bundle?.gameId).toBe('spades')
     if (bundle?.gameId === 'spades') {
       expect(bundle.state.matchComplete).toBe(false)
       expect(bundle.state.players[0].isHuman).toBe(true)
-      expect(bundle.state.players[1].isHuman).toBe(true)
+      expect(bundle.state.players[2].isHuman).toBe(true)
     }
   })
 
@@ -219,10 +219,10 @@ describe('disconnect', () => {
     room.handle('p0', { type: 'vote_replace_ai', approve: true }, 5_000 + SEAT_HOLD_MS + 1)
     room.debugForceMatchOver()
     room.handle('p0', { type: 'rematch' }, 6_000)
-    expect(room.debugLobby().chairs[1]?.playerId).toBe('p1')
+    expect(room.debugLobby().chairs[2]?.playerId).toBe('p1')
     const bundle = room.debugBundle()
     if (bundle?.gameId === 'spades') {
-      expect(bundle.state.players[1].isHuman).toBe(false)
+      expect(bundle.state.players[2].isHuman).toBe(false)
     }
   })
 
