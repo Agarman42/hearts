@@ -112,14 +112,15 @@ export function Hand({
         handPad = (parseFloat(hs.paddingTop) || 0) + (parseFloat(hs.paddingBottom) || 0)
       }
       const room = slot > pad + handPad ? slot - pad - handPad : 0
-      // A tall face also grows an arch. Leave that room so the fan stays in the row.
-      // The last 12px keeps the rotated fan inside the row, clear of the bar.
+      // Leave the tilt and a small inset so the face can use the rail.
+      // A larger reserve made Large and Medium collapse to the same width.
+      const narrow = el.clientWidth < 340
+      const short = window.innerHeight <= 430
+      const reserve = short && room >= 108 ? 36 : room >= 150 ? 52 : narrow ? 14 : 12
+      const fitted = room > 12 ? Math.max(36, room - reserve) : undefined
+      // Keep the fan inside the rail so it cannot cover the You bar.
       const maxCardH =
-        room > 12
-          ? room >= 126
-            ? Math.max(52, room - 46)
-            : Math.max(36, Math.min(79, room - 12))
-          : undefined
+        fitted == null ? undefined : room >= 120 ? Math.min(fitted, Math.max(72, room - 32)) : fitted
       if (el.clientWidth < 8) return
       const next = layoutHandFan(
         el.clientWidth,
@@ -427,7 +428,7 @@ export function Hand({
                   transform: dragging
                     ? `translate3d(${dragTx}px, ${dragTy}px, 0) translateY(${lift}px) rotate(${rotate * 0.2}deg) scale(1.08)`
                     : highlighted
-                      ? `translateY(${lift - 10}px) rotate(${rotate}deg) scale(1.08)`
+                      ? `translateY(${lift - 10}px) rotate(${rotate}deg)`
                       : `translateY(${lift}px) rotate(${rotate}deg)`,
                   visibility: flying ? 'hidden' : 'visible',
                   pointerEvents: flying || dimmed ? 'none' : 'auto',

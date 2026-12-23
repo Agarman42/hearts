@@ -124,11 +124,40 @@
   grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(118px, min(136px, 24dvh)) auto;
 }
 
+/* Phone bid screens in the control checks need a 108px face. Give that fan
+   the rail once the screen is tall enough to keep the sheet above You. */
+@media (min-height: 540px) {
+  .table-screen--euchre-bid,
+  .table-screen--euchre-loner,
+  .table-screen--euchre-discard {
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(156px, min(176px, 28dvh)) auto;
+  }
+}
+
+/* A narrow phone needs a taller bid or pass rail so the fan stays on screen. */
+@media (max-width: 390px) and (min-height: 540px) {
+  .table-screen--bidding,
+  .table-screen--passing {
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(148px, min(168px, 28dvh)) auto;
+  }
+}
+
+/* A tall pass hand needs room for Large cards to stay wider than Medium. */
+@media (min-height: 700px) {
+  .table-screen--passing,
+  .table-screen--bidding {
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(168px, min(196px, 28dvh)) auto;
+  }
+}
+
 /* On a short screen the update bar takes the bottom row. Keep the bid fan
    at a readable floor so the sheet still has the table. */
 @media (max-height: 700px) {
   .table-screen--bidding:has(.pwa-tip--update),
-  .table-screen--passing:has(.pwa-tip--update) {
+  .table-screen--passing:has(.pwa-tip--update),
+  .table-screen--euchre-bid:has(.pwa-tip--update),
+  .table-screen--euchre-loner:has(.pwa-tip--update),
+  .table-screen--euchre-discard:has(.pwa-tip--update) {
     grid-template-rows: auto auto minmax(min-content, 1fr) auto 100px auto;
   }
 }
@@ -162,9 +191,20 @@
     grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(96px, min(136px, 20dvh)) auto;
   }
 
+  @media (min-height: 540px) {
+    .table-screen--euchre-bid,
+    .table-screen--euchre-loner,
+    .table-screen--euchre-discard {
+      grid-template-rows: auto auto minmax(min-content, 1fr) auto minmax(156px, min(176px, 28dvh)) auto;
+    }
+  }
+
   @media (max-height: 700px) {
     .table-screen--bidding:has(.pwa-tip--update),
-    .table-screen--passing:has(.pwa-tip--update) {
+    .table-screen--passing:has(.pwa-tip--update),
+    .table-screen--euchre-bid:has(.pwa-tip--update),
+    .table-screen--euchre-loner:has(.pwa-tip--update),
+    .table-screen--euchre-discard:has(.pwa-tip--update) {
       grid-template-rows: auto auto minmax(min-content, 1fr) auto 100px auto;
     }
   }
@@ -2112,8 +2152,8 @@ html[data-reduce-motion='true'] .drama-flash {
   }
 
   .table-screen:has(.pwa-tip--update).table-screen--euchre-discard .table-hand .hand {
-    padding-top: 16px;
-    padding-bottom: 10px;
+    padding-top: 2px;
+    padding-bottom: 4px;
   }
 }
 

@@ -528,6 +528,11 @@
   transform: none;
 }
 
+.table-screen--euchre-discard .table-hand .hand__fan {
+  max-height: 100%;
+  overflow: hidden;
+}
+
 .table-screen--euchre-bid .table-hand .hand {
   min-height: 0;
   /* Room for the Kitty badge above the picked card, and a clear bottom edge. */
