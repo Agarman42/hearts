@@ -410,6 +410,9 @@ async function sample(page: Page) {
 }
 
 test.describe('layout matrix', () => {
+  // One full pass is the coverage. A retry would rerun every viewport and burn
+  // another half hour of Actions time without checking anything new.
+  test.describe.configure({ retries: 0 })
   test.use({ serviceWorkers: 'block' })
 
   test('generated table matrix', async ({ page }) => {
@@ -470,30 +473,51 @@ test.describe('layout matrix', () => {
           }
           await openSeeded(page, FIXTURES[fixture])
           try {
+            await page.evaluate(() => document.fonts.ready)
+            const sheets: Record<string, string> = {
+              euchreRound1Order: '.euchre-trump',
+              euchreRound1Pickup: '.euchre-trump',
+              euchreDealerDiscard: '.euchre-trump',
+              euchreRound2Name: '.euchre-trump',
+              euchreRound2Stick: '.euchre-trump',
+              euchreLoner: '[aria-label="Loner choice"]',
+              euchreHandResult: '.overlay__card',
+              heartsPass: '.pass-stage',
+              heartsHandRecap: '.overlay__card',
+              spadesBid: '.spades-bid',
+              spadesHandRecap: '.overlay__card',
+            }
+            const sheet = sheets[fixture]
+            if (sheet) await page.locator(sheet).first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => undefined)
             if (opts?.freeze && opts.settleMs) {
               // Stay under the 280ms scoop. Hearts flights take longer than that
               // at instant speed, so that visit lands them with reduced motion.
               await page.clock.runFor(opts.settleMs)
             }
             if (opts?.cards) {
+              // Trick faces stay opacity 0 until the flight lands. A paused clock
+              // never finishes that flight, so the wait has to see a settled card.
+              if (!opts.freeze && clockReady) await page.clock.resume()
               await page
                 .waitForFunction(
                   (n) => {
                     const shown = (el: Element) => {
                       const st = getComputedStyle(el)
                       if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false
+                      if (el.classList.contains('trick__play--hidden')) return false
                       const r = el.getBoundingClientRect()
                       return r.width > 1 && r.height > 1
                     }
-                    return [...document.querySelectorAll('[data-trick-card]')].filter(shown).length >= n
+                    const flying = document.querySelector('.card-flight')
+                    return !flying && [...document.querySelectorAll('[data-trick-card]')].filter(shown).length >= n
                   },
                   opts.cards,
-                  { timeout: 4000 },
+                  { timeout: 8000 },
                 )
                 .catch(() => undefined)
             }
             if (barOn) {
-              await page.locator('.pwa-tip--update').waitFor({ state: 'visible', timeout: 8000 }).catch(() => undefined)
+              await page.locator('#table-notice .pwa-tip--update').waitFor({ state: 'visible', timeout: 8000 }).catch(() => undefined)
             }
             if (opts?.overlay) {
               const card = page.locator('.overlay__card').first()
@@ -577,13 +601,13 @@ test.describe('layout matrix', () => {
         }
         push('spades', 'bid', viewport, bar, spades.spadesBid, spadesFail, 'bid sheet was not shown')
         const spadesT1 = await visit('spadesTrick1', { cards: 1 })
-        push('spades', 'trick 1', viewport, bar, spadesT1.cards === 1, noteBar(spadesT1), 'trick did not show 1 card')
+        push('spades', 'trick 1', viewport, bar, spadesT1.cards === 1, noteBar(spadesT1), `trick did not show 1 card, saw ${spadesT1.cards}`)
         const spadesT2 = await visit('spadesTrick2', { cards: 2 })
         push('spades', 'trick 2', viewport, bar, spadesT2.cards === 2, noteBar(spadesT2), 'trick did not show 2 cards')
         const spadesT3 = await visit('spadesTrick3', { cards: 3 })
         push('spades', 'trick 3', viewport, bar, spadesT3.cards === 3, noteBar(spadesT3), 'trick did not show 3 cards')
         const spadesEnd = await visit('spadesTrickEnd', { freeze: true, cards: 4 })
-        push('spades', 'trick end', viewport, bar, spadesEnd.cards >= 4, noteBar(spadesEnd), 'completed trick was not shown')
+        push('spades', 'trick end', viewport, bar, spadesEnd.cards >= 4, noteBar(spadesEnd), `completed trick was not shown, saw ${spadesEnd.cards}`)
         const spadesRecap = await visit('spadesHandRecap', { overlay: true })
         push('spades', 'hand recap', viewport, bar, spadesRecap.handRecap, noteBar(spadesRecap), 'hand result overlay was not shown')
 
@@ -596,7 +620,10 @@ test.describe('layout matrix', () => {
     const missed = rows.filter((row) => row.result === 'not reached')
     const offenders = [...failed, ...missed]
       .slice(0, 20)
-      .map((row) => `${row.game} ${row.phase} ${row.viewport} bar ${row.bar} ${row.result}`)
+      .map((row) => `${row.game} ${row.phase} ${row.viewport} bar ${row.bar} ${row.result}: ${row.failure}`)
+    for (const row of [...failed, ...missed]) {
+      console.log(`matrix ${row.result} ${row.game} ${row.phase} ${row.viewport} bar ${row.bar}: ${row.failure}`)
+    }
     expect(
       failed.length + missed.length,
       `${failed.length} failed and ${missed.length} not reached. First cells: ${offenders.join('; ')}`,
