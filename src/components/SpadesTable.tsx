@@ -810,12 +810,15 @@ message: humorMode
     const hadBid = prevHumanBid.current != null
     if (!hadBid && cur != null && state.phase === 'bidding') {
       setBidToast(withHumor('Bid locked in', humorSpadesBidLocked, humorMode))
-      const t = window.setTimeout(() => setBidToast(null), 2200)
-      prevHumanBid.current = cur
-      return () => window.clearTimeout(t)
     }
     prevHumanBid.current = cur
   }, [state.bids, state.phase, humorMode, you])
+
+  useEffect(() => {
+    if (!bidToast) return
+    const t = window.setTimeout(() => setBidToast(null), 2200)
+    return () => window.clearTimeout(t)
+  }, [bidToast])
 
   useEffect(() => {
     prevHumanBid.current = undefined
