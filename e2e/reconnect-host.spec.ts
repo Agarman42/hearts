@@ -3,7 +3,7 @@ import { appVersionLabel } from './appVersion'
 
 async function sit(page: Page, name: string) {
   const field = page.getByLabel('Your name at the table')
-  const ready = page.getByRole('button', { name: 'Deal now' }).or(page.getByText('Waiting for the host'))
+  const ready = page.getByRole('button', { name: 'Deal now' }).or(page.getByText(/Waiting for .+ to deal/))
   await expect(field.or(ready)).toBeVisible({ timeout: 20_000 })
   if (await field.isVisible()) {
     await field.fill(name)
@@ -44,7 +44,7 @@ test('a dropped friend is explained, and leaving makes the next person host', as
   })
   await guest.goto(`./?room=${code}&game=hearts`)
   await sit(guest, 'Ben')
-  await expect(guest.getByText('Waiting for the host')).toBeVisible({ timeout: 20_000 })
+  await expect(guest.getByText(/Waiting for .+ to deal/)).toBeVisible({ timeout: 20_000 })
 
   await page.getByRole('button', { name: 'Deal now' }).click()
   await page.getByRole('button', { name: 'Menu' }).waitFor({ timeout: 20_000 })

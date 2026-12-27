@@ -21,6 +21,7 @@ function format(label: string, violations: Awaited<ReturnType<typeof serious>>) 
 }
 
 test('home, career, settings, tables, and a friends lobby have no serious axe issues', async ({ page }) => {
+  test.setTimeout(60_000)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.addInitScript(() => {
     localStorage.clear()

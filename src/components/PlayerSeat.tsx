@@ -17,6 +17,7 @@ interface Props {
   thinking?: boolean
   /** Local player — follow viewer seat, never a sticky compass / "You" name. */
   isYou?: boolean
+  away?: boolean
   onRename?: (name: string) => void
 }
 
@@ -39,6 +40,7 @@ export function PlayerSeat({
   biddingPhase = false,
   thinking = false,
   isYou = false,
+  away = false,
   onRename,
 }: Props) {
   const [editing, setEditing] = useState(false)
@@ -89,6 +91,7 @@ export function PlayerSeat({
     spadesExtras ? `${spadesExtras.tricksWon} tricks` : null,
     euchreExtras ? `${euchreExtras.tricksWon} tricks` : null,
     isTurn ? 'their turn' : null,
+    away ? 'away' : null,
     thinking ? 'thinking' : null,
     isDealer ? 'dealer' : null,
     isMaker ? 'ordered trump' : null,
@@ -128,7 +131,7 @@ export function PlayerSeat({
         isDealer ? 'seat--dealer' : ''
       } ${isMaker ? 'seat--maker' : ''} ${
         bidWaiting && isTurn ? 'seat--bidding' : ''
-      } ${sittingOut ? 'seat--sitting-out' : ''}`}
+      } ${sittingOut ? 'seat--sitting-out' : ''} ${away ? 'seat--away' : ''}`}
       data-seat={player.seat as Seat}
       data-seat-anchor={player.seat as Seat}
       role="group"
@@ -211,6 +214,11 @@ export function PlayerSeat({
             {thinking && (
               <span className="seat__thinking" title="Thinking">
                 …
+              </span>
+            )}
+            {away && (
+              <span className="seat__away" title="Away">
+                Away
               </span>
             )}
             {sittingOut && (

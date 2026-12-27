@@ -99,6 +99,43 @@ describe('room guard', () => {
     expect(flags.deletedAlarm).toBe(false)
   })
 
+  it('answers a ping on a live room and refuses a ping when the room is missing', async () => {
+    const pair = {
+      0: {},
+      1: new FakeSocket(),
+    }
+    vi.stubGlobal('WebSocketPair', function WebSocketPair(this: typeof pair) {
+      return pair
+    })
+    const missing = harness()
+    await expect(
+      missing.room.fetch(new Request('https://room/room/ZZZZ', { headers: { Upgrade: 'websocket' } })),
+    ).rejects.toThrow(/status/)
+    await missing.room.webSocketMessage(
+      missing.sockets[0] as unknown as WebSocket,
+      JSON.stringify({ type: 'ping', t: 42 }),
+    )
+    expect(JSON.parse(missing.sockets[0]?.sent[0] ?? '')).toMatchObject({
+      type: 'error',
+      code: 'room_not_found',
+    })
+
+    const live = harness()
+    const created = await live.room.fetch(
+      new Request('https://room/create', {
+        method: 'POST',
+        body: JSON.stringify({ code: 'K7QM', gameId: 'hearts', name: 'Ada' }),
+      }),
+    )
+    expect(created.status).toBe(200)
+    live.sockets.push(new FakeSocket())
+    await live.room.webSocketMessage(
+      live.sockets[0] as unknown as WebSocket,
+      JSON.stringify({ type: 'ping', t: 42 }),
+    )
+    expect(JSON.parse(live.sockets[0]?.sent[0] ?? '')).toEqual({ type: 'pong', t: 42 })
+  })
+
   it('logs the room id on an alarm', async () => {
     const lines: string[] = []
     vi.spyOn(console, 'log').mockImplementation((line?: unknown) => {

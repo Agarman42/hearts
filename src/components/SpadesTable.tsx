@@ -16,6 +16,7 @@ import { seatPlayCue } from '../playStatus'
 import { useOnlinePlayLock } from '../hooks/useOnlinePlayLock'
 import type { GameAction } from '../multiplayer/protocol'
 import { engineSeatFromSlot, screenSlot } from '../multiplayer/seats'
+import { linkStatusLine } from '../multiplayer/tableStatus'
 import { PlayerSeat } from './PlayerSeat'
 import { Hand } from './Hand'
 import { MatchStrip, matchTurnStatus, type MatchStripChip } from './MatchStrip'
@@ -105,6 +106,8 @@ interface Props {
   connected?: boolean
   /** Online link has given up. The menu must not say the room is reconnecting. */
   connectionStopped?: boolean
+  latencyMs?: number | null
+  awaySeats?: Partial<Record<Seat, boolean>>
   canUndo?: boolean
   onUndoPlay?: () => void
   onCardClick: (card: Card) => void
@@ -157,6 +160,8 @@ export function SpadesTable({
   roomCode = null,
   connected = true,
   connectionStopped = false,
+  latencyMs = null,
+  awaySeats = {},
   canUndo = false,
   onUndoPlay,
   onCardClick,
@@ -965,6 +970,12 @@ message: humorMode
         onSettings={onSettings}
         compact
         lastTrickPip={Boolean(state.lastTrick)}
+        linkLabel={
+          online
+            ? linkStatusLine(connected, connectionStopped, latencyMs)
+            : null
+        }
+        linkLive={connected && !connectionStopped}
       />
       <div className="table-strip-stack">
       {coachOpen && (
@@ -1022,6 +1033,7 @@ message: humorMode
             raceTo={state.rules.raceTo}
             isDealer={state.dealer === northSeat}
             biddingPhase={biddingPhase}
+            away={Boolean(awaySeats[northSeat])}
           />
         </div>
         <div className="table-grid__west">
@@ -1037,6 +1049,7 @@ message: humorMode
             raceTo={state.rules.raceTo}
             isDealer={state.dealer === westSeat}
             biddingPhase={biddingPhase}
+            away={Boolean(awaySeats[westSeat])}
           />
         </div>
         <div className="table-grid__center table-grid__center--spades">
@@ -1160,6 +1173,7 @@ message: humorMode
             raceTo={state.rules.raceTo}
             isDealer={state.dealer === eastSeat}
             biddingPhase={biddingPhase}
+            away={Boolean(awaySeats[eastSeat])}
           />
         </div>
 

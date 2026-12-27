@@ -14,7 +14,14 @@ import { useOnlineGame } from '../hooks/useOnlineGame'
 import { createRoomOnce, emptyCreateRoomCache, postCreateRoom } from '../multiplayer/createRoom'
 import { clearLastFriendsRoom, isStandaloneDisplay, saveLastFriendsRoom } from '../multiplayer/lastRoom'
 import { formatRoomRules, snapshotRoomRules } from '../multiplayer/roomRules'
-import { clockLine, computerSeatLabel, partnerLine, watchingLine } from '../multiplayer/tableStatus'
+import {
+  clockLine,
+  computerSeatLabel,
+  linkStatusLine,
+  partnerLine,
+  waitingForHostLine,
+  watchingLine,
+} from '../multiplayer/tableStatus'
 import type { RoomRulesSnapshot } from '../multiplayer/protocol'
 import { ensureTurnNotifications, useYourTurnNudge } from '../hooks/useYourTurnNudge'
 import type { GameSpeed } from '../prefs'
@@ -170,7 +177,7 @@ function LobbyChairName({
         {isYou ? 'You' : empty ? computerSeatLabel() : ''}
         {host ? ' · host' : ''}
         {away ? ' · away' : ''}
-        {!empty && !host ? (ready ? ' · ready' : ' · sitting') : ''}
+        {!empty && !host ? (ready ? ' · ready' : ' · not ready') : ''}
       </span>
     </label>
   )
@@ -238,10 +245,15 @@ export function FriendsLobby({
     setCode(null)
   }, [])
 
+  const joinName = nameReady
+    ? name.trim() || nameDraft.trim()
+    : name.trim() && name.trim() !== 'You'
+      ? name.trim()
+      : ''
   const online = useOnlineGame({
     wsUrl,
-    code: nameReady ? code : null,
-    name: nameReady ? (name.trim() || nameDraft.trim()) : name,
+    code,
+    name: joinName,
     gameId,
   })
   const mySeat =
@@ -266,6 +278,13 @@ export function FriendsLobby({
   useEffect(() => {
     if (code) saveLastFriendsRoom({ code, gameId: tableGame })
   }, [code, tableGame])
+
+  useEffect(() => {
+    if (!nameReady || mySeat == null || !online.connected) return
+    const next = cleanDisplayName(name.trim() || nameDraft.trim())
+    if (!next) return
+    sendOnline({ type: 'set_name', seat: mySeat, name: next })
+  }, [nameReady, mySeat, online.connected, name, nameDraft, sendOnline])
 
   useEffect(() => {
     if (!online.connected) return
@@ -349,6 +368,12 @@ export function FriendsLobby({
     errorMessage: online.error?.message,
     createError: !code && !creating ? createError : null,
   })
+  const awaySeats = {
+    0: online.lobby?.chairs[0] != null && !online.lobby.chairs[0].connected,
+    1: online.lobby?.chairs[1] != null && !online.lobby.chairs[1].connected,
+    2: online.lobby?.chairs[2] != null && !online.lobby.chairs[2].connected,
+    3: online.lobby?.chairs[3] != null && !online.lobby.chairs[3].connected,
+  }
   const [dealNote, setDealNote] = useState<string | null>(null)
   const prevHostId = useRef<string | null>(null)
   useEffect(() => {
@@ -439,6 +464,30 @@ export function FriendsLobby({
     if (isHost) online.send({ type: 'rematch' })
   }
 
+  const roomGone =
+    online.fatalKind === 'bad_code' ||
+    online.fatalKind === 'closed' ||
+    online.error?.code === 'room_full'
+  if (errorSheet && !inRoom && (roomGone || nameReady)) {
+    return (
+      <TableError
+        title={meta.title}
+        model={errorSheet}
+        onHome={handleLeave}
+        onPrimary={
+          errorSheet.action === 'refresh'
+            ? () => window.location.reload()
+            : errorSheet.action === 'retry'
+              ? () => {
+                  if (createError && !code) retryCreate()
+                  else online.retry()
+                }
+              : undefined
+        }
+      />
+    )
+  }
+
   if (!nameReady) {
     return (
       <div className="friends-lobby">
@@ -467,6 +516,11 @@ export function FriendsLobby({
               placeholder="Your name"
               aria-label="Your name at the table"
             />
+            {code && !online.connected && !online.fatal && (
+              <p className="friends-lobby__status" role="status">
+                Checking that table…
+              </p>
+            )}
             <button type="submit" className="btn btn--primary btn--lg" disabled={!nameDraft.trim()}>
               Sit down
             </button>
@@ -508,6 +562,8 @@ export function FriendsLobby({
         roomCode={code}
         connected={online.connected}
         connectionStopped={online.fatal != null}
+        latencyMs={online.latencyMs}
+        awaySeats={awaySeats}
         passAndPlay={false}
         humanSeats={{ 0: mySeat === 0, 1: mySeat === 1, 2: mySeat === 2, 3: mySeat === 3 }}
         onCoachOpenChange={setCoachOpen}
@@ -560,6 +616,8 @@ export function FriendsLobby({
         roomCode={code}
         connected={online.connected}
         connectionStopped={online.fatal != null}
+        latencyMs={online.latencyMs}
+        awaySeats={awaySeats}
         passAndPlay={false}
         humanSeats={{ 0: mySeat === 0, 1: mySeat === 1, 2: mySeat === 2, 3: mySeat === 3 }}
         onCoachOpenChange={setCoachOpen}
@@ -610,6 +668,8 @@ export function FriendsLobby({
         roomCode={code}
         connected={online.connected}
         connectionStopped={online.fatal != null}
+        latencyMs={online.latencyMs}
+        awaySeats={awaySeats}
         passAndPlay={false}
         humanSeats={{ 0: mySeat === 0, 1: mySeat === 1, 2: mySeat === 2, 3: mySeat === 3 }}
         onCoachOpenChange={setCoachOpen}
@@ -638,26 +698,6 @@ export function FriendsLobby({
         </p>
       )}
       </div>
-    )
-  }
-
-  if (errorSheet && !inRoom) {
-    return (
-      <TableError
-        title={meta.title}
-        model={errorSheet}
-        onHome={handleLeave}
-        onPrimary={
-          errorSheet.action === 'refresh'
-            ? () => window.location.reload()
-            : errorSheet.action === 'retry'
-              ? () => {
-                  if (createError && !code) retryCreate()
-                  else online.retry()
-                }
-              : undefined
-        }
-      />
     )
   }
 
@@ -726,7 +766,14 @@ export function FriendsLobby({
           <div className="friends-lobby__brand">
             <p className="friends-lobby__kicker">Friends table</p>
             <h1 className="friends-lobby__title">{meta.title}</h1>
-            <AppVersionStamp />
+            <div className="friends-lobby__meta">
+              <AppVersionStamp />
+              {code && (
+                <p className="friends-lobby__link" role="status">
+                  {linkStatusLine(online.connected, online.fatal != null, online.latencyMs)}
+                </p>
+              )}
+            </div>
           </div>
           {onSettings && (
             <button type="button" className="friends-lobby__gear" onClick={onSettings}>
@@ -1000,20 +1047,26 @@ export function FriendsLobby({
                 })
               }
             >
-              {online.lobby.chairs[mySeat]?.ready ? 'Ready' : 'Tap when ready'}
+              {online.lobby.chairs[mySeat]?.ready ? 'You are ready' : 'Tap when ready'}
             </button>
           )}
-          <button
-            type="button"
-            className="btn btn--primary btn--lg"
-            disabled={!startReady}
-            onClick={() => {
-              ensureTurnNotifications()
-              online.send({ type: 'start' })
-            }}
-          >
-            {startReady ? 'Deal now' : 'Waiting for the host'}
-          </button>
+          {isHost ? (
+            <button
+              type="button"
+              className="btn btn--primary btn--lg"
+              disabled={!startReady}
+              onClick={() => {
+                ensureTurnNotifications()
+                online.send({ type: 'start' })
+              }}
+            >
+              Deal now
+            </button>
+          ) : (
+            <p className="friends-lobby__waiting" role="status">
+              {waitingForHostLine(hostName)}
+            </p>
+          )}
         </div>
       </main>
     </div>

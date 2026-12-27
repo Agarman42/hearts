@@ -5,7 +5,9 @@ import {
   clockLine,
   computerSeatLabel,
   linkLine,
+  linkStatusLine,
   partnerLine,
+  waitingForHostLine,
   pausedRoomsLine,
   tooManyRoomsLine,
   watchingLine,
@@ -20,6 +22,9 @@ describe('friends table status lines', () => {
     expect(linkLine(false)).toBe('Connecting…')
     expect(linkLine(true)).toBe('Reconnecting…')
     expect(backLine()).toBe('Back at the table.')
+    expect(linkStatusLine(true, false, 42)).toBe('Live · 42 ms')
+    expect(linkStatusLine(false, false, 42)).toBe('Reconnecting')
+    expect(waitingForHostLine('Ada')).toBe('Waiting for Ada to deal.')
   })
 
   it('names the partner and the computer the same way in every game', () => {

@@ -13,7 +13,7 @@ import { APP_NAME } from '../appBrand'
 import { APP_BUILD, APP_VERSION } from '../appVersion'
 import type { StatsOpenArg } from '../hooks/useCardTable'
 import { dailyButtonSubtitle, loadDailyStreaks } from '../dailyResult'
-import { loadLastFriendsRoom, normalizeRoomCode } from '../multiplayer/lastRoom'
+import { extractRoomInvite, loadLastFriendsRoom, normalizeRoomCode } from '../multiplayer/lastRoom'
 import {
   EUCHRE_HOUSE_PRESETS,
   HEARTS_HOUSE_PRESETS,
@@ -72,6 +72,7 @@ export function Home({
   } | null>(null)
   const [nightOpen, setNightOpen] = useState(false)
   const [joinCode, setJoinCode] = useState('')
+  const [joinGame, setJoinGame] = useState<GameId | null>(null)
   const [hostOpen, setHostOpen] = useState(false)
   const [hostGame, setHostGame] = useState<GameId | null>(null)
   const [lastRoom, setLastRoom] = useState(loadLastFriendsRoom)
@@ -322,10 +323,15 @@ export function Home({
             className="home__join-row"
             onSubmit={(e) => {
               e.preventDefault()
-              const code = normalizeRoomCode(joinCode)
-              if (code.length !== 4) return
+              const invite = extractRoomInvite(joinCode)
+              if (invite.code.length !== 4) return
               ensureTurnNotifications()
-              onJoinFriends(code, lastRoom?.code === code ? lastRoom.gameId : undefined)
+              onJoinFriends(
+                invite.code,
+                invite.gameId ??
+                  joinGame ??
+                  (lastRoom?.code === invite.code ? lastRoom.gameId : undefined),
+              )
             }}
           >
             <input
@@ -336,16 +342,26 @@ export function Home({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              maxLength={4}
-              placeholder="Room code"
+              maxLength={180}
+              placeholder="Code or invite link"
               aria-label="Room code"
               value={joinCode}
-              onChange={(e) => setJoinCode(normalizeRoomCode(e.target.value))}
+              onChange={(e) => {
+                const raw = e.target.value
+                const invite = extractRoomInvite(raw)
+                if (invite.code.length === 4 && raw.trim().length > 4) {
+                  setJoinCode(invite.code)
+                  setJoinGame(invite.gameId)
+                  return
+                }
+                setJoinGame(null)
+                setJoinCode(normalizeRoomCode(raw))
+              }}
             />
             <button
               type="submit"
               className="btn btn--primary home__join-go"
-              disabled={normalizeRoomCode(joinCode).length !== 4}
+              disabled={extractRoomInvite(joinCode).code.length !== 4}
             >
               Join
             </button>

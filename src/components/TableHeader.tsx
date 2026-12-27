@@ -12,6 +12,8 @@ interface Props {
   onSettings: () => void
   lastTrickPip?: boolean
   compact?: boolean
+  linkLabel?: string | null
+  linkLive?: boolean
 }
 
 export function TableHeader({
@@ -26,6 +28,8 @@ export function TableHeader({
   onSettings,
   lastTrickPip = false,
   compact = false,
+  linkLabel = null,
+  linkLive = true,
 }: Props) {
   return (
     <header className={compact ? 'table-top table-top--compact' : 'table-top'}>
@@ -61,7 +65,19 @@ export function TableHeader({
             {metaExtra ? ` · ${metaExtra}` : ''}
           </div>
         )}
-        <AppVersionStamp />
+        {linkLabel ? (
+          <div className="table-top__status">
+            <p
+              className={linkLive ? 'table-top__link table-top__link--on' : 'table-top__link table-top__link--off'}
+              role="status"
+            >
+              {linkLabel}
+            </p>
+            <AppVersionStamp />
+          </div>
+        ) : (
+          <AppVersionStamp />
+        )}
       </div>
       <div className="table-top__actions">
         <button

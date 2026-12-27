@@ -30,10 +30,21 @@ export type RoomClient = {
   subscribe(fn: (msg: ServerMessage) => void): () => void
   subscribeConnection(fn: (connected: boolean) => void): () => void
   subscribeFatal(fn: (fatal: RoomFatal) => void): () => void
+  subscribeLatency(fn: (ms: number) => void): () => void
+  /** Sit down after a probe, once the player has chosen a name. */
+  identify(name: string): void
   /** One fresh attach after the client has stopped. */
   retry(): void
   close(): void
 }
+
+function readyToSit(name: string): boolean {
+  const trimmed = name.trim()
+  return trimmed.length > 0 && trimmed !== 'You'
+}
+
+const QUEUE_CAP = 8
+const PROBE_MS = 3000
 
 const WS_CONNECTING = 0
 const WS_OPEN = 1
@@ -101,6 +112,8 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
   const listeners = new Set<(msg: ServerMessage) => void>()
   const connectionListeners = new Set<(connected: boolean) => void>()
   const fatalListeners = new Set<(fatal: RoomFatal) => void>()
+  const latencyListeners = new Set<(ms: number) => void>()
+  const outbound: ClientMessage[] = []
   let closed = false
   let ws: WebSocket | null = null
   let attempts = 0
@@ -111,6 +124,10 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
   let holdUntil = 0
   let hiddenAt: number | null = null
   let token = opts.token ?? readStoredToken(opts.code)
+  let helloSentAt = 0
+  let probeTimer: ReturnType<typeof setTimeout> | null = null
+  let joinedThisSocket = false
+  let helloName = opts.name
 
   function emit(msg: ServerMessage): void {
     for (const fn of listeners) fn(msg)
@@ -129,6 +146,25 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
 
   function emitFatal(fatal: RoomFatal): void {
     for (const fn of fatalListeners) fn(fatal)
+  }
+
+  function emitLatency(ms: number): void {
+    for (const fn of latencyListeners) fn(ms)
+  }
+
+  function clearProbe(): void {
+    if (probeTimer != null) {
+      clearTimeout(probeTimer)
+      probeTimer = null
+    }
+  }
+
+  function flushOutbound(): void {
+    if (!ws || ws.readyState !== WS_OPEN || !joinedThisSocket) return
+    while (outbound.length > 0) {
+      const next = outbound.shift()
+      if (next) ws.send(JSON.stringify(next))
+    }
   }
 
   function giveUp(fatal: RoomFatal): void {
@@ -190,13 +226,27 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     if (typeof data !== 'string') return
     const msg = parseServerMessage(data)
     if (!msg) return
+    const probing = probeTimer != null
+    clearProbe()
+    if (msg.type === 'pong') {
+      if (typeof msg.t === 'number') emitLatency(Math.max(0, Date.now() - msg.t))
+      emit(msg)
+      return
+    }
+    // An older Worker answers ping with unknown_action. The socket is still live.
+    if (probing && msg.type === 'error' && msg.code === 'unknown_action') {
+      return
+    }
     if (msg.type === 'joined') {
       persistToken(opts.code, msg.token)
       token = msg.token
       everJoined = true
+      joinedThisSocket = true
       attempts = 0
       holdUntil = 0
       lastFatal = null
+      if (helloSentAt > 0) emitLatency(Math.max(0, Date.now() - helloSentAt))
+      flushOutbound()
     }
     if (
       msg.type === 'error' &&
@@ -208,9 +258,12 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       if (msg.code === 'update_required') {
         giveUp({ kind: 'update', message: 'Update available, tap to refresh.' })
       } else if (msg.code === 'room_not_found') {
-        giveUp({ kind: 'bad_code', message: msg.message || 'No table with that code.' })
+        giveUp({
+          kind: 'bad_code',
+          message: 'No table with that code. Check the invite, or ask for a new one.',
+        })
       } else {
-        giveUp({ kind: 'closed', message: msg.message || 'This table is closed.' })
+        giveUp({ kind: 'closed', message: 'This table has closed. Ask for a new invite.' })
       }
       return
     }
@@ -218,11 +271,20 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
   }
 
   function sendHello(socket: WebSocket): void {
-    const name = cleanDisplayName(opts.name)
+    const name = cleanDisplayName(helloName)
     const hello: ClientMessage = token
       ? { type: 'hello', token, name, protocol: PROTOCOL_VERSION }
       : { type: 'hello', name, protocol: PROTOCOL_VERSION }
+    helloSentAt = Date.now()
     socket.send(JSON.stringify(hello))
+  }
+
+  function greet(socket: WebSocket): void {
+    if (readyToSit(helloName) || token) {
+      sendHello(socket)
+      return
+    }
+    probeOpenSocket()
   }
 
   function discardSocket(socket: WebSocket): void {
@@ -242,9 +304,10 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     }
     if (ws && ws !== socket) discardSocket(ws)
     ws = socket
+    joinedThisSocket = false
     socket.onopen = () => {
       emitConnection(true)
-      sendHello(socket)
+      greet(socket)
     }
     socket.onmessage = (ev: { data: unknown }) => {
       handleRaw(ev.data)
@@ -254,7 +317,7 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       if (closed || gaveUp) return
       if (ws !== socket) return
       if (ev?.code === ROOM_CLOSED_WS_CODE) {
-        giveUp({ kind: 'closed', message: 'This table is closed.' })
+        giveUp({ kind: 'closed', message: 'This table has closed. Ask for a new invite.' })
         return
       }
       scheduleReconnect()
@@ -270,11 +333,41 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     attach(transport(opts.url))
   }
 
+  function probeOpenSocket(): void {
+    if (!ws || ws.readyState !== WS_OPEN) return
+    clearProbe()
+    const t = Date.now()
+    try {
+      ws.send(JSON.stringify({ type: 'ping', t }))
+    } catch {
+      dropAndAttach()
+      return
+    }
+    probeTimer = setTimeout(() => {
+      probeTimer = null
+      if (closed || gaveUp) return
+      dropAndAttach()
+    }, PROBE_MS)
+  }
+
+  function resumeLink(): void {
+    if (closed || gaveUp) return
+    if (!tabVisible() || !browserOnline()) return
+    if (ws && ws.readyState === WS_OPEN) {
+      probeOpenSocket()
+      return
+    }
+    if (ws && ws.readyState === WS_CONNECTING) return
+    if (reconnectTimer != null) return
+    dropAndAttach()
+  }
+
   function onVisibility(): void {
     if (closed || gaveUp) return
     if (!tabVisible()) {
       hiddenAt = Date.now()
       clearReconnectTimer()
+      clearProbe()
       return
     }
     const hiddenFor = hiddenAt == null ? 0 : Date.now() - hiddenAt
@@ -283,16 +376,22 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       dropAndAttach()
       return
     }
-    if (ws && (ws.readyState === WS_OPEN || ws.readyState === WS_CONNECTING)) return
-    if (reconnectTimer != null) return
-    if (!browserOnline()) return
-    attach(transport(opts.url))
+    resumeLink()
+  }
+
+  function onPageShow(): void {
+    resumeLink()
   }
 
   function onOffline(): void {
     if (closed || gaveUp) return
     clearReconnectTimer()
+    clearProbe()
     emitConnection(false)
+    const current = ws
+    ws = null
+    joinedThisSocket = false
+    if (current) discardSocket(current)
   }
 
   function onOnline(): void {
@@ -306,15 +405,24 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
   if (typeof window !== 'undefined') {
     window.addEventListener('offline', onOffline)
     window.addEventListener('online', onOnline)
+    window.addEventListener('pageshow', onPageShow)
   }
 
   attach(transport(opts.url))
 
   return {
     send(msg) {
-      if (ws && ws.readyState === WS_OPEN) {
-        ws.send(JSON.stringify(msg))
+      if (msg.type === 'hello' || msg.type === 'ping') {
+        if (ws && ws.readyState === WS_OPEN) ws.send(JSON.stringify(msg))
+        return
       }
+      if (ws && ws.readyState === WS_OPEN && joinedThisSocket) {
+        ws.send(JSON.stringify(msg))
+        return
+      }
+      if (!everJoined || gaveUp || closed) return
+      if (outbound.length >= QUEUE_CAP) outbound.shift()
+      outbound.push(msg)
     },
     subscribe(fn) {
       listeners.add(fn)
@@ -335,6 +443,17 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
         fatalListeners.delete(fn)
       }
     },
+    subscribeLatency(fn) {
+      latencyListeners.add(fn)
+      return () => {
+        latencyListeners.delete(fn)
+      }
+    },
+    identify(name) {
+      helloName = name
+      if (!readyToSit(helloName) && !token) return
+      if (ws && ws.readyState === WS_OPEN && !joinedThisSocket) sendHello(ws)
+    },
     retry() {
       if (closed) return
       gaveUp = false
@@ -347,12 +466,15 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     close() {
       closed = true
       clearReconnectTimer()
+      clearProbe()
+      outbound.length = 0
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibility)
       }
       if (typeof window !== 'undefined') {
         window.removeEventListener('offline', onOffline)
         window.removeEventListener('online', onOnline)
+        window.removeEventListener('pageshow', onPageShow)
       }
       ws?.close()
     },

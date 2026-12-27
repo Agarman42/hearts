@@ -30,7 +30,17 @@ describe('tableErrorModel', () => {
       fatal: 'No table with that code.',
     })
     expect(model?.action).toBe('home')
-    expect(model?.message).toMatch(/code/i)
+    expect(model?.message).toBe('No table with that code. Check the invite, or ask for a new one.')
+  })
+
+  it('says a closed table needs a new invite', () => {
+    const model = tableErrorModel({
+      inRoom: false,
+      fatalKind: 'closed',
+      fatal: 'This table has closed.',
+    })
+    expect(model?.action).toBe('home')
+    expect(model?.message).toBe('This table has closed. Ask for a new invite.')
   })
 
   it('asks for a refresh when the protocol is old', () => {

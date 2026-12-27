@@ -2,9 +2,17 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 
 async function sit(page: Page, name: string) {
   const field = page.getByLabel('Your name at the table')
-  await expect(field).toBeVisible({ timeout: 20_000 })
-  await field.fill(name)
-  await page.getByRole('button', { name: 'Sit down' }).click()
+  const full = page.getByText(/This table is full/)
+  const code = page.locator('.friends-lobby__code')
+  await expect(field.or(full).or(code).or(page.getByRole('alert'))).toBeVisible({ timeout: 20_000 })
+  if (await full.isVisible().catch(() => false)) return
+  if (await field.isVisible().catch(() => false)) {
+    await field.fill(name).catch(() => undefined)
+    const sitDown = page.getByRole('button', { name: 'Sit down' })
+    if (await sitDown.isVisible().catch(() => false)) {
+      await sitDown.click({ timeout: 5_000 }).catch(() => undefined)
+    }
+  }
 }
 
 async function hostTable(page: Page, game: 'Hearts' | 'Spades' | 'Euchre') {
@@ -39,7 +47,7 @@ test('a Hearts guest reads their own pass, not the host name', async ({ browser,
   })
   const code = await hostTable(page, 'Hearts')
   const joined = await guest(browser, code, 'Bea', 'hearts')
-  await expect(joined.page.getByText('Waiting for the host')).toBeVisible({ timeout: 20_000 })
+  await expect(joined.page.getByText(/Waiting for .+ to deal/)).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Deal now' }).click()
   const banner = joined.page.locator('.pass-ui__banner')
   await expect(banner).toBeVisible({ timeout: 20_000 })

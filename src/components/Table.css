@@ -577,13 +577,12 @@
 }
 
 @keyframes dealSeatIn {
+  /* Opacity only. A translate pulled the north seat into the header on a short table. */
   from {
     opacity: 0;
-    transform: scale(0.82) translateY(-10px);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
   }
 }
 
@@ -705,6 +704,37 @@
   letter-spacing: 0.02em;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   line-height: 1.25;
+}
+
+.table-top__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.table-top:has(.table-top__link) .app-version {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+}
+
+.table-top__link {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.table-top__link--on {
+  color: #86efac;
+}
+
+.table-top__link--off {
+  color: #fde68a;
 }
 
 .table-top__actions {
@@ -1864,10 +1894,16 @@ html[data-reduce-motion='true'] .drama-flash {
   }
 }
 
+@media (max-width: 430px) {
+  .table-grid {
+    padding-top: 4px;
+  }
+}
+
 @media (max-width: 380px) {
   .table-grid {
     gap: 2px;
-    padding: 2px 1px;
+    padding: 4px 1px 2px;
   }
 
   .table-grid__west,
