@@ -35,3 +35,20 @@ export function tooManyRoomsLine(): string {
 export function watchingLine(): string {
   return 'You’re watching. The computer has this seat.'
 }
+
+export function linkStatusLine(
+  connected: boolean,
+  stopped: boolean,
+  latencyMs: number | null,
+): string {
+  if (stopped) return 'Closed'
+  if (!connected) return 'Reconnecting'
+  if (latencyMs != null && latencyMs >= 0) return `Live · ${Math.round(latencyMs)} ms`
+  return 'Live'
+}
+
+export function waitingForHostLine(hostName: string): string {
+  const name = hostName.trim()
+  if (!name || name === 'the host') return 'Waiting for the host to deal.'
+  return `Waiting for ${name} to deal.`
+}

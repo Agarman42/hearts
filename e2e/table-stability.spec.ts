@@ -150,7 +150,7 @@ async function playHand(page: Page, framesDir: string | null) {
     } else if ((await passCard.count()) > 0) {
       await passCard.first().focus()
       await page.keyboard.press('Enter')
-    } else if (await shown(cont)) await cont.first().click()
+    } else if (await shown(cont)) await cont.first().click({ timeout: 1_500 }).catch(() => undefined)
     else if (await shown(partner)) await partner.click()
     else if (await shown(suit)) await suit.first().click()
     else if (await shown(order)) await order.first().click()

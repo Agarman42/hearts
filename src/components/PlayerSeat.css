@@ -21,6 +21,23 @@
     box-shadow 200ms ease;
 }
 
+.seat--away {
+  opacity: 0.78;
+  border-color: rgba(253, 230, 138, 0.42);
+}
+
+.seat__away {
+  display: inline-flex;
+  align-items: center;
+  min-height: 16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(253, 230, 138, 0.16);
+  color: #fde68a;
+  font-size: 10px;
+  font-weight: 800;
+}
+
 .seat--active {
   border-color: rgba(255, 214, 102, 0.75);
   box-shadow:

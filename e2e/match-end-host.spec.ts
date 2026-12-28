@@ -70,7 +70,7 @@ test('host match-end sheet sits above the table at 390', async ({ browser, page 
   await guest.goto(`./?room=${code}&game=hearts`)
   await guest.getByLabel('Your name at the table').fill('Ben')
   await guest.getByRole('button', { name: 'Sit down' }).click()
-  await expect(guest.getByText('Waiting for the host')).toBeVisible({ timeout: 20_000 })
+  await expect(guest.getByText(/Waiting for .+ to deal/)).toBeVisible({ timeout: 20_000 })
 
   await page.getByRole('button', { name: 'Deal now' }).click()
   await page.getByRole('button', { name: 'Menu' }).waitFor({ timeout: 20_000 })

@@ -24,6 +24,35 @@ function isGameId(value: unknown): value is GameId {
   return value === 'hearts' || value === 'spades' || value === 'euchre'
 }
 
+/** Pull a room code, and a game when the invite names one, from a typed code or a pasted link. */
+export function extractRoomInvite(raw: string): { code: string; gameId: GameId | null } {
+  const text = raw.trim()
+  if (!text) return { code: '', gameId: null }
+  try {
+    const url = new URL(text)
+    const room = url.searchParams.get('room')
+    if (room) {
+      const game = url.searchParams.get('game')
+      return {
+        code: normalizeRoomCode(room),
+        gameId: isGameId(game) ? game : null,
+      }
+    }
+  } catch {
+    /* not an absolute URL */
+  }
+  const roomMatch = text.match(/[?&]room=([A-Za-z0-9]+)/i)
+  if (roomMatch?.[1]) {
+    const gameMatch = text.match(/[?&]game=(hearts|spades|euchre)/i)
+    const game = gameMatch?.[1]?.toLowerCase() ?? null
+    return {
+      code: normalizeRoomCode(roomMatch[1]),
+      gameId: isGameId(game) ? game : null,
+    }
+  }
+  return { code: normalizeRoomCode(text), gameId: null }
+}
+
 export function loadLastFriendsRoom(): LastFriendsRoom | null {
   try {
     const raw = localStorage.getItem(LAST_ROOM_KEY)

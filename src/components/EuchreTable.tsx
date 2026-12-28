@@ -21,6 +21,7 @@ import { euchreBidStatus, seatPlayCue } from '../playStatus'
 import { useOnlinePlayLock } from '../hooks/useOnlinePlayLock'
 import type { GameAction } from '../multiplayer/protocol'
 import { engineSeatFromSlot, namesOnScreen, playsOnScreen, screenSlot } from '../multiplayer/seats'
+import { linkStatusLine } from '../multiplayer/tableStatus'
 import { PlayerSeat } from './PlayerSeat'
 import { Hand } from './Hand'
 import { MatchStrip, matchTurnStatus, type MatchStripChip } from './MatchStrip'
@@ -119,6 +120,8 @@ interface Props {
   connected?: boolean
   /** Online link has given up. The menu must not say the room is reconnecting. */
   connectionStopped?: boolean
+  latencyMs?: number | null
+  awaySeats?: Partial<Record<Seat, boolean>>
   canUndo?: boolean
   onUndoPlay?: () => void
   onCardClick: (card: import('../core/types').Card) => void
@@ -177,6 +180,8 @@ export function EuchreTable({
   roomCode = null,
   connected = true,
   connectionStopped = false,
+  latencyMs = null,
+  awaySeats = {},
   canUndo = false,
   onUndoPlay,
   onCardClick,
@@ -934,6 +939,12 @@ export function EuchreTable({
         onSettings={onSettings}
         compact
         lastTrickPip={Boolean(state.lastTrick)}
+        linkLabel={
+          online
+            ? linkStatusLine(connected, connectionStopped, latencyMs)
+            : null
+        }
+        linkLive={connected && !connectionStopped}
       />
       <div className="table-strip-stack">
       {coachOpen && (
@@ -987,6 +998,7 @@ export function EuchreTable({
             raceTo={state.rules.raceTo}
             isDealer={state.dealer === northSeat}
             onRename={onRenameSeat ? (name) => onRenameSeat(northSeat, name) : undefined}
+            away={Boolean(awaySeats[northSeat])}
           />
         </div>
         <div className="table-grid__west">
@@ -1003,6 +1015,7 @@ export function EuchreTable({
             raceTo={state.rules.raceTo}
             isDealer={state.dealer === westSeat}
             onRename={onRenameSeat ? (name) => onRenameSeat(westSeat, name) : undefined}
+            away={Boolean(awaySeats[westSeat])}
           />
         </div>
         <div className="table-grid__center">
@@ -1129,6 +1142,7 @@ export function EuchreTable({
             raceTo={state.rules.raceTo}
             isDealer={state.dealer === eastSeat}
             onRename={onRenameSeat ? (name) => onRenameSeat(eastSeat, name) : undefined}
+            away={Boolean(awaySeats[eastSeat])}
           />
         </div>
       </div>

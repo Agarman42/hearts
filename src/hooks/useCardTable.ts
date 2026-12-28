@@ -28,10 +28,12 @@ function isGameId(value: string | null): value is GameId {
 function roomFromSearch(): { code: string; gameId: GameId } | null {
   if (typeof window === 'undefined') return null
   const params = new URLSearchParams(window.location.search)
-  const raw = params.get('room')?.trim().toUpperCase()
-  if (!raw || raw.length < 4) return null
+  const raw = params.get('room')
+  if (!raw) return null
+  const code = normalizeRoomCode(raw)
+  if (code.length !== 4) return null
   const game = params.get('game')
-  return { code: raw.slice(0, 4), gameId: isGameId(game) ? game : 'hearts' }
+  return { code, gameId: isGameId(game) ? game : 'hearts' }
 }
 
 function clearRoomSearch(): void {

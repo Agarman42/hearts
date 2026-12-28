@@ -11,7 +11,8 @@ export type TableErrorModel = {
 
 const LATE = 'This hand already started. Join again when a computer chair is open, or wait for the next hand.'
 const FULL = 'This table is full.'
-const BAD_CODE = 'No table with that code.'
+const BAD_CODE = 'No table with that code. Check the invite, or ask for a new one.'
+const CLOSED = 'This table has closed. Ask for a new invite.'
 
 export function tableErrorModel(opts: {
   inRoom: boolean
@@ -28,7 +29,10 @@ export function tableErrorModel(opts: {
   if (opts.fatalKind) {
     const message = opts.fatal?.trim() || 'This table is closed.'
     if (opts.fatalKind === 'bad_code') {
-      return { message: message || BAD_CODE, action: 'home' }
+      return { message: BAD_CODE, action: 'home' }
+    }
+    if (opts.fatalKind === 'closed') {
+      return { message: CLOSED, action: 'home' }
     }
     if (opts.fatalKind === 'unreachable' || opts.fatalKind === 'stopped') {
       return { message, action: 'retry', primaryLabel: 'Try again' }

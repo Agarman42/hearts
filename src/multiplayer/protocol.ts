@@ -66,6 +66,7 @@ export type ClientMessage =
   | { type: 'rematch' }
   | { type: 'leave' }
   | { type: 'set_turn_clock'; turnClock: TurnClockSetting }
+  | { type: 'ping'; t: number }
 
 export type TableEvent =
   | { type: 'card_played'; seat: Seat; cardId: string }
@@ -174,3 +175,4 @@ export type ServerMessage =
   | { type: 'paused'; name: string; until: number; seat: Seat }
   | { type: 'replace_available'; seat: Seat; name: string }
   | { type: 'error'; code: ErrorCode; message: string; seq?: number }
+  | { type: 'pong'; t: number }

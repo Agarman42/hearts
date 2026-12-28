@@ -29,7 +29,9 @@ export async function chairsInsideFelt(page: Page) {
       const wrap = input.closest('.friends-lobby__chair-wrap')
       hit = Boolean(top && wrap && (top === input || wrap.contains(top)))
     }
-    const deal = document.querySelector('.friends-lobby__actions .btn')
+    const deal =
+      document.querySelector('.friends-lobby__actions .btn') ??
+      document.querySelector('.friends-lobby__waiting')
     const dr = deal ? deal.getBoundingClientRect() : null
     return {
       chairs,

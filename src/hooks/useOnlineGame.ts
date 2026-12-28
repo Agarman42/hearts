@@ -44,17 +44,20 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
   const [fatalKind, setFatalKind] = useState<FatalKind | null>(null)
   const [clockNote, setClockNote] = useState<string | null>(null)
   const [turnUntil, setTurnUntil] = useState<number | null>(null)
+  const [latencyMs, setLatencyMs] = useState<number | null>(null)
   const clientRef = useRef<RoomClient | null>(null)
   const seqRef = useRef(0)
   const playerIdRef = useRef<string | null>(null)
   const blockedRef = useRef(false)
+  const nameRef = useRef(opts.name)
+  nameRef.current = opts.name
 
   useEffect(() => {
     if (!opts.code) return
     const client = connectRoom({
       url: roomWsUrl(opts.wsUrl, opts.code),
       code: opts.code,
-      name: opts.name,
+      name: nameRef.current,
     })
     clientRef.current = client
     setConnected(false)
@@ -71,6 +74,9 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
       setFatal(next.message)
       setFatalKind(next.kind)
       setConnected(false)
+    })
+    const unsubLatency = client.subscribeLatency((ms) => {
+      setLatencyMs(ms)
     })
 
     const unsub = client.subscribe((msg: ServerMessage) => {
@@ -131,11 +137,18 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
       unsub()
       unsubConn()
       unsubFatal()
+      unsubLatency()
       client.close()
       clientRef.current = null
       setConnected(false)
     }
   }, [opts.wsUrl, opts.code])
+
+  useEffect(() => {
+    const next = opts.name.trim()
+    if (!next || next === 'You') return
+    clientRef.current?.identify(next)
+  }, [opts.name])
 
   useEffect(() => {
     if (!clockNote) return
@@ -178,6 +191,7 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
     replaceAvailable,
     clockNote,
     turnUntil,
+    latencyMs,
     error,
     fatal,
     fatalKind,

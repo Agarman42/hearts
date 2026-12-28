@@ -17,8 +17,10 @@
     radial-gradient(ellipse 80% 50% at 50% 100%, rgba(0, 0, 0, 0.55), transparent 60%),
     linear-gradient(175deg, #3d2614 0%, #1a0f08 42%, #0d0704 100%),
     #2a1810;
-  height: auto;
+  height: 100dvh;
+  height: var(--app-height, 100dvh);
   overflow-x: hidden;
+  overflow-y: auto;
   position: relative;
 }
 
@@ -41,7 +43,7 @@
   max-width: 440px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   box-sizing: border-box;
   flex: 0 0 auto;
   min-height: min-content;
@@ -90,6 +92,22 @@
   font-weight: 800;
   letter-spacing: 0;
   line-height: 1;
+}
+
+.friends-lobby__meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.friends-lobby__link {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #86efac;
 }
 
 .friends-lobby__code-card {
@@ -391,7 +409,12 @@
   .friends-lobby__seat-hint { grid-area: seat; text-align: left; }
   .friends-lobby__felt { grid-area: felt; min-height: 280px; }
   .friends-lobby__swap { grid-area: swap; }
-  .friends-lobby__actions { grid-area: actions; }
+  .friends-lobby__actions {
+    grid-area: actions;
+    position: static;
+    padding: 0;
+    background: none;
+  }
   .friends-lobby__error-block { grid-column: 1 / -1; }
 }
 
@@ -561,15 +584,16 @@
 }
 
 .friends-lobby__actions {
-  position: static;
+  position: sticky;
+  bottom: 0;
   width: 100%;
-  z-index: 1;
+  z-index: 2;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 0;
-  background: none;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(26, 15, 8, 0), #1a0f08 28%);
 }
 
 .friends-lobby__actions .btn--lg {

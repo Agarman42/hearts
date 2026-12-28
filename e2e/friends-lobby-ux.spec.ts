@@ -16,6 +16,7 @@ async function host(page: Page, game: 'Hearts' | 'Spades' | 'Euchre', name: stri
   await page.getByLabel('Your name at the table').fill(name)
   await page.getByRole('button', { name: 'Sit down' }).click()
   await expect(page.locator('.friends-lobby__code')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('button', { name: 'Deal now' })).toBeVisible({ timeout: 20_000 })
   return (await page.locator('.friends-lobby__code').innerText()).trim()
 }
 
@@ -31,7 +32,7 @@ test.describe('friends lobby join and seats', () => {
     await page.screenshot({ path: '/tmp/mp-ux-shots/pr1-home-390.png' })
 
     const codeField = page.getByLabel('Room code')
-    await expect(codeField).toHaveAttribute('maxlength', '4')
+    await expect(codeField).toHaveAttribute('maxlength', '180')
     await expect(codeField).toHaveAttribute('enterkeyhint', 'go')
 
     const code = await host(page, 'Hearts', 'Ada')
@@ -78,7 +79,7 @@ test.describe('friends lobby join and seats', () => {
     await expect(guestPage.getByRole('textbox', { name: 'Rename Ada 2', exact: true })).toHaveValue('Ada 2')
     await expect(guestPage.getByRole('textbox', { name: 'Rename Ada', exact: true })).toHaveValue('Ada')
     await expect(guestPage.getByRole('status').filter({ hasText: 'Ada 2 (you)' })).toBeVisible()
-    await expect(guestPage.getByText('Waiting for the host')).toBeVisible()
+    await expect(guestPage.getByText(/Waiting for .+ to deal/)).toBeVisible()
     await guestPage.screenshot({ path: '/tmp/mp-ux-shots/pr1-join-390.png' })
     await guest.close()
 

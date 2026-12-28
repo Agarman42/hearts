@@ -11,6 +11,7 @@ import { Card, Seat } from '../core/types'
 import type { TrickPlay } from '../games/types'
 import type { GameAction } from '../multiplayer/protocol'
 import { engineSeatFromSlot, screenSlot } from '../multiplayer/seats'
+import { linkStatusLine } from '../multiplayer/tableStatus'
 import { isQueenOfSpades } from '../games/hearts/scoring'
 import { PlayerSeat } from './PlayerSeat'
 import { TableHeader } from './TableHeader'
@@ -100,6 +101,8 @@ interface Props {
   connected?: boolean
   /** Online link has given up. The menu must not say the room is reconnecting. */
   connectionStopped?: boolean
+  latencyMs?: number | null
+  awaySeats?: Partial<Record<Seat, boolean>>
   onCardClick: (card: Card) => void
   onConfirmPass: () => void
   onAcceptReceived: () => void
@@ -158,6 +161,8 @@ export function Table({
   roomCode = null,
   connected = true,
   connectionStopped = false,
+  latencyMs = null,
+  awaySeats = {},
   onCardClick,
   onConfirmPass,
   onAcceptReceived,
@@ -1046,6 +1051,12 @@ export function Table({
         onSettings={onSettings}
         compact
         lastTrickPip={Boolean(state.lastTrick)}
+        linkLabel={
+          online
+            ? linkStatusLine(connected, connectionStopped, latencyMs)
+            : null
+        }
+        linkLive={connected && !connectionStopped}
       />
       <div className="table-strip-stack">
       {coachOpen && (
@@ -1098,6 +1109,7 @@ export function Table({
               !state.players[northSeat].isHuman
             }
             raceTo={state.rules.raceTo}
+            away={Boolean(awaySeats[northSeat])}
           />
         </div>
 
@@ -1112,6 +1124,7 @@ export function Table({
               !state.players[westSeat].isHuman
             }
             raceTo={state.rules.raceTo}
+            away={Boolean(awaySeats[westSeat])}
           />
         </div>
 
@@ -1183,6 +1196,7 @@ export function Table({
               !state.players[eastSeat].isHuman
             }
             raceTo={state.rules.raceTo}
+            away={Boolean(awaySeats[eastSeat])}
           />
         </div>
 

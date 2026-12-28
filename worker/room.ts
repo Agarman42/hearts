@@ -57,7 +57,7 @@ function isGameId(value: unknown): value is GameId {
 const ROOM_CLOSED_MSG = {
   type: 'error' as const,
   code: 'room_closed' as const,
-  message: 'This table is closed.',
+  message: 'This table has closed.',
 }
 
 export class RoomDurableObject {
@@ -83,11 +83,8 @@ export class RoomDurableObject {
     if (request.headers.get('Upgrade') !== 'websocket') {
       return new Response('Expected WebSocket', { status: 426 })
     }
-    // A missing room still accepts the socket so hello can answer room_not_found.
-    // An HTTP 404 looks the same as a dead network to the browser.
-    if (this.session?.isClosed()) {
-      return new Response('Room closed', { status: 410 })
-    }
+    // A missing or closed room still accepts the socket so hello can say why.
+    // An HTTP 404 or 410 looks the same as a dead network to the browser.
 
     const pair = new WebSocketPair()
     const client = pair[0]
@@ -104,6 +101,17 @@ export class RoomDurableObject {
       return
     }
     await this.hydrate()
+    let msg: ClientMessage
+    try {
+      msg = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw)) as ClientMessage
+    } catch {
+      ws.send(JSON.stringify({ type: 'error', code: 'unknown_action', message: 'Invalid JSON.' }))
+      return
+    }
+    if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') {
+      ws.send(JSON.stringify({ type: 'error', code: 'unknown_action', message: 'Invalid message.' }))
+      return
+    }
     if (!this.session) {
       ws.send(
         JSON.stringify({
@@ -121,15 +129,18 @@ export class RoomDurableObject {
       }
       return
     }
-    let msg: ClientMessage
-    try {
-      msg = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw)) as ClientMessage
-    } catch {
-      ws.send(JSON.stringify({ type: 'error', code: 'unknown_action', message: 'Invalid JSON.' }))
+    if (this.session.isClosed()) {
+      ws.send(JSON.stringify(ROOM_CLOSED_MSG))
+      try {
+        ws.close(1000, 'room closed')
+      } catch {
+        /* already gone */
+      }
       return
     }
-    if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') {
-      ws.send(JSON.stringify({ type: 'error', code: 'unknown_action', message: 'Invalid message.' }))
+    if (msg.type === 'ping') {
+      const t = typeof msg.t === 'number' ? msg.t : Date.now()
+      ws.send(JSON.stringify({ type: 'pong', t }))
       return
     }
 

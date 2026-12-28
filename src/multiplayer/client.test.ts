@@ -485,6 +485,49 @@ describe('connectRoom', () => {
     windowListeners.get('offline')?.(new Event('offline'))
     expect(states[states.length - 1]).toBe(false)
     expect(sockets).toHaveLength(1)
+    expect(sockets[0]!.readyState).toBe(3)
+    client.close()
+  })
+
+  it('probes a table before a name is chosen, then sits down', () => {
+    const ws = new ScriptedWS()
+    const client = connectRoom({
+      url: 'ws://test/room/K7QM',
+      code: 'K7QM',
+      name: '',
+      transport: () => ws as unknown as WebSocket,
+    })
+    ws.open()
+    expect(JSON.parse(ws.sent[0] ?? '{}').type).toBe('ping')
+    ws.onmessage?.({ data: JSON.stringify({ type: 'pong', t: Date.now() }) })
+    client.identify('Ada')
+    expect(JSON.parse(ws.sent[ws.sent.length - 1] ?? '{}')).toEqual({
+      type: 'hello',
+      name: 'Ada',
+      protocol: 1,
+    })
+    client.close()
+  })
+
+  it('answers a resume probe with the measured round trip', () => {
+    vi.useFakeTimers()
+    const { windowListeners } = installBrowser()
+    const sockets: ScriptedWS[] = []
+    const seen: number[] = []
+    const client = room(sockets)
+    client.subscribeLatency((ms) => seen.push(ms))
+    sockets[0]!.open()
+    sockets[0]!.onmessage?.({
+      data: JSON.stringify({ type: 'joined', token: 'tok', playerId: 'p0', seat: 0 }),
+    })
+    windowListeners.get('pageshow')?.(new Event('pageshow'))
+    const ping = JSON.parse(sockets[0]!.sent[sockets[0]!.sent.length - 1] ?? '{}') as {
+      type?: string
+      t?: number
+    }
+    expect(ping.type).toBe('ping')
+    sockets[0]!.onmessage?.({ data: JSON.stringify({ type: 'pong', t: ping.t }) })
+    expect(seen.length).toBeGreaterThan(0)
     client.close()
   })
 
