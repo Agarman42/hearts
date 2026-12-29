@@ -932,40 +932,50 @@ export function FriendsLobby({
                     {empty ? 'Sit' : isMe ? 'Stand' : pos}
                   </button>
                 </div>
-                {hasPartners && occupant && !isMe && (
-                  <div className="friends-lobby__rel">
-                    <button
-                      type="button"
-                      className="friends-lobby__rel-btn"
-                      onClick={() =>
-                        online.send({
-                          type: 'sit_relative',
-                          vsSeat: engineSeat,
-                          relation: 'partner',
-                        })
-                      }
-                    >
-                      Be {occupant.name.split(' ')[0]}'s partner
-                    </button>
-                    <button
-                      type="button"
-                      className="friends-lobby__rel-btn"
-                      onClick={() =>
-                        online.send({
-                          type: 'sit_relative',
-                          vsSeat: engineSeat,
-                          relation: 'opponent',
-                        })
-                      }
-                    >
-                      Sit against {occupant.name.split(' ')[0]}
-                    </button>
-                  </div>
-                )}
               </div>
             )
           })}
         </div>
+
+        {hasPartners && online.lobby && mySeat != null && (
+          <div className="friends-lobby__partner-bar">
+            {SEATS.map((engineSeat) => {
+              const occupant = online.lobby!.chairs[engineSeat]
+              if (!occupant || engineSeat === mySeat) return null
+              const first = occupant.name.split(' ')[0]
+              return (
+                <div key={engineSeat} className="friends-lobby__rel">
+                  <button
+                    type="button"
+                    className="friends-lobby__rel-btn"
+                    onClick={() =>
+                      online.send({
+                        type: 'sit_relative',
+                        vsSeat: engineSeat,
+                        relation: 'partner',
+                      })
+                    }
+                  >
+                    Be {first}'s partner
+                  </button>
+                  <button
+                    type="button"
+                    className="friends-lobby__rel-btn"
+                    onClick={() =>
+                      online.send({
+                        type: 'sit_relative',
+                        vsSeat: engineSeat,
+                        relation: 'opponent',
+                      })
+                    }
+                  >
+                    Sit against {first}
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
 
         {pendingForMe && (
           <div className="friends-lobby__swap" role="dialog" aria-label="Seat swap">

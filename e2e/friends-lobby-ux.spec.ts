@@ -80,6 +80,9 @@ test.describe('friends lobby join and seats', () => {
     await expect(guestPage.getByRole('textbox', { name: 'Rename Ada', exact: true })).toHaveValue('Ada')
     await expect(guestPage.getByRole('status').filter({ hasText: 'Ada 2 (you)' })).toBeVisible()
     await expect(guestPage.getByText(/Waiting for .+ to deal/)).toBeVisible()
+    await checkFeltAtSizes(guestPage)
+    await guestPage.setViewportSize({ width: 390, height: 844 })
+    await expect(guestPage.getByText('The host deals when the table is ready.')).toBeVisible()
     await guestPage.screenshot({ path: '/tmp/mp-ux-shots/pr1-join-390.png' })
     await guest.close()
 
@@ -123,6 +126,7 @@ test.describe('friends lobby join and seats', () => {
     const partner = await box(guestPage, '.friends-lobby__rel-btn')
     expect(partner.height).toBeGreaterThanOrEqual(44)
     expect(partner.width).toBeGreaterThanOrEqual(44)
+    await checkFeltAtSizes(guestPage)
     await guest.close()
 
     await page.setViewportSize({ width: 1280, height: 800 })

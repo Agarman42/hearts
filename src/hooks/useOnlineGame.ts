@@ -109,8 +109,14 @@ export function useOnlineGame(opts: UseOnlineGameOpts) {
       if (msg.type === 'snapshot') {
         setView(sanitizeProjectedView(msg.view))
         setMySeat(msg.view.viewerSeat)
-        setPaused(msg.paused ?? null)
-        if (!msg.paused) setReplaceAvailable(null)
+        if (msg.paused) {
+          setPaused(msg.paused)
+        } else if (msg.paused === null) {
+          setPaused(null)
+          setReplaceAvailable(null)
+        }
+        // A snapshot may omit paused. Keep the away banner until the lobby
+        // says every seated player is connected again.
         if (msg.note) setClockNote(msg.note)
         setTurnUntil(msg.turnUntil ?? null)
         return
