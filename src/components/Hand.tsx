@@ -124,7 +124,7 @@ export function Hand({
       const reserve = short && room >= 108 ? 36 : room >= 150 ? 52 : narrow ? 14 : 12
       const fitted = room > 12 ? Math.max(36, room - reserve) : undefined
       // Keep the fan inside the rail so it cannot cover the You bar.
-      let maxCardH =
+      const maxCardH =
         fitted == null ? undefined : room >= 120 ? Math.min(fitted, Math.max(72, room - 32)) : fitted
       if (el.clientWidth < 8) return
 
@@ -146,21 +146,6 @@ export function Hand({
           padL = need
           contentW = Math.max(0, el.clientWidth - padL - padR)
           next = layoutFor(contentW, maxCardH)
-        }
-      }
-
-      // A short rail can still clip the tilted bottoms. Shrink the face until
-      // the fan box and a small gap fit above the rail edge.
-      const bottomGap = 8
-      if (room > 0) {
-        for (let i = 0; i < 8; i++) {
-          const block = handFanBlockHeight(cards.length, next.cardW, next.cardH)
-          if (block <= room - bottomGap) break
-          const tighter = Math.max(72, next.cardH - 4)
-          if (tighter >= next.cardH - 0.5) break
-          if (maxCardH != null && tighter >= maxCardH) break
-          maxCardH = tighter
-          next = layoutFor(leftHandLayout ? contentW : el.clientWidth, maxCardH)
         }
       }
 
