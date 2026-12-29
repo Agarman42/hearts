@@ -63,7 +63,7 @@ import type {
   TurnClockSetting,
 } from './protocol'
 import { PROTOCOL_VERSION } from './protocol'
-import { SEAT_HOLD_MS } from './seatHold'
+import { HOST_HANDOFF_MS, SEAT_HOLD_MS } from './seatHold'
 import { newPlayerToken } from './token'
 
 export type DelayKind = 'ai' | 'recap' | 'lobby_disconnect' | 'match_disconnect' | 'turn_clock'
@@ -440,15 +440,17 @@ export class RoomSession {
       return { to: [] }
     }
 
+    const handed = this.maybeHandoffHost(now)
+
     if (!this.bundle) {
-      return this.tickLobbyDisconnects(now)
+      return this.withHostHandoff(handed, this.tickLobbyDisconnects(now), now)
     }
 
     const replaceOut = this.tickMatchReplace(now)
-    if (replaceOut) return this.withWake(replaceOut, now)
+    if (replaceOut) return this.withHostHandoff(handed, this.withWake(replaceOut, now), now)
 
     if (this.pendingDelay && now < this.pendingDelay.fireAt) {
-      return this.withWake({ to: [] }, now)
+      return this.withHostHandoff(handed, this.withWake({ to: [] }, now), now)
     }
 
     if (this.bundle.gameId === 'spades') {
@@ -456,14 +458,14 @@ export class RoomSession {
         this.bundle = { gameId: 'spades', state: advanceSpadesTrick(this.bundle.state) }
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
       if (this.bundle.state.phase === 'hand_result' && !this.bundle.state.matchComplete) {
         this.bundle = { gameId: 'spades', state: nextSpadesHand(this.bundle.state) }
         this.seatWaiters()
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
     }
 
@@ -472,7 +474,7 @@ export class RoomSession {
         this.bundle = { gameId: 'hearts', state: advanceHeartsTrick(this.bundle.state) }
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
       if (this.bundle.state.phase === 'hand_result' && !this.bundle.state.matchComplete) {
         this.bundle = { gameId: 'hearts', state: nextHeartsHand(this.bundle.state) }
@@ -480,7 +482,7 @@ export class RoomSession {
         this.bundle = { gameId: 'hearts', state: fillAiPassSelections(this.bundle.state) }
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
     }
 
@@ -490,54 +492,54 @@ export class RoomSession {
         this.bundle = { gameId: 'euchre', state: ackTrumpCall(s) }
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
       if (s.awaitingDiscardAck) {
         this.bundle = { gameId: 'euchre', state: ackDiscardComplete(s) }
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
       if (s.awaitingLonerAck) {
         this.bundle = { gameId: 'euchre', state: ackLonerChoice(s) }
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
       if (s.phase === 'trick_reveal') {
         this.bundle = { gameId: 'euchre', state: advanceEuchreTrick(s) }
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
       if (s.phase === 'hand_result' && !s.matchComplete) {
         this.bundle = { gameId: 'euchre', state: nextEuchreHand(s) }
         this.seatWaiters()
         this.seq += 1
         this.pendingDelay = null
-        return this.snapshotsWithAiDelay(now)
+        return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
       }
     }
 
     const settled = this.settleAllAiHeartsPass(now)
-    if (settled) return settled
+    if (settled) return this.withHostHandoff(handed, settled, now)
 
     const clockOut = this.takeClockPlay(now)
-    if (clockOut) return clockOut
+    if (clockOut) return this.withHostHandoff(handed, clockOut, now)
 
     if (this.isTurnPaused()) {
-      return this.withWake({ to: [] }, now)
+      return this.withHostHandoff(handed, this.withWake({ to: [] }, now), now)
     }
 
     const turn = whoseTurn(this.bundle)
     if (turn == null || !isAiSeat(this.bundle, turn)) {
       this.pendingDelay = null
-      return this.withWake({ to: [] }, now)
+      return this.withHostHandoff(handed, this.withWake({ to: [] }, now), now)
     }
     this.bundle = runAi(this.bundle)
     this.seq += 1
     this.pendingDelay = null
-    return this.snapshotsWithAiDelay(now)
+    return this.withHostHandoff(handed, this.snapshotsWithAiDelay(now), now)
   }
 
   markDisconnected(playerId: string, now: number): Outbox {
@@ -776,7 +778,11 @@ export class RoomSession {
         state: patchIdentities(this.bundle.state, this.lobby, this.spectators),
       } as GameBundle
       const snaps = this.snapshotsWithAiDelay(now)
-      return { ...snaps, to: [{ playerId, msg: joined }, ...snaps.to] }
+      // Snapshots omit chair presence. Peers need the lobby so Away clears.
+      return {
+        ...snaps,
+        to: [{ playerId, msg: joined }, ...this.broadcastLobby().to, ...snaps.to],
+      }
     }
     return this.withWake(
       { to: [{ playerId, msg: joined }, ...this.broadcastLobby().to] },
@@ -1074,14 +1080,34 @@ export class RoomSession {
 
   private passHost(leavingId: string): void {
     if (this.lobby.hostId !== leavingId) return
+    const next = this.nextHostId(leavingId, true) ?? this.nextHostId(leavingId, false)
+    if (next) this.lobby = { ...this.lobby, hostId: next }
+  }
+
+  private nextHostId(leavingId: string, connectedOnly: boolean): string | null {
     for (const seat of SEATS) {
       const occ = this.lobby.chairs[seat]
       if (!occ || occ.playerId === leavingId) continue
       if (this.spectators.has(occ.playerId)) continue
       if (this.bundle && !this.isHumanSeat(seat)) continue
-      this.lobby = { ...this.lobby, hostId: occ.playerId }
-      return
+      if (connectedOnly && this.disconnectedAt.has(occ.playerId)) continue
+      return occ.playerId
     }
+    return null
+  }
+
+  private maybeHandoffHost(now: number): boolean {
+    const hostId = this.lobby.hostId
+    const at = this.disconnectedAt.get(hostId)
+    if (at == null || now < at + HOST_HANDOFF_MS) return false
+    const before = this.lobby.hostId
+    this.passHost(hostId)
+    return this.lobby.hostId !== before
+  }
+
+  private withHostHandoff(handed: boolean, out: Outbox, now: number): Outbox {
+    if (!handed) return out
+    return this.withWake({ ...out, to: [...this.broadcastLobby().to, ...out.to] }, now)
   }
 
   private restoreHuman(playerId: string): void {
@@ -1409,6 +1435,11 @@ export class RoomSession {
       const fireAt = at + grace
       if (fireAt <= now) continue
       if (soonest == null || fireAt < soonest) soonest = fireAt
+    }
+    const hostAt = this.disconnectedAt.get(this.lobby.hostId)
+    if (hostAt != null) {
+      const handoffAt = hostAt + HOST_HANDOFF_MS
+      if (handoffAt > now && (soonest == null || handoffAt < soonest)) soonest = handoffAt
     }
     return soonest
   }

@@ -173,9 +173,9 @@ export function SpadesOverlay({
     }
     setRecapReady(false)
     setVisible(false)
-    const t = window.setTimeout(() => setVisible(true), HAND_RESULT_DELAY_MS)
+    const t = window.setTimeout(() => setVisible(true), online ? 0 : HAND_RESULT_DELAY_MS)
     return () => window.clearTimeout(t)
-  }, [state.phase, state.handNumber])
+  }, [state.phase, state.handNumber, online])
 
   if (state.phase !== 'hand_result' && state.phase !== 'game_over') return null
   if (skipRecaps && state.phase === 'hand_result' && !state.matchComplete) return null

@@ -6,6 +6,7 @@ class FakeSocket {
   sent: string[] = []
   closeCode: number | null = null
   closeReason = ''
+  attachment: { playerId?: string } = {}
   send(data: string) {
     this.sent.push(data)
   }
@@ -13,9 +14,11 @@ class FakeSocket {
     this.closeCode = code ?? null
     this.closeReason = reason ?? ''
   }
-  serializeAttachment() {}
+  serializeAttachment(value: { playerId?: string }) {
+    this.attachment = value
+  }
   deserializeAttachment() {
-    return {}
+    return this.attachment
   }
 }
 

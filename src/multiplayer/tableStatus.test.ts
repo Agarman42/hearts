@@ -25,6 +25,9 @@ describe('friends table status lines', () => {
     expect(linkStatusLine(true, false, 42)).toBe('Live · 42 ms')
     expect(linkStatusLine(false, false, 42)).toBe('Reconnecting')
     expect(waitingForHostLine('Ada')).toBe('Waiting for Ada to deal.')
+    expect(waitingForHostLine('Ada', true)).toBe(
+      'Ada stepped away. A new host can deal in a moment.',
+    )
   })
 
   it('names the partner and the computer the same way in every game', () => {

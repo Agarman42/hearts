@@ -1074,7 +1074,7 @@ export function FriendsLobby({
             </button>
           ) : (
             <p className="friends-lobby__waiting" role="status">
-              {waitingForHostLine(hostName)}
+              {waitingForHostLine(hostName, hostAway)}
             </p>
           )}
         </div>

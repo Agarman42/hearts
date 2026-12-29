@@ -138,6 +138,14 @@ describe('disconnect', () => {
     room.markDisconnected('p1', 5_000)
     const back = room.handle('p1', { type: 'hello', token, name: 'Ben' }, 20_000)
     expect(back.to.some((m) => m.msg.type === 'snapshot' && m.playerId === 'p1')).toBe(true)
+    const peerLobbyMsg = back.to.find((m) => m.playerId === 'p0' && m.msg.type === 'lobby')?.msg
+    expect(peerLobbyMsg?.type).toBe('lobby')
+    if (peerLobbyMsg && peerLobbyMsg.type === 'lobby') {
+      const chair = ([0, 1, 2, 3] as const)
+        .map((seat) => peerLobbyMsg.lobby.chairs[seat])
+        .find((occ) => occ?.playerId === 'p1')
+      expect(chair?.connected).toBe(true)
+    }
     const peerSnaps = back.to.filter((m) => m.playerId === 'p0' && m.msg.type === 'snapshot')
     expect(peerSnaps.length).toBeGreaterThan(0)
     for (const entry of peerSnaps) {
@@ -404,6 +412,31 @@ describe('disconnect', () => {
     expect(room.debugLobby().hostId).toBe('p1')
     const told = out.to.find((entry) => entry.playerId === 'p1' && entry.msg.type === 'lobby')
     expect(told?.msg.type === 'lobby' ? told.msg.lobby.hostId : null).toBe('p1')
+  })
+
+  it('hands the deal to a connected player when the host stays gone', () => {
+    const room = RoomSession.create({
+      code: 'K7QM',
+      gameId: 'euchre',
+      hostId: 'p0',
+      hostName: 'Ada',
+    })
+    room.handle('p0', { type: 'hello', name: 'Ada' }, 0)
+    room.handle('p1', { type: 'hello', name: 'Ben' }, 0)
+    room.markDisconnected('p0', 1_000)
+    expect(room.debugLobby().hostId).toBe('p0')
+    const early = room.tick(1_000 + 5_000)
+    expect(room.debugLobby().hostId).toBe('p0')
+    expect(early.to.some((m) => m.msg.type === 'lobby')).toBe(false)
+    const out = room.tick(1_000 + 15_000)
+    expect(room.debugLobby().hostId).toBe('p1')
+    expect(room.debugLobby().chairs[0]?.playerId).toBe('p0')
+    expect(room.debugLobby().chairs[0]?.connected).toBe(false)
+    const told = out.to.find((entry) => entry.playerId === 'p1' && entry.msg.type === 'lobby')
+    expect(told?.msg.type === 'lobby' ? told.msg.lobby.hostId : null).toBe('p1')
+    const start = room.handle('p1', { type: 'start' }, 1_000 + 15_000)
+    expect(start.to.some((m) => m.msg.type === 'error')).toBe(false)
+    expect(room.debugBundle()).not.toBeNull()
   })
 
   it('keeps a lobby chair through a five-minute drop', () => {
