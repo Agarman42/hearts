@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { handFanTiltRad, layoutHandFan } from './handFan'
+import { handFanBlockHeight, handFanSideOverhang, handFanTiltRad, layoutHandFan } from './handFan'
 
 function visualWidth(width: number, size: 'small' | 'medium' | 'large' = 'medium') {
   const layout = layoutHandFan(width, 13, true, size)
@@ -54,6 +54,8 @@ describe('layoutHandFan', () => {
           expect(layout.fanWidth + overhang * 2, `${size} ${count} at ${width}`).toBeLessThanOrEqual(
             width + 0.5,
           )
+          expect(handFanSideOverhang(count, layout.cardH)).toBeCloseTo(overhang, 5)
+          expect(handFanBlockHeight(count, layout.cardW, layout.cardH)).toBeGreaterThan(layout.cardH)
         }
       }
     }

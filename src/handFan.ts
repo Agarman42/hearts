@@ -32,6 +32,23 @@ export function handFanTiltRad(count: number): number {
   return (Math.min(12, 5 + n * 0.45) * Math.PI) / 180
 }
 
+/** How far a tilted end card reaches past the unrotated fan edge. */
+export function handFanSideOverhang(count: number, cardH: number): number {
+  if (count <= 1) return 0
+  return Math.sin(handFanTiltRad(count)) * cardH
+}
+
+/** Height of the fan box, including tilt, pick slack, and the arch. */
+export function handFanBlockHeight(count: number, cardW: number, cardH: number): number {
+  const n = Math.max(count, 0)
+  const archPx = cardH < 80 || n <= 1 ? 0 : Math.min(22, 8 + n * 0.9)
+  const tilt = handFanTiltRad(n)
+  const tiltSlack =
+    n <= 1 ? 0 : Math.ceil((cardW / 2) * Math.sin(tilt) + cardH * (1 - Math.cos(tilt)))
+  const pickSlack = 12
+  return cardH + tiltSlack + pickSlack + (cardH < 80 ? 0 : 16) + archPx
+}
+
 /**
  * Fit a fanned hand inside the rail. End cards rotate around their bottom
  * edge, so a full Hearts hand reserves that overhang or the rightmost index
