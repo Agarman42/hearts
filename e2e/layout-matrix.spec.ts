@@ -489,6 +489,13 @@ test.describe('layout matrix', () => {
             }
             const sheet = sheets[fixture]
             if (sheet) await page.locator(sheet).first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => undefined)
+            if (fixture === 'heartsYouLead') {
+              await page
+                .locator('.your-turn-banner, .status-bar--your-turn')
+                .first()
+                .waitFor({ state: 'visible', timeout: 8000 })
+                .catch(() => undefined)
+            }
             if (opts?.freeze && opts.settleMs) {
               // Stay under the 280ms scoop. Hearts flights take longer than that
               // at instant speed, so that visit lands them with reduced motion.
