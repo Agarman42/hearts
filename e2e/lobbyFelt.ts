@@ -33,6 +33,19 @@ export async function chairsInsideFelt(page: Page) {
       document.querySelector('.friends-lobby__actions .btn') ??
       document.querySelector('.friends-lobby__waiting')
     const dr = deal ? deal.getBoundingClientRect() : null
+    const south = document.querySelector('.friends-lobby__chair-wrap--south')
+    const sr = south ? south.getBoundingClientRect() : null
+    const overlapsSouth = (el: Element | null) => {
+      if (!el || !sr) return false
+      const r = el.getBoundingClientRect()
+      const x = Math.min(r.right, sr.right) - Math.max(r.left, sr.left)
+      const y = Math.min(r.bottom, sr.bottom) - Math.max(r.top, sr.top)
+      return x > 1 && y > 1
+    }
+    const waitingOverSouth = [...document.querySelectorAll('.friends-lobby__waiting')].some(
+      (el) => overlapsSouth(el),
+    )
+    const actionsOverSouth = overlapsSouth(document.querySelector('.friends-lobby__actions'))
     return {
       chairs,
       hit,
@@ -42,6 +55,8 @@ export async function chairsInsideFelt(page: Page) {
       dealBottom: dr ? dr.bottom : null,
       dealLeft: dr ? dr.left : null,
       dealRight: dr ? dr.right : null,
+      waitingOverSouth,
+      actionsOverSouth,
       innerWidth: window.innerWidth,
       innerHeight: window.innerHeight,
       appHeight: Number.parseFloat(
@@ -56,6 +71,8 @@ export async function chairsInsideFelt(page: Page) {
     expect(chair.inside, chair.pos).toBe(true)
   }
   expect(result.hit, 'south name hits that chair').toBe(true)
+  expect(result.waitingOverSouth, 'waiting text over south chair').toBe(false)
+  expect(result.actionsOverSouth, 'lobby actions over south chair').toBe(false)
   expect(result.scrollX, 'horizontal scroll').toBeLessThanOrEqual(1)
   const ctaMustFit =
     result.innerHeight >= 844 ||

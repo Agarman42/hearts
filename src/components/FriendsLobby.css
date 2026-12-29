@@ -1,5 +1,5 @@
 /* =========================================================
-   Friends lobby — felt table, big code, four chairs
+   Friends lobby: felt table, big code, four chairs
    ========================================================= */
 
 .friends-lobby {
@@ -20,7 +20,7 @@
   height: 100dvh;
   height: var(--app-height, 100dvh);
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: hidden;
   position: relative;
 }
 
@@ -45,8 +45,11 @@
   flex-direction: column;
   gap: 6px;
   box-sizing: border-box;
-  flex: 0 0 auto;
-  min-height: min-content;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding:
     max(8px, env(safe-area-inset-top))
     16px
@@ -201,6 +204,7 @@
   position: relative;
   flex: 0 0 auto;
   min-height: max-content;
+  overflow: visible;
   border-radius: 28px;
   padding: 8px;
   display: grid;
@@ -392,6 +396,7 @@
       'rules felt'
       'partners felt'
       'seat felt'
+      'partnerbar felt'
       'swap felt'
       'actions felt';
     align-items: start;
@@ -407,7 +412,8 @@
   .friends-lobby__rules { grid-area: rules; }
   .friends-lobby__partners { grid-area: partners; }
   .friends-lobby__seat-hint { grid-area: seat; text-align: left; }
-  .friends-lobby__felt { grid-area: felt; min-height: 280px; }
+  .friends-lobby__felt { grid-area: felt; min-height: 280px; overflow: visible; }
+  .friends-lobby__partner-bar { grid-area: partnerbar; }
   .friends-lobby__swap { grid-area: swap; }
   .friends-lobby__actions {
     grid-area: actions;
@@ -488,10 +494,17 @@
   cursor: pointer;
 }
 
-.friends-lobby__rel {
+.friends-lobby__partner-bar {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  width: 100%;
+}
+
+.friends-lobby__rel {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
   width: 100%;
 }
 
@@ -584,8 +597,8 @@
 }
 
 .friends-lobby__actions {
-  position: sticky;
-  bottom: 0;
+  position: static;
+  flex: 0 0 auto;
   width: 100%;
   z-index: 2;
   box-sizing: border-box;
@@ -593,7 +606,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px 0 max(8px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(26, 15, 8, 0), #1a0f08 28%);
+  background: #1a0f08;
 }
 
 .friends-lobby__actions .btn--lg {
@@ -707,10 +720,25 @@
 }
 
 /*
- * Phone Spades and Euchre. The partner line used the last spare under
- * Deal now at 390x844. Tighten the code card, the felt, and the chairs.
- * Seat buttons sit in the open middle so Waiting for the host stays on screen.
+ * Phone felt uses two rows so the south chair stays above the in-flow
+ * lobby actions. West and east span both rows, the same table shape
+ * already used on a wide short desktop. Partner buttons stay in the
+ * chair column so they cannot cover a name.
  */
+@media (max-width: 799px) {
+  .friends-lobby__felt {
+    grid-template-areas:
+      'w n e'
+      'w s e';
+    grid-template-rows: auto auto;
+  }
+
+  .friends-lobby__chair-wrap--west,
+  .friends-lobby__chair-wrap--east {
+    align-self: center;
+  }
+}
+
 @media (max-width: 799px) and (max-height: 900px) {
   .friends-lobby__stage:has(.friends-lobby__partners) .friends-lobby__code-card {
     padding: 4px 12px;
@@ -729,14 +757,6 @@
     padding: 4px 6px;
   }
 
-  .friends-lobby__rel {
-    position: absolute;
-    z-index: 2;
-    left: 50%;
-    top: 50%;
-    width: min(9.5rem, 38%);
-    transform: translate(-50%, -50%);
-  }
 }
 
 /* The banner takes its own row. The table fills what is left, so the hand stays on screen. */
