@@ -70,7 +70,6 @@ test('a dropped friend is explained, and leaving makes the next person host', as
   expect(overflow).toBeLessThanOrEqual(1)
   await page.screenshot({ path: '/tmp/mp-ux-shots/pr3-away-390.png' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await expect(page.getByText('Ben stepped away')).toBeVisible()
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
@@ -79,6 +78,8 @@ test('a dropped friend is explained, and leaving makes the next person host', as
   await page.setViewportSize({ width: 390, height: 844 })
 
   await cameBack
+  await expect(page.getByText('Ben stepped away')).toHaveCount(0)
+  await expect(page.locator('.seat--away')).toHaveCount(0)
   await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('button', { name: 'Home · save progress' }).click()
   await expect(guest.getByText('You are the host now. You start the next game.')).toBeVisible({

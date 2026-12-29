@@ -14,6 +14,10 @@ export type RoomFatal = { kind: FatalKind; message: string }
 export const UNREACHABLE_MESSAGE = "Can't reach the table server. Check your connection."
 export const STOPPED_MESSAGE = 'Lost the table. Check your connection or join again from Home.'
 export const HIDDEN_REFRESH_MS = 20_000
+/** Socket opened but hello never got a joined or error reply. */
+export const HELLO_WAIT_MS = 8_000
+/** A seated action got no snapshot, lobby, or error. */
+export const ACTION_WAIT_MS = 8_000
 
 export type TransportFactory = (url: string) => WebSocket
 
@@ -126,6 +130,8 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
   let token = opts.token ?? readStoredToken(opts.code)
   let helloSentAt = 0
   let probeTimer: ReturnType<typeof setTimeout> | null = null
+  let helloTimer: ReturnType<typeof setTimeout> | null = null
+  let actionTimer: ReturnType<typeof setTimeout> | null = null
   let joinedThisSocket = false
   let helloName = opts.name
 
@@ -159,8 +165,24 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     }
   }
 
+  function clearHelloWait(): void {
+    if (helloTimer != null) {
+      clearTimeout(helloTimer)
+      helloTimer = null
+    }
+  }
+
+  function clearActionWait(): void {
+    if (actionTimer != null) {
+      clearTimeout(actionTimer)
+      actionTimer = null
+    }
+  }
+
   function flushOutbound(): void {
     if (!ws || ws.readyState !== WS_OPEN || !joinedThisSocket) return
+    if (outbound.length === 0) return
+    armActionWait()
     while (outbound.length > 0) {
       const next = outbound.shift()
       if (next) ws.send(JSON.stringify(next))
@@ -237,6 +259,8 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     if (probing && msg.type === 'error' && msg.code === 'unknown_action') {
       return
     }
+    clearHelloWait()
+    clearActionWait()
     if (msg.type === 'joined') {
       persistToken(opts.code, msg.token)
       token = msg.token
@@ -277,6 +301,34 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       : { type: 'hello', name, protocol: PROTOCOL_VERSION }
     helloSentAt = Date.now()
     socket.send(JSON.stringify(hello))
+    armHelloWait()
+  }
+
+  function armHelloWait(): void {
+    clearHelloWait()
+    helloTimer = setTimeout(() => {
+      helloTimer = null
+      if (closed || gaveUp || joinedThisSocket) return
+      if (!tabVisible() || !browserOnline()) return
+      if (!everJoined) {
+        attempts += 1
+        if (attempts >= FIRST_JOIN_ATTEMPTS) {
+          giveUp({ kind: 'unreachable', message: UNREACHABLE_MESSAGE })
+          return
+        }
+      }
+      dropAndAttach()
+    }, HELLO_WAIT_MS)
+  }
+
+  function armActionWait(): void {
+    if (!joinedThisSocket || actionTimer != null) return
+    actionTimer = setTimeout(() => {
+      actionTimer = null
+      if (closed || gaveUp) return
+      if (!tabVisible() || !browserOnline()) return
+      dropAndAttach()
+    }, ACTION_WAIT_MS)
   }
 
   function greet(socket: WebSocket): void {
@@ -305,6 +357,8 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
     if (ws && ws !== socket) discardSocket(ws)
     ws = socket
     joinedThisSocket = false
+    clearHelloWait()
+    clearActionWait()
     socket.onopen = () => {
       emitConnection(true)
       greet(socket)
@@ -368,6 +422,8 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       hiddenAt = Date.now()
       clearReconnectTimer()
       clearProbe()
+      clearHelloWait()
+      clearActionWait()
       return
     }
     const hiddenFor = hiddenAt == null ? 0 : Date.now() - hiddenAt
@@ -377,16 +433,30 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       return
     }
     resumeLink()
+    if (ws && ws.readyState === WS_OPEN && !joinedThisSocket && (readyToSit(helloName) || token)) {
+      armHelloWait()
+    }
   }
 
   function onPageShow(): void {
     resumeLink()
   }
 
+  function onFreeze(): void {
+    if (closed || gaveUp) return
+    hiddenAt = Date.now()
+    clearReconnectTimer()
+    clearProbe()
+    clearHelloWait()
+    clearActionWait()
+  }
+
   function onOffline(): void {
     if (closed || gaveUp) return
     clearReconnectTimer()
     clearProbe()
+    clearHelloWait()
+    clearActionWait()
     emitConnection(false)
     const current = ws
     ws = null
@@ -401,6 +471,8 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
 
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', onVisibility)
+    document.addEventListener('freeze', onFreeze)
+    document.addEventListener('resume', onPageShow)
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('offline', onOffline)
@@ -417,6 +489,7 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
         return
       }
       if (ws && ws.readyState === WS_OPEN && joinedThisSocket) {
+        armActionWait()
         ws.send(JSON.stringify(msg))
         return
       }
@@ -467,9 +540,13 @@ export function connectRoom(opts: ConnectRoomOpts): RoomClient {
       closed = true
       clearReconnectTimer()
       clearProbe()
+      clearHelloWait()
+      clearActionWait()
       outbound.length = 0
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibility)
+        document.removeEventListener('freeze', onFreeze)
+        document.removeEventListener('resume', onPageShow)
       }
       if (typeof window !== 'undefined') {
         window.removeEventListener('offline', onOffline)

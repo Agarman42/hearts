@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  ACTION_WAIT_MS,
   connectRoom,
+  HELLO_WAIT_MS,
   HIDDEN_REFRESH_MS,
   readStoredToken,
   reconnectDelayMs,
@@ -655,6 +657,52 @@ describe('connectRoom', () => {
     expect(fatals[0]?.kind).toBe('unreachable')
     client.retry()
     expect(sockets).toHaveLength(4)
+    client.close()
+  })
+
+  it('opens a fresh socket when hello gets no reply', () => {
+    vi.useFakeTimers()
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    sockets[0]!.open()
+    expect(JSON.parse(sockets[0]!.sent[0] ?? '{}').type).toBe('hello')
+    vi.advanceTimersByTime(HELLO_WAIT_MS)
+    expect(sockets).toHaveLength(2)
+    client.close()
+  })
+
+  it('reconnects when a seated action gets no reply', () => {
+    vi.useFakeTimers()
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    sockets[0]!.open()
+    sockets[0]!.onmessage?.({
+      data: JSON.stringify({ type: 'joined', token: 'tok', playerId: 'p0', seat: 0 }),
+    })
+    client.send({ type: 'set_ready', ready: true })
+    vi.advanceTimersByTime(ACTION_WAIT_MS)
+    expect(sockets).toHaveLength(2)
+    client.close()
+  })
+
+  it('does not drop the socket when a reply arrives before the action wait is armed', () => {
+    vi.useFakeTimers()
+    const sockets: ScriptedWS[] = []
+    const client = room(sockets)
+    sockets[0]!.open()
+    sockets[0]!.onmessage?.({
+      data: JSON.stringify({ type: 'joined', token: 'tok', playerId: 'p0', seat: 0 }),
+    })
+    const original = sockets[0]!.send.bind(sockets[0]!)
+    sockets[0]!.send = (data: string) => {
+      original(data)
+      sockets[0]!.onmessage?.({
+        data: JSON.stringify({ type: 'lobby', lobby: { code: 'K7QM' } }),
+      })
+    }
+    client.send({ type: 'set_ready', ready: true })
+    vi.advanceTimersByTime(ACTION_WAIT_MS)
+    expect(sockets).toHaveLength(1)
     client.close()
   })
 })

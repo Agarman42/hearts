@@ -19,17 +19,17 @@ async function poke(page: Page) {
   if (await skip.isVisible().catch(() => false)) await skip.click().catch(() => {})
   const lock = page.getByRole('button', { name: /^Lock in / })
   if ((await lock.count()) > 0 && (await lock.first().isEnabled().catch(() => false))) {
-    await lock.first().click().catch(() => {})
+    await lock.first().click({ timeout: 800 }).catch(() => {})
     return
   }
   const pick = page.locator('.spades-bid__pick').first()
   if ((await pick.count()) > 0 && (await pick.isEnabled().catch(() => false))) {
-    await pick.click().catch(() => {})
+    await pick.click({ timeout: 800 }).catch(() => {})
     return
   }
   const bid = page.getByRole('button', { name: /^(Pass|Order up|Pick up|Clubs|Diamonds|Hearts|Spades|Alone|Go alone)$/ })
   if ((await bid.count()) > 0 && (await bid.first().isEnabled().catch(() => false))) {
-    await bid.first().click().catch(() => {})
+    await bid.first().click({ timeout: 800 }).catch(() => {})
     return
   }
   const hit = page.locator('.table-hand button.hand__hit:enabled')
@@ -84,10 +84,8 @@ test('Spades and Euchre hand rows keep a 12px portrait gap', async ({ browser, p
     const started = Date.now()
     let measured = -1
     while (Date.now() - started < 70_000) {
-      if (await page.locator(row).first().isVisible().catch(() => false)) {
-        measured = await gap(page, row, name)
-        if (measured >= 12) break
-      }
+      measured = await gap(page, row, name)
+      if (measured >= 12) break
       await poke(page)
       await poke(guest)
       await page.waitForTimeout(40)

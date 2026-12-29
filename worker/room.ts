@@ -153,9 +153,10 @@ export class RoomDurableObject {
     const joined = out.to.find((m) => m.msg.type === 'joined' && m.playerId === playerId)
     if (joined?.msg.type === 'joined') {
       socket.serializeAttachment({ playerId: joined.msg.playerId })
+      this.closeOtherSockets(socket, joined.msg.playerId)
     }
-    this.dispatch(out)
     await this.persist()
+    this.dispatch(out)
     await this.schedule(out)
   }
 
@@ -169,9 +170,11 @@ export class RoomDurableObject {
     if (!this.session) return
     const att = (ws as CfWebSocket).deserializeAttachment()
     if (!att?.playerId) return
+    // A phone often opens the new socket before the old one finishes closing.
+    if (this.playerHasOtherSocket(ws, att.playerId)) return
     const out = this.session.markDisconnected(att.playerId, Date.now())
-    this.dispatch(out)
     await this.persist()
+    this.dispatch(out)
     await this.schedule(out)
     if (this.session.isClosed()) await this.shutdownRoom('session_closed')
   }
@@ -203,8 +206,8 @@ export class RoomDurableObject {
       await this.shutdownRoom('session_closed')
       return
     }
-    this.dispatch(out)
     await this.persist()
+    this.dispatch(out)
     await this.schedule(out)
   }
 
@@ -233,6 +236,28 @@ export class RoomDurableObject {
     })
     await this.persist()
     return Response.json({ ok: true, code: body.code, token, playerId: hostId })
+  }
+
+  private playerHasOtherSocket(ws: WebSocket, playerId: string): boolean {
+    for (const other of this.ctx.getWebSockets()) {
+      if (other === ws) continue
+      const att = (other as CfWebSocket).deserializeAttachment()
+      if (att?.playerId === playerId) return true
+    }
+    return false
+  }
+
+  private closeOtherSockets(keep: WebSocket, playerId: string): void {
+    for (const other of this.ctx.getWebSockets()) {
+      if (other === keep) continue
+      const att = (other as CfWebSocket).deserializeAttachment()
+      if (att?.playerId !== playerId) continue
+      try {
+        other.close(1000, 'replaced')
+      } catch {
+        /* already gone */
+      }
+    }
   }
 
   private resolvePlayerId(msg: ClientMessage, attached?: string): string {

@@ -47,8 +47,12 @@ export function linkStatusLine(
   return 'Live'
 }
 
-export function waitingForHostLine(hostName: string): string {
+export function waitingForHostLine(hostName: string, hostAway = false): string {
   const name = hostName.trim()
+  if (hostAway) {
+    if (!name || name === 'the host') return 'The host stepped away. A new host can deal in a moment.'
+    return `${name} stepped away. A new host can deal in a moment.`
+  }
   if (!name || name === 'the host') return 'Waiting for the host to deal.'
   return `Waiting for ${name} to deal.`
 }
