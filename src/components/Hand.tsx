@@ -8,7 +8,12 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { Card } from '../core/types'
-import { handFanTiltRad, layoutHandFan, type HandFanSize } from '../handFan'
+import {
+  handFanBlockHeight,
+  handFanSideOverhang,
+  layoutHandFan,
+  type HandFanSize,
+} from '../handFan'
 import { nextHandCardId, type HandMoveKey } from '../handKeys'
 import {
   HAND_TAP_SLOP_PX,
@@ -119,16 +124,46 @@ export function Hand({
       const reserve = short && room >= 108 ? 36 : room >= 150 ? 52 : narrow ? 14 : 12
       const fitted = room > 12 ? Math.max(36, room - reserve) : undefined
       // Keep the fan inside the rail so it cannot cover the You bar.
-      const maxCardH =
+      let maxCardH =
         fitted == null ? undefined : room >= 120 ? Math.min(fitted, Math.max(72, room - 32)) : fitted
       if (el.clientWidth < 8) return
-      const next = layoutHandFan(
-        el.clientWidth,
-        cards.length,
-        Boolean(passMode),
-        size,
-        maxCardH,
-      )
+
+      const railStyle = getComputedStyle(el)
+      if (!leftHandLayout) el.style.paddingLeft = ''
+      let padL = parseFloat(railStyle.paddingLeft) || 0
+      const padR = parseFloat(railStyle.paddingRight) || 0
+      const layoutFor = (width: number, cap?: number) =>
+        layoutHandFan(width, cards.length, Boolean(passMode), size, cap)
+
+      // Left-hand fans start at the rail edge. The tilted first card needs
+      // that overhang as padding, or the corner slides off the phone.
+      let contentW = Math.max(0, el.clientWidth - padL - padR)
+      let next = layoutFor(leftHandLayout ? contentW : el.clientWidth, maxCardH)
+      if (leftHandLayout && cards.length > 1) {
+        const need = Math.ceil(handFanSideOverhang(cards.length, next.cardH)) + 6
+        if (need > padL + 0.5) {
+          el.style.paddingLeft = `${need}px`
+          padL = need
+          contentW = Math.max(0, el.clientWidth - padL - padR)
+          next = layoutFor(contentW, maxCardH)
+        }
+      }
+
+      // A short rail can still clip the tilted bottoms. Shrink the face until
+      // the fan box and a small gap fit above the rail edge.
+      const bottomGap = 8
+      if (room > 0) {
+        for (let i = 0; i < 8; i++) {
+          const block = handFanBlockHeight(cards.length, next.cardW, next.cardH)
+          if (block <= room - bottomGap) break
+          const tighter = Math.max(72, next.cardH - 4)
+          if (tighter >= next.cardH - 0.5) break
+          if (maxCardH != null && tighter >= maxCardH) break
+          maxCardH = tighter
+          next = layoutFor(leftHandLayout ? contentW : el.clientWidth, maxCardH)
+        }
+      }
+
       setLayout({ cardW: next.cardW, step: next.step, cardH: next.cardH })
       setFitted(true)
     }
@@ -156,7 +191,7 @@ export function Hand({
       mo.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [cards.length, passMode])
+  }, [cards.length, passMode, leftHandLayout])
 
   const n = cards.length
   const fanWidth =
@@ -164,14 +199,7 @@ export function Hand({
 
   const archPx = layout.cardH < 80 || n <= 1 ? 0 : Math.min(22, 8 + n * 0.9)
   const maxRotate = Math.min(12, 5 + n * 0.45)
-  const tilt = handFanTiltRad(n)
-  // End cards rotate around the bottom edge, so the axis box grows past cardH.
-  const tiltSlack =
-    n <= 1
-      ? 0
-      : Math.ceil((layout.cardW / 2) * Math.sin(tilt) + layout.cardH * (1 - Math.cos(tilt)))
-  const pickSlack = 12
-  const fanHeight = layout.cardH + tiltSlack + pickSlack + (layout.cardH < 80 ? 0 : 16) + archPx
+  const fanHeight = handFanBlockHeight(n, layout.cardW, layout.cardH)
 
   const isPlayable = useCallback(
     (card: Card) => {

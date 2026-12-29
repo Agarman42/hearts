@@ -2249,7 +2249,7 @@ html[data-reduce-motion='true'] .drama-flash {
     align-items: flex-start;
     justify-content: flex-start;
     padding-top: 1px;
-    padding-bottom: 0;
+    padding-bottom: 8px;
   }
 }
 
