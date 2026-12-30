@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" role="img" aria-label="Card back">
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a3a6e"/>
+      <stop offset="0.45" stop-color="#10264c"/>
+      <stop offset="1" stop-color="#071226"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8e7b0"/>
+      <stop offset="0.45" stop-color="#d4af37"/>
+      <stop offset="1" stop-color="#8a6414"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="55%">
+      <stop offset="0" stop-color="#f0d78c" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#f0d78c" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lattice" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M8 1.5 L14.5 8 L8 14.5 L1.5 8 Z" fill="none" stroke="#d4af37" stroke-opacity="0.28" stroke-width="0.7"/>
+      <circle cx="8" cy="8" r="1.05" fill="#f0d78c" fill-opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="200" height="300" rx="10" fill="url(#navy)"/>
+  <rect x="10" y="10" width="180" height="280" rx="6" fill="url(#lattice)"/>
+  <rect width="200" height="300" rx="10" fill="url(#glow)"/>
+  <rect x="7" y="7" width="186" height="286" rx="8" fill="none" stroke="url(#gold)" stroke-width="3.2"/>
+  <rect x="13" y="13" width="174" height="274" rx="5" fill="none" stroke="#f8e7b0" stroke-opacity="0.55" stroke-width="1.1"/>
+  <g fill="none" stroke="url(#gold)" stroke-width="1.4" stroke-linecap="round">
+    <path d="M22 28 C28 22 36 22 40 28"/>
+    <path d="M178 28 C172 22 164 22 160 28"/>
+    <path d="M22 272 C28 278 36 278 40 272"/>
+    <path d="M178 272 C172 278 164 278 160 272"/>
+  </g>
+  <g transform="translate(100 150)">
+    <circle r="52" fill="#0b1c38" stroke="url(#gold)" stroke-width="2.4"/>
+    <circle r="44" fill="none" stroke="#f8e7b0" stroke-opacity="0.35" stroke-width="1"/>
+    <path d="M0 -34 L28 0 L0 34 L-28 0 Z" fill="none" stroke="url(#gold)" stroke-width="1.6"/>
+    <g fill="#f3d98a">
+      <path d="M0 -22 C-7 -14 -7 -6 0 2 C7 -6 7 -14 0 -22 Z"/>
+      <path d="M0 8 C-8 8 -12 14 -8 20 C-4 16 4 16 8 20 C12 14 8 8 0 8 Z"/>
+      <path d="M-22 0 C-16 -6 -10 -4 -8 0 C-10 4 -16 6 -22 0 Z"/>
+      <path d="M22 0 C16 -6 10 -4 8 0 C10 4 16 6 22 0 Z"/>
+    </g>
+    <circle r="5.5" fill="#10264c" stroke="#f3d98a" stroke-width="1.4"/>
+    <circle r="2.2" fill="#f3d98a"/>
+  </g>
+</svg>

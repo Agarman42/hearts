@@ -94,7 +94,7 @@ export function EuchrePlayerHud({ state, active = false, yourSeat = 0 }: Props) 
           </div>
         )}
         <div className="spades-hud__score" title={`${teamLabel(yourTeam, yourTeam)} score`}>
-          <span className="spades-hud__score-label">{teamLabel(yourTeam, yourTeam)}</span>
+          <span className="spades-hud__score-label">Pts</span>
           <span className="spades-hud__score-value">
             {displayMatchScore(state.teamScores[yourTeam], raceTo)}
           </span>
@@ -103,7 +103,7 @@ export function EuchrePlayerHud({ state, active = false, yourSeat = 0 }: Props) 
           className="spades-hud__score spades-hud__score--opp"
           title={`${teamLabel(oppTeam, yourTeam)} score`}
         >
-          <span className="spades-hud__score-label">{teamLabel(oppTeam, yourTeam)}</span>
+          <span className="spades-hud__score-label">Them</span>
           <span className="spades-hud__score-value">
             {displayMatchScore(state.teamScores[oppTeam], raceTo)}
           </span>

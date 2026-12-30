@@ -18,6 +18,7 @@ html[data-reduce-motion='true'] *::after {
   font-weight: 800;
   font-size: 14px;
   letter-spacing: 0.01em;
+  word-spacing: inherit;
   cursor: pointer;
   transition:
     transform 120ms ease,
@@ -37,7 +38,7 @@ html[data-reduce-motion='true'] *::after {
   cursor: not-allowed;
 }
 
-/* Casino gold primary — used everywhere (table, modals, overlay, settings) */
+/* Casino gold primary. used everywhere (table, modals, overlay, settings) */
 .btn--primary {
   color: #1a0e04;
   background: linear-gradient(180deg, #ffe08a 0%, #f0b429 45%, #d4920a 100%);
@@ -87,7 +88,7 @@ html[data-reduce-motion='true'] *::after {
   border-radius: 16px;
 }
 
-/* —— Shared chrome: back / icon buttons —— */
+/* Shared chrome: back / icon buttons */
 .back-btn {
   position: relative;
   display: inline-grid;

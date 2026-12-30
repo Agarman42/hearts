@@ -4,7 +4,8 @@
   justify-content: space-between;
   gap: 8px;
   width: auto;
-  max-width: min(340px, 88vw);
+  width: max-content;
+  max-width: min(560px, calc(100vw - 16px));
   margin: 0 auto;
   padding: 5px 10px;
   border-radius: 999px;
@@ -187,7 +188,7 @@
 }
 
 .spades-hud__score-label {
-  display: none;
+  display: inline;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -307,15 +308,39 @@
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 430px) {
   .spades-hud {
-    max-width: min(320px, 94vw);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     padding: 4px 8px;
     gap: 6px;
   }
 
+  .spades-hud__identity {
+    min-width: max-content;
+    flex: 0 0 auto;
+  }
+
+  .spades-hud__name {
+    width: max-content;
+    max-width: none;
+    min-width: max-content;
+  }
+
+  .spades-hud__label {
+    overflow: visible;
+    text-overflow: clip;
+  }
+
   .spades-hud__partner {
     display: none;
+  }
+
+  .spades-hud__stats {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 4px;
   }
 
   .spades-hud__chip {
@@ -324,7 +349,11 @@
   }
 
   .spades-hud__chip-value {
-    font-size: 13px;
+    font-size: 12px;
+  }
+
+  .spades-hud__score {
+    padding: 2px 5px;
   }
 
   .spades-hud__score-value {

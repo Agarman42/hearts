@@ -87,7 +87,7 @@
   flex: 1 0 100%;
 }
 
-/* Shared dark tile — no red wash so suit color stays pure and bold */
+/* Shared dark tile. no red wash so suit color stays pure and bold */
 .euchre-trump__suit-btn {
   display: flex;
   flex-direction: column;
@@ -178,7 +178,7 @@
 
 /*
  * Bid / loner / discard sheet is a reserved grid row on .table-grid
- * (between kitty/center and the south HUD). Never viewport-fixed —
+ * (between kitty/center and the south HUD). Never viewport-fixed. 
  * that climbed into the upcard on short phones. Kitty un-absolutes during
  * .table-screen--euchre-bid so the sheet and upcard cannot overlap.
  */
@@ -320,7 +320,12 @@
   width: clamp(94px, 19.8vw, 146px);
   height: clamp(132px, 28vw, 206px);
   margin-top: 0;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.euchre-kitty .card--trick {
+  width: var(--card-w) !important;
+  height: var(--card-h) !important;
 }
 
 .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__card {
@@ -795,5 +800,29 @@
 @container table-grid (max-height: 340px) {
   .seat .avatar {
     display: none;
+  }
+}
+
+/* Kitty cards keep trick-pile classes, whose rank and suit follow the viewport.
+   A short bid center shrinks the face, so those glyphs have to follow the card. */
+.euchre-kitty .card--trick {
+  --rank-size: calc(var(--card-h) * 0.24);
+  --suit-size: calc(var(--card-h) * 0.19);
+  --pip-size: calc(var(--card-h) * 0.4);
+  --corner-pad: max(3px, calc(var(--card-h) * 0.055));
+  --radius: max(6px, calc(var(--card-h) * 0.1));
+}
+
+/* Desktop bid keeps a full kitty face. Short landscape keeps the compact shrink. */
+@media (min-width: 768px) and (min-height: 640px) {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 72px;
+    --card-h: 100px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 72px;
+    height: 100px;
   }
 }

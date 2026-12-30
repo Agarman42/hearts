@@ -264,7 +264,7 @@
 
   /* The centered top bar covers the version stamp. Drop the stamp below it. */
   body:has(.pwa-tip--update) .home__version {
-    margin-top: 56px;
+    margin-top: 60px;
   }
 }
 

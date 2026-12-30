@@ -1,5 +1,5 @@
 :root {
-  /* Design tokens — shared luxury table language */
+  /* Design tokens for the shared luxury table language */
   --ink: #f8fafc;
   --ink-muted: rgba(226, 232, 240, 0.55);
   --bg-void: #050a12;
@@ -14,10 +14,10 @@
   --radius-lg: 22px;
   --radius-md: 14px;
   /* Public asset URLs (overridden in main.tsx with BASE_URL for GitHub Pages) */
-  --tex-wood: url('/textures/wood.jpg');
-  --tex-damask: url('/textures/damask.jpg');
-  --tex-card-back: url('/cards/back.jpg');
-  /* Plus Jakarta Sans — modern, crisp UI; Fraunces — soft elegant display */
+  --tex-wood: url('/textures/wood.svg');
+  --tex-damask: url('/textures/damask.svg');
+  --tex-card-back: url('/cards/back.svg');
+  /* Plus Jakarta Sans for crisp UI. Fraunces for soft elegant display. */
   --font: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
   --font-display: 'Fraunces', 'Times New Roman', Georgia, serif;
@@ -38,7 +38,7 @@
   -webkit-text-size-adjust: 100%;
 }
 
-/* Display titles — parlor / casino elegance */
+/* Display titles. Parlor and casino elegance. */
 .font-display,
 h1,
 h2 {
@@ -74,6 +74,8 @@ button,
 select,
 input {
   font: inherit;
+  /* font: inherit resets word-spacing to normal, which closes Order up and Deal now. */
+  word-spacing: inherit;
 }
 
 /* Prevent iOS callout on cards */

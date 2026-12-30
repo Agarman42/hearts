@@ -300,6 +300,7 @@
   .table-screen:not(.table-screen--bidding):not(.table-screen--passing):not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .table-you__tools {
     display: none;
   }
+
 }
 
 @media (orientation: landscape) and (max-height: 430px) and (max-width: 799px) {
@@ -312,7 +313,7 @@
 
 /*
  * Full play-surface felt (large rounded panel).
- * Theme via data-felt — solid colors so switches are obvious.
+ * Theme via data-felt. solid colors so switches are obvious.
  */
 .table-screen::before {
   content: '';
@@ -329,7 +330,7 @@
     0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
-/* —— Felt themes (default green) —— */
+/* Felt themes (default green) */
 .table-screen[data-felt='green']::before,
 .table-screen:not([data-felt])::before {
   background:
@@ -366,7 +367,7 @@
     linear-gradient(165deg, #b03058 0%, #8a2040 40%, #6b1a32 75%, #3e0e1c 100%);
 }
 
-/* OLED night — pure black cloth, gold hairline frame, battery-friendly */
+/* OLED night. pure black cloth, gold hairline frame, battery-friendly */
 .table-screen[data-felt='black']::before {
   background:
     radial-gradient(ellipse 70% 50% at 50% 18%, rgba(255, 220, 160, 0.06), transparent 55%),
@@ -374,9 +375,8 @@
     url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
     #000000;
   box-shadow:
-    inset 0 0 0 1.5px rgba(212, 175, 55, 0.55),
+    inset 0 0 0 1px rgba(212, 175, 55, 0.25),
     inset 0 0 0 3px rgba(0, 0, 0, 1),
-    inset 0 0 0 4.5px rgba(212, 175, 55, 0.22),
     inset 0 0 50px rgba(0, 0, 0, 0.85),
     0 16px 40px rgba(0, 0, 0, 0.65);
 }
@@ -447,8 +447,8 @@
 .table-screen[data-felt='green'] .trick__felt,
 .table-screen:not([data-felt]) .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(140, 230, 170, 0.22), transparent 45%),
-    radial-gradient(circle at 50% 50%, #22a85a 0%, #0d6b36 55%, #064a24 100%);
+    radial-gradient(circle at 40% 30%, rgba(90, 180, 120, 0.12), transparent 45%),
+    radial-gradient(circle at 50% 50%, #0f6a36 0%, #0a4e28 55%, #05351b 100%);
 }
 
 .table-screen[data-felt='blue'] .trick__felt {
@@ -503,7 +503,7 @@
     radial-gradient(circle at 50% 50%, #d4b896 0%, #a67c52 55%, #5c4030 100%);
 }
 
-/* Deal intro — last card lands by 300 ms. Durations match src/motion.ts. */
+/* Deal intro. last card lands by 300 ms. Durations match src/motion.ts. */
 .table-screen--dealing .hand__slot {
   animation: dealFanIn 180ms cubic-bezier(0.22, 0.85, 0.3, 1) both;
 }
@@ -820,19 +820,22 @@
 .table-grid__west {
   grid-area: west;
   justify-self: start;
-  align-self: stretch;
+  align-self: start;
   padding-left: 2px;
   width: auto;
   max-width: 84px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
 
 .table-grid__east {
   grid-area: east;
   justify-self: end;
-  align-self: stretch;
+  align-self: start;
   padding-right: 2px;
   width: auto;
   max-width: 84px;
@@ -840,6 +843,7 @@
   min-height: 0;
   overflow: hidden;
   display: flex;
+  align-items: flex-start;
   justify-content: flex-end;
 }
 
@@ -965,6 +969,14 @@
   }
 }
 
+/* Short landscape seats sit beside the score bar. Keep the bar between them. */
+@media (orientation: landscape) and (max-height: 430px) and (max-width: 799px) {
+  .table-you .status-bar {
+    width: auto;
+    max-width: min(420px, calc(100vw - 176px));
+  }
+}
+
 .status-bar__score-block {
   display: flex;
   align-items: center;
@@ -1056,7 +1068,7 @@
   box-shadow: 0 0 16px rgba(139, 92, 246, 0.5);
 }
 
-/* In-game menu — premium sheet */
+/* In-game menu. premium sheet */
 .table-menu {
   position: fixed;
   inset: 0;
@@ -1280,7 +1292,7 @@
 }
 
 /*
- * Pass focus mode: hide opponents, scores, trick pile —
+ * Pass focus mode: hide opponents, scores, trick pile. 
  * only the pass UI + your hand remain (screenshot-style).
  */
 .table-screen--passing:not(.table-screen--online-pass) .table-grid__north,
@@ -1344,7 +1356,7 @@
       rgba(45, 26, 12, 0.92) 55%,
       #3a2212 100%
     );
-  border-top: 1px solid rgba(201, 168, 76, 0.22);
+  border-top: none;
   box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.25);
   padding-top: 4px;
   padding-left: 2px;
@@ -1355,43 +1367,18 @@
     border-color 220ms ease;
 }
 
-/* Your turn — gold under-rail glow on the hand ledge */
+/* Your turn. Soft glow stays under the player score box, not a line across the felt. */
 .table-hand--your-turn {
-  border-top-color: rgba(253, 230, 138, 0.75);
+  border-top: none;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.25);
+}
+
+.table-you:has(+ .table-hand--your-turn) .status-bar,
+.table-you:has(+ .table-hand--your-turn) .spades-hud,
+.table-you:has(+ .table-hand--your-turn) .seat {
   box-shadow:
-    0 -8px 28px rgba(0, 0, 0, 0.25),
-    0 -14px 48px rgba(253, 200, 80, 0.42),
-    inset 0 1px 0 rgba(253, 230, 138, 0.28);
-  filter: drop-shadow(0 0 16px rgba(253, 200, 80, 0.3));
-}
-
-.table-hand--your-turn::before {
-  content: '';
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 0;
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(253, 230, 138, 0.95),
-    transparent
-  );
-  box-shadow: 0 0 20px rgba(253, 200, 80, 0.7);
-  pointer-events: none;
-  animation: yourTurnBarPulse 1.5s ease-in-out infinite;
-}
-
-@keyframes yourTurnBarPulse {
-  0%,
-  100% {
-    opacity: 0.75;
-  }
-  50% {
-    opacity: 1;
-  }
+    0 8px 20px rgba(0, 0, 0, 0.38),
+    0 10px 28px rgba(253, 200, 80, 0.22);
 }
 
 /*
@@ -1463,7 +1450,7 @@
   }
 }
 
-/* Bid/pass stages use their own prompts — hide play-turn chip */
+/* Bid/pass stages use their own prompts. hide play-turn chip */
 .table-screen--euchre-bid .your-turn-banner,
 .table-screen:has(.euchre-table-stage) .your-turn-banner,
 .table-screen:has(.spades-bid-stage) .your-turn-banner,
@@ -1506,7 +1493,7 @@
   }
 }
 
-/* Negative celebration — set / euchre against you */
+/* Negative celebration. set / euchre against you */
 .drama-flash--set {
   background:
     radial-gradient(ellipse 70% 50% at 50% 40%, rgba(71, 85, 105, 0.45), transparent 70%),
@@ -1644,7 +1631,7 @@
   }
 }
 
-/* Drama banners — compact strip at top so trick cards stay visible */
+/* Drama banners. compact strip at top so trick cards stay visible */
 .drama-banner {
   position: fixed;
   left: 50%;
@@ -1818,7 +1805,7 @@ html[data-reduce-motion='true'] .drama-flash {
   }
 }
 
-/* Drama: hearts broken — rose vignette on the felt */
+/* Drama: hearts broken. rose vignette on the felt */
 .table-screen--drama-hearts::before {
   box-shadow:
     inset 0 0 0 3px rgba(251, 113, 133, 0.75),
@@ -1836,7 +1823,7 @@ html[data-reduce-motion='true'] .drama-flash {
   ) !important;
 }
 
-/* Drama: Queen of Spades taken — strong violet felt flash */
+/* Drama: Queen of Spades taken. strong violet felt flash */
 .table-screen--drama-queen::before {
   box-shadow:
     inset 0 0 0 3px rgba(196, 181, 253, 0.95),

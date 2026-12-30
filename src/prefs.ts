@@ -21,7 +21,7 @@ export type FeltStyle =
   | 'midnight'
   | 'sand'
 
-/** Face-down card back style (CSS themes + classic photo). */
+/** Face-down card back style (CSS themes + classic vector). */
 /** Hand / trick card scale on the table. */
 export type CardSize = 'small' | 'medium' | 'large'
 
@@ -53,7 +53,7 @@ export interface UserPrefs {
   hapticsEnabled: boolean
   /** Synthesized table sounds (card play, tricks, unlocks) */
   soundEnabled: boolean
-  /** Sound loudness 0–100 when sound is enabled. */
+  /** Sound loudness 0 to 100 when sound is enabled. */
   soundVolume: number
   /** Wins / trophies / goals strip on the home screen. */
   showCareerBar: boolean
@@ -61,7 +61,7 @@ export interface UserPrefs {
   showDailyChallenges: boolean
   /** Recent match results strip on the home screen. */
   showRecentMatches: boolean
-  /** Anchor the hand fan to the left — easier left-thumb reach on phones. */
+  /** Anchor the hand fan to the left for easier left-thumb reach on phones. */
   leftHandLayout: boolean
   /** Silly banter in status toasts / messages */
   humorMode: boolean
@@ -76,7 +76,7 @@ export interface UserPrefs {
   cardSize: CardSize
   /** Diamonds blue, clubs green. Off keeps the classic red/black deck. */
   fourColorSuits: boolean
-  /** Multiple humans on one device — pass between seats */
+  /** Multiple humans on one device. Pass between seats. */
   passAndPlay: boolean
   humanSeats: HumanSeatsConfig
   seats: Record<Seat, SeatPrefs>
@@ -86,8 +86,8 @@ export interface UserPrefs {
 }
 
 /**
- * Solo / pass-and-play defaults. Seat 0 “You” is viewer chrome only —
- * never stock DEFAULT_NAMES[0] onto empty MP chairs (use AI_FILL_NAMES).
+ * Solo / pass-and-play defaults. Seat 0 "You" is viewer chrome only.
+ * Never stock DEFAULT_NAMES[0] onto empty MP chairs (use AI_FILL_NAMES).
  */
 export const DEFAULT_NAMES: Record<Seat, string> = {
   0: 'You',
