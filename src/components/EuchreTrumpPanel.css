@@ -813,8 +813,8 @@
   --radius: max(6px, calc(var(--card-h) * 0.1));
 }
 
-/* Desktop bid keeps a full kitty face. The short-center shrink is for phones. */
-@media (min-width: 768px) {
+/* Desktop bid keeps a full kitty face. Short landscape keeps the compact shrink. */
+@media (min-width: 768px) and (min-height: 640px) {
   .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
     --card-w: 72px;
     --card-h: 100px;
