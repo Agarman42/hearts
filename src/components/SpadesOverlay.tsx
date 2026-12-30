@@ -39,6 +39,7 @@ interface Props {
   hostName?: string
   hostAway?: boolean
   viewerSeat?: Seat
+  roomCode?: string | null
   onNextHand: () => void
   onShowMatchResults?: () => void
   onNewGame: () => void
@@ -150,6 +151,7 @@ export function SpadesOverlay({
   hostName = 'the host',
   hostAway = false,
   viewerSeat,
+  roomCode = null,
   onNextHand,
   onShowMatchResults,
   onNewGame,
@@ -242,6 +244,7 @@ export function SpadesOverlay({
         onRematch={onNewGame}
         onLeave={onHome}
         lines={recapLines}
+        roomCode={roomCode}
       />
     )
   }

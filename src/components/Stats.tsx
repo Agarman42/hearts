@@ -415,7 +415,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
         <section className="stats-card stats-card--combined">
           <h2 className="stats-card__title">All games</h2>
           <p className="stats-card__intro">
-            Combined career totals across Hearts, Spades, and Euchre.
+            Combined career totals across Hearts, Spades, and Euchre, including friends tables on this phone.
           </p>
           <div className="stats-grid">
             {combinedOverview.map((item) => (
@@ -512,11 +512,12 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
                 <li key={m.at} className={`match-history__row ${m.won ? 'match-history__row--win' : ''}`}>
                   <span className="match-history__date">{formatDate(m.at)}</span>
                   <span className="match-history__result">{m.won ? 'Win' : 'Loss'}</span>
+                  {m.online ? <span className="match-history__online">Friends</span> : null}
                   <span className="match-history__score">
                     You {m.yourScore} · winner {m.winnerScore}
                   </span>
                   <span className="match-history__meta">
-                    {m.handsInMatch} hands
+                    {m.handsInMatch} hand{m.handsInMatch === 1 ? '' : 's'}
                     {game === 'hearts' && (
                       <>
                         {' '}

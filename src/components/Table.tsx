@@ -1389,6 +1389,7 @@ export function Table({
         hostName={hostName}
         hostAway={hostAway}
         viewerSeat={you}
+        roomCode={roomCode}
         skipRecaps={skipRecaps}
         onNextHand={onNextHand}
         onShowMatchResults={onShowMatchResults}

@@ -11,6 +11,8 @@ export interface MatchRecord {
   handsInMatch: number
   moonsShot: number
   cleanHands: number
+  /** True when this row came from a friends table on this phone. */
+  online?: boolean
 }
 
 export interface CareerStats {
@@ -143,9 +145,19 @@ export function sanitizeCareerStats(p: Partial<CareerStats>): CareerStats {
         ? p.worstHandScore
         : null,
     recentMatches: Array.isArray(p.recentMatches)
-      ? p.recentMatches.slice(0, MAX_RECENT).filter(
-          (m) => m && typeof m.at === 'number' && typeof m.won === 'boolean',
-        )
+      ? p.recentMatches
+          .slice(0, MAX_RECENT)
+          .filter((m) => m && typeof m.at === 'number' && typeof m.won === 'boolean')
+          .map((m) => ({
+            at: m.at,
+            won: m.won,
+            yourScore: typeof m.yourScore === 'number' ? m.yourScore : 0,
+            winnerScore: typeof m.winnerScore === 'number' ? m.winnerScore : 0,
+            handsInMatch: typeof m.handsInMatch === 'number' ? m.handsInMatch : 0,
+            moonsShot: typeof m.moonsShot === 'number' ? m.moonsShot : 0,
+            cleanHands: typeof m.cleanHands === 'number' ? m.cleanHands : 0,
+            ...(m.online ? { online: true } : {}),
+          }))
       : [],
     nilMade: num(p.nilMade),
     nilFailed: num(p.nilFailed),
@@ -192,6 +204,8 @@ export function recordHandEnd(
     humanPoints: number
     humanTookQueen: boolean
     moonShooter: 0 | 1 | 2 | 3 | null
+    /** Seat this phone is scoring. Solo stays at 0. */
+    humanSeat?: 0 | 1 | 2 | 3
   },
   gameId: GameId = 'hearts',
 ): CareerStats {
@@ -201,6 +215,7 @@ export function recordHandEnd(
     saveStats(s, gameId)
     return s
   }
+  const you = opts.humanSeat ?? 0
   s.pointsTaken += opts.humanPoints
   if (opts.humanPoints === 0) s.handsWithZero += 1
   if (opts.humanPoints > 0 && opts.humanPoints <= 5) s.handsUnderFive += 1
@@ -211,7 +226,7 @@ export function recordHandEnd(
   } else {
     s.queenFreeStreak += 1
   }
-  if (opts.moonShooter === 0) s.moonsShot += 1
+  if (opts.moonShooter === you) s.moonsShot += 1
   else if (opts.moonShooter != null) s.moonsAgainst += 1
   if (s.bestHandScore == null || opts.humanPoints < s.bestHandScore) {
     s.bestHandScore = opts.humanPoints
@@ -281,6 +296,7 @@ export function recordMatchEnd(
     handsInMatch: number
     moonsInMatch: number
     cleanHandsInMatch: number
+    online?: boolean
   },
   gameId: GameId = 'hearts',
 ): CareerStats {
@@ -315,6 +331,7 @@ export function recordMatchEnd(
       handsInMatch: opts.handsInMatch,
       moonsShot: opts.moonsInMatch,
       cleanHands: opts.cleanHandsInMatch,
+      online: opts.online ? true : undefined,
     },
     ...s.recentMatches,
   ].slice(0, MAX_RECENT)

@@ -382,6 +382,7 @@ export function useCardTable() {
     abandonGame,
     achievementToast: shell.achievementToast,
     dismissAchievementToast: shell.dismissAchievementToast,
+    queueUnlocks: shell.queueUnlocks,
     hearts,
     spades,
     euchre,

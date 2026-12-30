@@ -23,6 +23,7 @@ interface Props {
   hostName?: string
   hostAway?: boolean
   viewerSeat?: Seat
+  roomCode?: string | null
   onNextHand: () => void
   onShowMatchResults?: () => void
   onNewGame: () => void
@@ -48,6 +49,7 @@ export function Overlay({
   hostName = 'the host',
   hostAway = false,
   viewerSeat,
+  roomCode = null,
   skipRecaps = false,
   passPlay = { passAndPlay: false, humanSeats: { 0: true, 1: false, 2: false, 3: false } },
 }: Props) {
@@ -145,6 +147,7 @@ export function Overlay({
         onRematch={onNewGame}
         onLeave={onHome}
         lines={recapLines}
+        roomCode={roomCode}
       />
     )
   }
