@@ -91,8 +91,16 @@ test('Spades and Euchre hand rows keep a 12px portrait gap', async ({ browser, p
       await page.waitForTimeout(40)
     }
     expect(measured).toBeGreaterThanOrEqual(12)
-    const leave = page.getByRole('button', { name: 'Leave' })
+    const leave = page.getByRole('button', { name: 'Leave', exact: true })
     if (await leave.isVisible().catch(() => false)) {
+      // The recap card scales in from 0.96. Measure Leave after that settles.
+      await page.locator('.overlay__card').first().evaluate(async (el) => {
+        const pending = el
+          .getAnimations({ subtree: true })
+          .filter((anim) => anim.effect?.getTiming().iterations !== Infinity)
+          .map((anim) => anim.finished)
+        await Promise.all(pending)
+      }).catch(() => undefined)
       const box = await leave.boundingBox({ timeout: 2_000 }).catch(() => null)
       if (box) {
         expect(box.height).toBeGreaterThanOrEqual(44)
