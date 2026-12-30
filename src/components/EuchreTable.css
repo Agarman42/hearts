@@ -281,6 +281,14 @@
   box-sizing: border-box;
 }
 
+/* Short landscape seats sit beside the You bar. Keep the bar between them. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .spades-hud--euchre.spades-hud--seatlike {
+    width: min(340px, calc(100vw - 176px));
+    max-width: min(340px, calc(100vw - 176px));
+  }
+}
+
 .spades-hud--euchre.spades-hud--seatlike .spades-hud__identity {
   flex: 1 1 auto;
   min-width: 0;
