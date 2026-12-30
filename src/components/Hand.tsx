@@ -138,7 +138,7 @@ export function Hand({
         layoutHandFan(width, cards.length, Boolean(passMode), size, cap)
 
       // Tilted end cards need side pad, or the first index clips at 360 and desktop.
-      // A 320px rail keeps the smaller inset so the faces stay at least 72px tall.
+      // On a narrow rail, spare pad is given back so each face stays at least 72px tall.
       let contentW = Math.max(0, el.clientWidth - padL - padR)
       let next = layoutFor(contentW, maxCardH)
       if (cards.length > 1) {
@@ -157,6 +157,20 @@ export function Hand({
         }
         contentW = Math.max(0, el.clientWidth - padL - padR)
         next = layoutFor(contentW, maxCardH)
+        // A narrow rail can shrink the face under 72px. Give back spare pad,
+        // but keep the tilt overhang so the first index stays on screen.
+        if (!leftHandLayout && next.cardH > 0 && next.cardH < 72) {
+          while (next.cardH < 72) {
+            const floor = Math.floor(handFanSideOverhang(cards.length, next.cardH))
+            if (padL <= floor || padR <= floor) break
+            padL -= 1
+            padR -= 1
+            el.style.paddingLeft = `${padL}px`
+            el.style.paddingRight = `${padR}px`
+            contentW = Math.max(0, el.clientWidth - padL - padR)
+            next = layoutFor(contentW, maxCardH)
+          }
+        }
       }
 
       setLayout({ cardW: next.cardW, step: next.step, cardH: next.cardH })
