@@ -1,6 +1,6 @@
 # Art inventory
 
-Every image, texture, font, and icon Card Parlour ships, with source and license after the 0.3.112 replacement. Unknown-license pictures from the first commit on 9 Jul 2026 are gone. New table art is original SVG drawn in this repo by `scripts/generate-art.mjs`.
+Every image, texture, font, and icon Card Parlour ships, with source and license after the 0.3.112 replacement and the 0.3.113 portrait fixes. Unknown-license pictures from the first commit on 9 Jul 2026 are gone. New table art is original SVG drawn in this repo by `scripts/generate-art.mjs`.
 
 ## Fonts
 

@@ -1031,7 +1031,7 @@ export function EuchreTable({
               aria-label="Kitty"
             >
               <span className="euchre-kitty__label">
-                {state.upcard ? 'Kitty: order this suit?' : 'Kitty: turned down'}
+                Kitty
               </span>
               <div className="euchre-kitty__stack">
                 {kittyStack.map((card, i) => {
@@ -1275,7 +1275,7 @@ export function EuchreTable({
       {(() => {
         const yourTeam = yourTeamId
         const summary = state.lastHandSummary
-        // Hand-result drama only — never celebrate loner/stick announcements
+        // Hand-result drama only. never celebrate loner/stick announcements
         if (drama !== 'march' && drama !== 'euchre') return null
         if (!summary) return null
 
@@ -1285,7 +1285,7 @@ export function EuchreTable({
         const weMarched = drama === 'march' && weWereMakers
         const weEuchredThem = drama === 'euchre' && !weWereMakers
 
-        // Set / euchred against you — sad rain only, never confetti
+        // Set / euchred against you. sad rain only, never confetti
         if (weGotEuchred || theyMarchedOnUs) {
           return (
             <>

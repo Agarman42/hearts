@@ -74,6 +74,8 @@ button,
 select,
 input {
   font: inherit;
+  /* font: inherit resets word-spacing to normal, which closes Order up and Deal now. */
+  word-spacing: inherit;
 }
 
 /* Prevent iOS callout on cards */

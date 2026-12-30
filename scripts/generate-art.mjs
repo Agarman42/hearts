@@ -245,16 +245,16 @@ const PORTRAITS = {
     ${eyes(128, 132, 22)}
     <path d="M114 178 Q128 186 142 178" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
   `),
-  raven: frame('#64748b', '#0f172a', `
-    <ellipse cx="118" cy="150" rx="62" ry="58" fill="#334155"/>
-    <path d="M78 118 C70 70 150 58 176 108 C160 88 130 82 108 96 Z" fill="#1e293b"/>
-    <path d="M168 124 L222 138 L168 154 Z" fill="#0f172a"/>
-    <path d="M168 132 L206 138 L168 144 Z" fill="#475569"/>
-    <circle cx="142" cy="122" r="11" fill="#f0d78c"/>
+  raven: frame('#93c5fd', '#1d4ed8', `
+    <ellipse cx="118" cy="150" rx="62" ry="58" fill="#1e3a5f"/>
+    <path d="M78 118 C70 70 150 58 176 108 C160 88 130 82 108 96 Z" fill="#0f2744"/>
+    <path d="M168 124 L222 138 L168 154 Z" fill="#0b1c33"/>
+    <path d="M168 132 L206 138 L168 144 Z" fill="#f0d78c"/>
+    <circle cx="142" cy="122" r="12" fill="#fde68a"/>
     <circle cx="145" cy="122" r="5" fill="#0f172a"/>
     <circle cx="147" cy="120" r="1.8" fill="#fff"/>
-    <path d="M70 168 C78 214 168 214 176 168 C160 196 96 196 70 168 Z" fill="#1e293b"/>
-    <path d="M96 176 H160" stroke="#d4af37" stroke-width="5" stroke-linecap="round"/>
+    <path d="M70 168 C78 214 168 214 176 168 C160 196 96 196 70 168 Z" fill="#16324f"/>
+    <path d="M96 176 H160" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
   `),
   rose: frame('#fb7185', '#9f1239', `
     <ellipse cx="128" cy="214" rx="18" ry="28" fill="#166534"/>
@@ -283,11 +283,13 @@ const PORTRAITS = {
     ${smile(128, 146)}
   `),
   comet: frame('#fde68a', '#c2410c', `
-    <path d="M46 196 C90 150 120 120 168 78" fill="none" stroke="#fdba74" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
-    <path d="M58 206 C100 160 128 132 176 90" fill="none" stroke="#fde68a" stroke-width="8" stroke-linecap="round"/>
-    <circle cx="176" cy="86" r="28" fill="#fbbf24"/>
-    <circle cx="168" cy="78" r="10" fill="#fff7d6"/>
-    <path d="M176 48 L182 74 L208 74 L188 90 L196 116 L176 100 L156 116 L164 90 L144 74 L170 74 Z" fill="#f59e0b"/>
+    <path d="M42 198 C78 168 112 142 150 112 C132 128 118 150 108 176 C86 168 62 182 42 198 Z" fill="#fdba74" opacity="0.85"/>
+    <path d="M58 206 C96 176 128 150 162 118 C146 140 132 164 124 188 C102 180 78 192 58 206 Z" fill="#fde68a"/>
+    <path d="M78 214 C112 188 140 164 168 132" fill="none" stroke="#fff7d6" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="176" cy="92" r="34" fill="#fbbf24"/>
+    <circle cx="176" cy="92" r="22" fill="#f59e0b"/>
+    <circle cx="166" cy="82" r="10" fill="#fff7d6"/>
+    <circle cx="188" cy="104" r="5" fill="#fff7ed" opacity="0.8"/>
   `),
   neon: frame('#4ade80', '#047857', `
     <path d="M148 36 L92 132 L124 132 L108 220 L176 112 L140 112 Z" fill="#bbf7d0"/>
@@ -301,11 +303,11 @@ const PORTRAITS = {
     <path d="M112 162 Q128 154 144 162" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
   `),
   dragon: frame('#f87171', '#7f1d1d', `
-    <ellipse cx="128" cy="150" rx="64" ry="58" fill="#b91c1c"/>
-    <path d="M78 108 L70 58 L108 100 Z" fill="#991b1b"/>
-    <path d="M178 108 L186 58 L148 100 Z" fill="#991b1b"/>
-    <path d="M96 70 L128 42 L160 70 L148 78 L128 58 L108 78 Z" fill="#f0d78c"/>
-    <ellipse cx="128" cy="168" rx="30" ry="22" fill="#fecaca"/>
+    <ellipse cx="128" cy="148" rx="78" ry="70" fill="#b91c1c"/>
+    <path d="M62 108 L52 42 L108 96 Z" fill="#991b1b"/>
+    <path d="M194 108 L204 42 L148 96 Z" fill="#991b1b"/>
+    <path d="M88 62 L128 28 L168 62 L154 74 L128 46 L102 74 Z" fill="#f0d78c"/>
+    <ellipse cx="128" cy="172" rx="38" ry="28" fill="#fecaca"/>
     ${eyes(128, 132, 20)}
     <path d="M108 176 L128 188 L148 176" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/>
   `),
@@ -320,9 +322,9 @@ const PORTRAITS = {
     <path d="M128 206 C128 206 48 150 48 100 C48 70 72 52 96 52 C112 52 124 62 128 76 C132 62 144 52 160 52 C184 52 208 70 208 100 C208 150 128 206 128 206 Z" fill="#e11d48"/>
     <path d="M96 68 C80 68 68 82 68 100 C68 112 76 124 88 136" fill="none" stroke="#fecdd3" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
   `),
-  spade: frame('#94a3b8', '#0f172a', `
-    <path d="M128 46 C128 46 52 108 52 146 C52 176 78 190 100 178 C96 196 88 208 78 216 L178 216 C168 208 160 196 156 178 C178 190 204 176 204 146 C204 108 128 46 128 46 Z" fill="#e2e8f0"/>
-    <path d="M128 70 C128 70 80 116 80 146" fill="none" stroke="#94a3b8" stroke-width="5" opacity="0.5"/>
+  spade: frame('#e2e8f0', '#334155', `
+    <path d="M128 46 C128 46 52 108 52 146 C52 176 78 190 100 178 C96 196 88 208 78 216 L178 216 C168 208 160 196 156 178 C178 190 204 176 204 146 C204 108 128 46 128 46 Z" fill="#0f172a"/>
+    <path d="M128 70 C128 70 80 116 80 146" fill="none" stroke="#64748b" stroke-width="5" opacity="0.7"/>
   `),
   club: frame('#86efac', '#14532d', `
     <circle cx="128" cy="86" r="36" fill="#166534"/>

@@ -15,11 +15,13 @@
   <g clip-path="url(#c)">
     <rect width="256" height="256" fill="url(#bg)"/>
     
-    <path d="M46 196 C90 150 120 120 168 78" fill="none" stroke="#fdba74" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
-    <path d="M58 206 C100 160 128 132 176 90" fill="none" stroke="#fde68a" stroke-width="8" stroke-linecap="round"/>
-    <circle cx="176" cy="86" r="28" fill="#fbbf24"/>
-    <circle cx="168" cy="78" r="10" fill="#fff7d6"/>
-    <path d="M176 48 L182 74 L208 74 L188 90 L196 116 L176 100 L156 116 L164 90 L144 74 L170 74 Z" fill="#f59e0b"/>
+    <path d="M42 198 C78 168 112 142 150 112 C132 128 118 150 108 176 C86 168 62 182 42 198 Z" fill="#fdba74" opacity="0.85"/>
+    <path d="M58 206 C96 176 128 150 162 118 C146 140 132 164 124 188 C102 180 78 192 58 206 Z" fill="#fde68a"/>
+    <path d="M78 214 C112 188 140 164 168 132" fill="none" stroke="#fff7d6" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="176" cy="92" r="34" fill="#fbbf24"/>
+    <circle cx="176" cy="92" r="22" fill="#f59e0b"/>
+    <circle cx="166" cy="82" r="10" fill="#fff7d6"/>
+    <circle cx="188" cy="104" r="5" fill="#fff7ed" opacity="0.8"/>
   
   </g>
   <circle cx="128" cy="128" r="122" fill="none" stroke="url(#rim)" stroke-width="8"/>

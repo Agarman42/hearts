@@ -11,7 +11,7 @@
  * header, N / W+kitty+E, pick-up sheet, then HUD + hand in the footer rail.
  *
  * The sheet lives inside .table-grid (not a sibling). Do NOT flatten
- * with display:contents — iPhone Safari then treats N/W/E as flex
+ * with display:contents. iPhone Safari then treats N/W/E as flex
  * items and stacks both opponents on the left, leaving east empty.
  *
  * On a human bid/discard/loner turn the YOU pill leaves the grid
@@ -81,7 +81,7 @@
   min-height: 0;
 }
 
-/* Overlay only — never a named track (that steals the east column). */
+/* Overlay only. never a named track (that steals the east column). */
 .table-screen--euchre-bid .goal-hud {
   position: absolute;
   left: 50%;
@@ -97,7 +97,7 @@
   grid-area: unset;
 }
 
-/* Persistent trump suit — top-left of the felt */
+/* Persistent trump suit. top-left of the felt */
 .euchre-trump-corner {
   position: absolute;
   top: 0.35rem;
@@ -678,7 +678,7 @@
 
 .table-screen--euchre-bid .table-grid__west,
 .table-screen--euchre-bid .table-grid__east {
-  align-self: stretch;
+  align-self: start;
   padding-top: 0.2rem;
 }
 

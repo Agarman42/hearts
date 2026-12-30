@@ -115,8 +115,17 @@
 }
 
 .char-sheet__item:hover {
-  border-color: rgba(253, 230, 138, 0.35);
+  border-color: rgba(255, 255, 255, 0.22);
   transform: translateY(-2px);
+}
+
+.char-sheet__item:focus {
+  outline: none;
+}
+
+.char-sheet__item:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
 }
 
 .char-sheet__item.is-active {

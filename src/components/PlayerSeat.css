@@ -340,7 +340,7 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
-/* Cards-left badge removed — ♥ / Q♠ chips are the focus */
+/* Cards-left badge removed. ♥ / Q♠ chips are the focus */
 
 .seat__penalties {
   display: flex;
@@ -511,7 +511,7 @@
   }
 }
 
-/* —— North (opponent across): short wide bar — leaves room for trick cards —— */
+/* North (opponent across): short wide bar. leaves room for trick cards */
 .seat--north {
   display: flex;
   flex-direction: row;
@@ -572,7 +572,9 @@
 }
 
 .seat--north .seat__score-label {
-  display: none;
+  display: inline;
+  font-size: 8px;
+  letter-spacing: 0.06em;
 }
 
 .seat--north .seat__score-value {
@@ -624,7 +626,7 @@
   --avatar-emoji: 32px;
 }
 
-/* —— West / East: slim vertical pillars so trick cards stay clear —— */
+/* West / East: slim vertical pillars so trick cards stay clear */
 .seat--west,
 .seat--east {
   width: 100px;
@@ -697,7 +699,7 @@
   font-size: 16px;
 }
 
-/* Stack ♥ / ♠ chips vertically — keep them chunky on side pillars */
+/* Stack ♥ / ♠ chips vertically. keep them chunky on side pillars */
 .seat--west .seat__penalties,
 .seat--east .seat__penalties {
   flex-direction: column;
@@ -952,7 +954,7 @@
   }
 }
 
-/* Very short landscape phones — even flatter north bar */
+/* Very short landscape phones. even flatter north bar */
 @media (orientation: landscape) and (max-height: 400px) {
   .seat--north {
     padding: 3px 8px;

@@ -6,6 +6,7 @@ Times are US Eastern. The live site is https://agarman42.github.io/hearts/. The 
 
 | When (ET) | Version | PR | Merge commit | What shipped | Live smoke |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 9:30 PM | 0.3.113 | #75 | | Design review fixes: side rails, gold hand line, button word spacing, night contrast, portraits, picker ring, kitty face, and score labels. | Not smoked. Not merged. Design review first. |
 | 2026-12-29 9:25 PM | 0.3.112 | #75 | | Original SVG card back, table surfaces, and 32 portraits replace the unknown-license pictures. Inventory is in `docs/ART.md`. | Not smoked. Not merged. Design review first. |
 | 2026-12-29 | 0.3.111 | #74 | `4233a348864ab708304d5f4181571325273106ec` | Remote tables keep a seat after a late socket close, refresh Away when a player returns, hand the deal off if the host stays gone, and stop waiting on a silent join. | Pass. Home at 390 and 1280 showed v0.3.111. One trick each in Hearts, Spades, and Euchre. Room joined from a second browser and both saw the lobby. /health returned ok. |
 | 2026-12-28 9:38 PM | 0.3.110 | #73 | `e70b4689476c80f6822ae50adfccdc9c3b493f4e` | Left-hand fans keep the first card on screen. A 360x640 Euchre dealer discard keeps the 6-card fan above the bottom edge. The 0.3.109 log row records the merge and the live smoke. | Live at 0.3.110 before this phase. Home version.json is 0.3.110. Worker /health returned ok. |

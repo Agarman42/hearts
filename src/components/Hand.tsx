@@ -27,19 +27,19 @@ import './Hand.css'
 interface Props {
   cards: Card[]
   legalIds?: Set<string>
-  /** Glowing outline — e.g. kitty card just picked up in Euchre. */
+  /** Glowing outline. e.g. kitty card just picked up in Euchre. */
   highlightIds?: Set<string>
-  /** Visible but not selectable — e.g. kitty pickup during dealer discard. */
+  /** Visible but not selectable. e.g. kitty pickup during dealer discard. */
   lockedIds?: Set<string>
   interactive?: boolean
   passMode?: boolean
-  /** Euchre dealer discard phase — adjusts a11y copy. */
+  /** Euchre dealer discard phase. adjusts a11y copy. */
   discardMode?: boolean
   yourTurn?: boolean
   flyingIds?: Set<string>
   /** Face-down fan (e.g. Spades blind-nil bidding before peek). */
   concealed?: boolean
-  /** Fan from the left edge — easier left-thumb reach on phones. */
+  /** Fan from the left edge. easier left-thumb reach on phones. */
   leftHandLayout?: boolean
   /** Confirmed play / pass select */
   onCardClick?: (card: Card, el: HTMLElement) => void
@@ -55,7 +55,7 @@ type DragState = {
 }
 
 /**
- * Large-face hand fan. Play: tap to play, or drag past the south player box —
+ * Large-face hand fan. Play: tap to play, or drag past the south player box. 
  * release above that box commits; pull back to cancel.
  */
 export function Hand({
@@ -128,25 +128,33 @@ export function Hand({
         fitted == null ? undefined : room >= 120 ? Math.min(fitted, Math.max(72, room - 32)) : fitted
       if (el.clientWidth < 8) return
 
-      const railStyle = getComputedStyle(el)
-      if (!leftHandLayout) el.style.paddingLeft = ''
-      let padL = parseFloat(railStyle.paddingLeft) || 0
-      const padR = parseFloat(railStyle.paddingRight) || 0
+      if (!leftHandLayout) {
+        el.style.paddingLeft = ''
+        el.style.paddingRight = ''
+      }
+      let padL = parseFloat(getComputedStyle(el).paddingLeft) || 0
+      let padR = parseFloat(getComputedStyle(el).paddingRight) || 0
       const layoutFor = (width: number, cap?: number) =>
         layoutHandFan(width, cards.length, Boolean(passMode), size, cap)
 
-      // Left-hand fans start at the rail edge. The tilted first card needs
-      // that overhang as padding, or the corner slides off the phone.
+      // Tilted end cards need side pad, or the first index clips at 360 and desktop.
       let contentW = Math.max(0, el.clientWidth - padL - padR)
-      let next = layoutFor(leftHandLayout ? contentW : el.clientWidth, maxCardH)
-      if (leftHandLayout && cards.length > 1) {
-        const need = Math.ceil(handFanSideOverhang(cards.length, next.cardH)) + 6
-        if (need > padL + 0.5) {
+      let next = layoutFor(contentW, maxCardH)
+      if (cards.length > 1) {
+        const need = Math.ceil(handFanSideOverhang(cards.length, next.cardH)) + 8
+        if (leftHandLayout) {
+          if (need > padL + 0.5) {
+            el.style.paddingLeft = `${need}px`
+            padL = need
+          }
+        } else if (need > padL + 0.5 || need > padR + 0.5) {
           el.style.paddingLeft = `${need}px`
+          el.style.paddingRight = `${need}px`
           padL = need
-          contentW = Math.max(0, el.clientWidth - padL - padR)
-          next = layoutFor(contentW, maxCardH)
+          padR = need
         }
+        contentW = Math.max(0, el.clientWidth - padL - padR)
+        next = layoutFor(contentW, maxCardH)
       }
 
       setLayout({ cardW: next.cardW, step: next.step, cardH: next.cardH })
@@ -272,7 +280,7 @@ export function Hand({
     (e: ReactPointerEvent<HTMLElement>) => {
       const d = dragRef.current
       if (!d || d.pointerId !== e.pointerId) return
-      // Keep drag following finger — preventDefault stops scroll steal
+      // Keep drag following finger. preventDefault stops scroll steal
       e.preventDefault()
       const next = { ...d, x: e.clientX, y: e.clientY }
       dragRef.current = next
@@ -508,7 +516,7 @@ export function Hand({
                   }. ${cardActionAria}.`}
                   style={{ width: hitW, height: hitH }}
                   onClick={(e) => {
-                    // Keyboard activation only — touch uses pointer handlers on slot
+                    // Keyboard activation only. touch uses pointer handlers on slot
                     if (e.detail === 0) {
                       e.stopPropagation()
                       if (!interactive || dimmed || flying) return

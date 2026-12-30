@@ -106,7 +106,7 @@ test('phone bid turn keeps the YOU pill off the south hand', async ({ page }) =>
 test('order sheet stays off the kitty and the seat HUDs', async ({ page }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
-  const orderCopy = page.getByText('Kitty: order this suit?')
+  const orderCopy = page.getByText('Kitty', { exact: true })
   for (let attempt = 0; attempt < 6; attempt++) {
     if (attempt > 0) await page.goto('./')
     await startEuchre(page)
