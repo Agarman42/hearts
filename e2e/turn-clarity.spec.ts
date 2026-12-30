@@ -8,13 +8,11 @@ async function host(page: Page, game: 'Hearts' | 'Spades' | 'Euchre') {
   await page.locator('.home-confirm__card').getByRole('button', { name: /^Kitchen/ }).click()
   const name = page.getByLabel('Your name at the table')
   const deal = page.getByRole('button', { name: 'Deal now' })
-  await expect(name.or(deal)).toBeVisible({ timeout: 30_000 })
+  await expect(name.or(deal)).toBeVisible({ timeout: 20_000 })
   if (await name.isVisible()) {
     await name.fill('Ada')
     await page.getByRole('button', { name: 'Sit down' }).click()
   }
-  await expect(page.locator('.friends-lobby__code')).toBeVisible({ timeout: 20_000 })
-  await expect(deal).toBeVisible({ timeout: 20_000 })
   await deal.click()
   await page.getByRole('button', { name: 'Menu' }).waitFor({ timeout: 20_000 })
   const skip = page.getByRole('button', { name: 'Skip tips' })

@@ -13,7 +13,6 @@ html[data-reduce-motion='true'] *::after {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
   border: none;
   border-radius: 14px;
   font-weight: 800;
