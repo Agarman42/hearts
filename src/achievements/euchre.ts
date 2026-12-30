@@ -1,3 +1,5 @@
+import type { Seat } from '../core/types'
+import { partnershipOf } from '../core/partnership'
 import type { EuchreState } from '../games/euchre/engine'
 import { humanPartnershipTeam, isHumanControlled, type PassPlayPrefs } from '../passAndPlay'
 import { achievementsKey } from '../storageKeys'
@@ -121,14 +123,24 @@ export function checkEuchreMatchAchievements(
 export function euchreHandInputFromState(
   state: EuchreState,
   prefs?: PassPlayPrefs,
+  viewerSeat?: Seat,
 ): EuchreHandAchievementInput {
   const summary = state.lastHandSummary
   const makerTeam = summary?.makerTeam ?? state.makerTeam ?? 'ns'
-  const yourTeam = prefs ? humanPartnershipTeam(prefs) : 'ns'
+  const yourTeam =
+    viewerSeat != null
+      ? partnershipOf(viewerSeat)
+      : prefs
+        ? humanPartnershipTeam(prefs)
+        : 'ns'
   const humanTeamMaker = makerTeam === yourTeam
   const humanOrdered =
     state.maker != null &&
-    (prefs ? isHumanControlled(state.maker, prefs) : state.maker === 0)
+    (viewerSeat != null
+      ? state.maker === viewerSeat
+      : prefs
+        ? isHumanControlled(state.maker, prefs)
+        : state.maker === 0)
   const makerTricks = summary?.makerTricks ?? 0
   const marched = summary?.marched ?? false
   const euchred = summary?.euchred ?? false

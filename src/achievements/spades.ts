@@ -134,8 +134,9 @@ function partnerSeat(seat: Seat): Seat {
 export function spadesHandInputFromState(
   state: SpadesState,
   prefs?: PassPlayPrefs,
+  viewerSeat?: Seat,
 ): SpadesHandAchievementInput {
-  const you = prefs ? primaryHumanSeat(prefs) : 0
+  const you = viewerSeat ?? (prefs ? primaryHumanSeat(prefs) : 0)
   const partner = partnerSeat(you)
   const human = state.players[you]
   const humanBid = state.bids[you]

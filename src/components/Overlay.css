@@ -161,6 +161,14 @@
   flex-shrink: 0;
 }
 
+.overlay__career {
+  margin: 0 0 10px;
+  color: #fde68a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 .overlay__wait,
 .overlay__share-note {
   margin: 0;

@@ -14,6 +14,7 @@ export function LegalDraft() {
       <h2>On this phone</h2>
       <p>
         Settings, a saved game, career stats, goals, and trophies stay in this browser.
+        A finished friends match counts on this phone the same way a solo match does.
         If you have joined a friends table, this phone also keeps the last room code and a
         reconnect token so you can sit back down. Clearing the site data removes them.
         Card Parlour does not ask for an email address or an account.

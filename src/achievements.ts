@@ -108,6 +108,8 @@ export interface HandAchievementInput {
   queenFreeHandsThisMatch: number
   matchHadOpponentMoon: boolean
   maxDeficitThisMatch: number
+  /** Seat this phone is scoring. Solo stays at 0. */
+  humanSeat?: Seat
 }
 
 export interface MatchAchievementInput {
@@ -136,12 +138,13 @@ export function checkHandAchievements(
   if (input.humanPoints === 0) tryUnlock('clean_hand')
   if (input.humanPoints <= 5 && input.humanPoints > 0) tryUnlock('light_hand')
   if (input.humanPoints >= 20) tryUnlock('heavy_hand')
-  if (input.humanPoints >= 26 && input.moonShooter != null && input.moonShooter !== 0) {
+  const you = input.humanSeat ?? 0
+  if (input.humanPoints >= 26 && input.moonShooter != null && input.moonShooter !== you) {
     tryUnlock('mooned')
   }
   if (!input.humanTookQueen) tryUnlock('queen_dodge')
   if (stats.queenFreeStreak >= 20) tryUnlock('queen_immune')
-  if (input.moonShooter === 0) tryUnlock('moon_shot')
+  if (input.moonShooter === you) tryUnlock('moon_shot')
   if (input.zeroHandsThisMatch >= 3) tryUnlock('perfect_streak')
   if (stats.handsPlayed + 1 >= 100) tryUnlock('century_hands')
   if (stats.queensTaken + (input.humanTookQueen ? 1 : 0) >= 25) tryUnlock('queen_veteran')
@@ -204,9 +207,10 @@ export function handInputFromState(
   queenFreeHandsThisMatch: number,
   matchHadOpponentMoon: boolean,
   maxDeficitThisMatch: number,
+  humanSeat: Seat = 0,
 ): HandAchievementInput {
-  const human = state.players[0]
-  const handPts = state.handScores?.[0] ?? human.handPoints
+  const human = state.players[humanSeat]
+  const handPts = state.handScores?.[humanSeat] ?? human.handPoints
   return {
     humanPoints: handPts,
     humanTookQueen: human.hasQueen,
@@ -215,6 +219,7 @@ export function handInputFromState(
     queenFreeHandsThisMatch,
     matchHadOpponentMoon,
     maxDeficitThisMatch,
+    humanSeat,
   }
 }
 

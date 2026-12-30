@@ -111,6 +111,9 @@ export default function App() {
           coachTipsEnabled={app.prefs.coachTipsEnabled}
           skipRecaps={app.prefs.skipRecaps}
           houseRules={snapshotRoomRules(app.friendsGameId ?? 'hearts', app.prefs)}
+          achievementToast={app.achievementToast}
+          onAchievementDone={app.dismissAchievementToast}
+          onUnlocks={app.queueUnlocks}
         />
         {app.settingsOpen && (
           <div className="settings-overlay">

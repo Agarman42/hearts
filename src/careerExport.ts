@@ -37,6 +37,10 @@ import {
   type CareerStats,
   type MatchRecord,
 } from './stats'
+import {
+  loadOnlineCareerLedger,
+  saveOnlineCareerLedger,
+} from './onlineCareer'
 import { loadTrophyCase, saveTrophyCase, visibleTrophies } from './trophyCase'
 
 const GAMES: GameId[] = ['hearts', 'spades', 'euchre']
@@ -90,6 +94,8 @@ export interface CareerExport {
   /** Full trophy unlock map — present in exports from v0.3.5+. */
   trophyUnlocks?: UnlockedAchievements
   games: Record<GameId, CareerExportGame>
+  /** Once-only friends-match keys. Present from v0.3.117+. */
+  onlineCareer?: ReturnType<typeof loadOnlineCareerLedger>
 }
 
 export type CareerImportResult =
@@ -124,6 +130,7 @@ export function buildCareerExport(): CareerExport {
     },
     trophyUnlocks: trophies,
     games,
+    onlineCareer: loadOnlineCareerLedger(),
   }
 }
 
@@ -427,6 +434,10 @@ export function parseCareerImport(raw: string): CareerImportResult {
         trophies: parsed.trophies ?? { unlocked: 0, total: 0 },
         trophyUnlocks: sanitizeUnlocks(parsed.trophyUnlocks),
         games,
+        onlineCareer:
+          parsed.onlineCareer && typeof parsed.onlineCareer === 'object'
+            ? parsed.onlineCareer
+            : undefined,
       },
     }
   } catch {
@@ -544,5 +555,18 @@ export function applyCareerImport(data: CareerExport, mode: CareerImportMode = '
         ? Math.max(loadLifetimeGoalsCompleted(), data.lifetimeGoalsCompleted)
         : data.lifetimeGoalsCompleted
     saveLifetimeGoalsCompleted(lifetime)
+  }
+  if (data.onlineCareer) {
+    if (mode === 'replace') {
+      saveOnlineCareerLedger(data.onlineCareer)
+    } else {
+      const local = loadOnlineCareerLedger()
+      const credited = [...new Set([...local.credited, ...data.onlineCareer.credited])]
+      saveOnlineCareerLedger({
+        credited,
+        rooms: { ...data.onlineCareer.rooms, ...local.rooms },
+        lastNote: { ...data.onlineCareer.lastNote, ...local.lastNote },
+      })
+    }
   }
 }

@@ -26,6 +26,10 @@ import type { RoomRulesSnapshot } from '../multiplayer/protocol'
 import { ensureTurnNotifications, useYourTurnNudge } from '../hooks/useYourTurnNudge'
 import type { GameSpeed } from '../prefs'
 import { tableErrorModel } from '../tableError'
+import { useOnlineCareer } from '../hooks/useOnlineCareer'
+import { markOnlineMatchAbandoned } from '../onlineCareer'
+import type { Achievement } from '../achievements'
+import type { ToastUnlock } from '../hooks/useAchievementToast'
 import { ConnectionBanner, TurnClockBanner } from './ConnectionBanner'
 import { AppVersionStamp } from './AppVersionStamp'
 import { TableError } from './TableError'
@@ -98,6 +102,9 @@ interface Props {
   onSettings?: () => void
   onDisplayName?: (name: string) => void
   houseRules?: RoomRulesSnapshot
+  achievementToast?: ToastUnlock | null
+  onAchievementDone?: () => void
+  onUnlocks?: (items: Achievement[]) => void
 }
 
 function readUrlRoom(): string | null {
@@ -201,6 +208,9 @@ export function FriendsLobby({
   onSettings,
   onDisplayName,
   houseRules,
+  achievementToast = null,
+  onAchievementDone,
+  onUnlocks,
 }: Props) {
   const [nameDraft, setNameDraft] = useState(name === 'You' ? '' : name)
   const [nameReady, setNameReady] = useState(() => Boolean(name.trim()) && name.trim() !== 'You')
@@ -260,6 +270,12 @@ export function FriendsLobby({
     seatOfPlayer(online.lobby?.chairs, online.playerId) ??
     online.view?.viewerSeat ??
     online.mySeat
+  useOnlineCareer({
+    room: code,
+    view: online.view,
+    mySeat,
+    onUnlocks,
+  })
   useYourTurnNudge(online.view, mySeat, {
     hapticsEnabled,
     soundEnabled,
@@ -297,12 +313,17 @@ export function FriendsLobby({
     leaving.current = true
     // Stay on the socket briefly so the host handoff arrives before the close.
     online.send({ type: 'leave' })
+    const matchLive =
+      online.view != null &&
+      online.view.state.phase !== 'game_over' &&
+      !online.view.state.matchComplete
+    if (matchLive) markOnlineMatchAbandoned(code)
     window.setTimeout(() => {
       clearLastFriendsRoom()
       clearRoomFromUrl()
       onLeave()
     }, 250)
-  }, [online, onLeave])
+  }, [online, onLeave, code])
 
   const copyText = useCallback(async (text: string, kind: 'code' | 'link') => {
     try {
@@ -559,6 +580,8 @@ export function FriendsLobby({
         gameSpeed={gameSpeed}
         coachTipsEnabled={coachTipsEnabled}
         skipRecaps={skipRecaps}
+        achievementToast={achievementToast}
+        onAchievementDone={onAchievementDone}
         roomCode={code}
         connected={online.connected}
         connectionStopped={online.fatal != null}
@@ -613,6 +636,8 @@ export function FriendsLobby({
         gameSpeed={gameSpeed}
         coachTipsEnabled={coachTipsEnabled}
         skipRecaps={skipRecaps}
+        achievementToast={achievementToast}
+        onAchievementDone={onAchievementDone}
         roomCode={code}
         connected={online.connected}
         connectionStopped={online.fatal != null}
@@ -665,6 +690,8 @@ export function FriendsLobby({
         gameSpeed={gameSpeed}
         coachTipsEnabled={coachTipsEnabled}
         skipRecaps={skipRecaps}
+        achievementToast={achievementToast}
+        onAchievementDone={onAchievementDone}
         roomCode={code}
         connected={online.connected}
         connectionStopped={online.fatal != null}

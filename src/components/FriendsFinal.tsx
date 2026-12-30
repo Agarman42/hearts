@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { FinalRow, FinalSheet } from '../matchEnd'
+import { careerNoteForRoom } from '../onlineCareer'
 import { Confetti } from './Confetti'
 import { HostRematch } from './HostRematch'
 import { OverlayFrame } from './OverlayFrame'
@@ -14,6 +15,7 @@ interface Props {
   hostAway: boolean
   onRematch: () => void
   onLeave: () => void
+  careerNote?: string | null
   children?: ReactNode
 }
 
@@ -27,6 +29,7 @@ export function FriendsFinal({
   hostAway,
   onRematch,
   onLeave,
+  careerNote,
   children,
 }: Props) {
   const [open, setOpen] = useState(false)
@@ -38,6 +41,11 @@ export function FriendsFinal({
         </div>
         <h2 className="overlay__title">{headline}</h2>
         <p className="overlay__sub">{place}</p>
+        {careerNote ? (
+          <p className="overlay__career" role="status">
+            {careerNote}
+          </p>
+        ) : null}
         <div className="final-totals" data-final-totals>
           {rows.map((row) => (
             <div
@@ -87,6 +95,8 @@ export function FriendsFinalSheet({
   onRematch,
   onLeave,
   lines,
+  careerNote,
+  roomCode,
 }: {
   className: string
   sheet: FinalSheet
@@ -96,7 +106,10 @@ export function FriendsFinalSheet({
   onRematch: () => void
   onLeave: () => void
   lines: string[]
+  careerNote?: string | null
+  roomCode?: string | null
 }) {
+  const note = careerNote ?? careerNoteForRoom(roomCode)?.text ?? null
   return (
     <OverlayFrame className={`${className} final-sheet`}>
       {sheet.youWon && <Confetti variant="win" count={72} intensity="normal" />}
@@ -111,6 +124,7 @@ export function FriendsFinalSheet({
           hostAway={hostAway}
           onRematch={onRematch}
           onLeave={onLeave}
+          careerNote={note}
         >
           {lines.length > 0 ? (
             <ul className="final-last">

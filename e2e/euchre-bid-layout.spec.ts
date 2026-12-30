@@ -83,6 +83,19 @@ test('phone bid turn keeps the YOU pill off the south hand', async ({ page }) =>
     noVerticalOverlap(sheetBox, hudBox, 4),
     `bid sheet overlaps HUD: sheet ${JSON.stringify(sheetBox)} hud ${JSON.stringify(hudBox)}`,
   ).toBe(true)
+  expect(hudBox.y, 'player box sits below the pick-up or pass box').toBeGreaterThanOrEqual(
+    sheetBox.y + sheetBox.height - 2,
+  )
+  const kitty = page.locator('.euchre-kitty')
+  if (await kitty.isVisible().catch(() => false)) {
+    const kittyBox = await kitty.boundingBox()
+    if (kittyBox) {
+      expect(
+        boxesClear(kittyBox, sheetBox),
+        `kitty overlaps the bid sheet: ${JSON.stringify({ kittyBox, sheetBox })}`,
+      ).toBe(true)
+    }
+  }
 
   const count = await cards.count()
   expect(count).toBeGreaterThanOrEqual(5)
