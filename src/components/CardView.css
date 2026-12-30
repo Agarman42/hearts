@@ -1,4 +1,4 @@
-/* Crisp French-deck faces — big corners, clean center, no clutter */
+/* Crisp French-deck faces. Big corners, clean center, no clutter. */
 
 .card {
   --card-w: 92px;
@@ -28,7 +28,7 @@
   padding: 0;
   flex-shrink: 0;
   overflow: hidden;
-  /* No transform transitions — prevents pop/lift over the fan */
+  /* No transform transitions. This prevents pop or lift over the fan. */
   transition:
     box-shadow 140ms ease,
     opacity 140ms ease,
@@ -38,7 +38,7 @@
   user-select: none;
 }
 
-/* Hand — oversized corner rank/suit so fans stay readable when bunched */
+/* Hand. Oversized corner rank and suit so fans stay readable when bunched. */
 .card--hand {
   /* px fallback first: old WebViews drop the whole rule if clamp() is unknown */
   --card-w: 64px;
@@ -53,7 +53,7 @@
   --pip-size: clamp(24px, 5vw, 48px);
 }
 
-/* Trick pile — mid-table cards (~20% larger for readability) */
+/* Trick pile. Mid-table cards, about 20% larger for readability. */
 .card--trick {
   --card-w: 100px;
   --card-h: 141px;
@@ -94,7 +94,7 @@
   cursor: pointer;
 }
 
-/* Hover: ring only — never raise z-index or translate */
+/* Hover: ring only. Never raise z-index or translate. */
 @media (hover: hover) and (pointer: fine) {
   .card--clickable:hover:not(:disabled):not(.card--disabled) {
     box-shadow:
@@ -117,7 +117,7 @@
 }
 
 .card--dimmed {
-  /* Mild only — ranks/suits stay easy to read */
+  /* Mild only. Ranks and suits stay easy to read. */
   opacity: 0.82;
   filter: saturate(0.88);
 }
@@ -175,7 +175,7 @@ html[data-four-color='on'] .card[data-suit='clubs'] {
 
 /*
  * One family / weight / size for A K Q J 10 9 … 2.
- * BR is the same glyph rotated 180deg — no second face-card font,
+ * BR is the same glyph rotated 180deg. No second face-card font,
  * no 10 shrink. Keep 10 as one token via nowrap + tracking.
  */
 .card__rank {
@@ -238,7 +238,7 @@ html[data-four-color='on'] .card[data-suit='clubs'] {
   pointer-events: none;
 }
 
-/* Classic photo back (default) */
+/* Classic vector back (default) */
 .card--back,
 html[data-card-back='classic'] .card--back {
   background:

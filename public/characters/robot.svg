@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img">
+  <defs>
+    <radialGradient id="bg" cx="36%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8e7b0"/>
+      <stop offset="0.5" stop-color="#d4af37"/>
+      <stop offset="1" stop-color="#8a6414"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="256" height="256" fill="url(#bg)"/>
+    
+    <rect x="70" y="78" width="116" height="108" rx="22" fill="#94a3b8"/>
+    <rect x="86" y="100" width="84" height="52" rx="10" fill="#0f172a"/>
+    <circle cx="110" cy="126" r="10" fill="#22d3ee"/>
+    <circle cx="146" cy="126" r="10" fill="#22d3ee"/>
+    <rect x="108" y="164" width="40" height="8" rx="4" fill="#334155"/>
+    <rect x="118" y="48" width="20" height="30" rx="6" fill="#64748b"/>
+    <circle cx="128" cy="44" r="10" fill="#f0d78c"/>
+    <rect x="58" y="118" width="14" height="28" rx="6" fill="#64748b"/>
+    <rect x="184" y="118" width="14" height="28" rx="6" fill="#64748b"/>
+  
+  </g>
+  <circle cx="128" cy="128" r="122" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="#fff6d8" stroke-opacity="0.28" stroke-width="2"/>
+</svg>

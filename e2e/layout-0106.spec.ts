@@ -119,7 +119,7 @@ test.describe('layout 0.3.106', () => {
     const seen: string[] = []
     page.on('response', (res) => {
       const url = res.url()
-      if (!/wood\.jpg|back\.jpg/.test(url)) return
+      if (!/wood\.svg|back\.svg/.test(url)) return
       const type = res.headers()['content-type'] ?? ''
       seen.push(`${res.status()} ${type} ${url}`)
     })
@@ -131,8 +131,8 @@ test.describe('layout 0.3.106', () => {
     )
     console.log(`assets ${JSON.stringify(seen)}`)
     await shot(page, 'assets-table.png')
-    expect(seen.some((line) => line.includes('wood.jpg')), 'wood.jpg was never requested').toBe(true)
-    expect(seen.some((line) => line.includes('back.jpg')), 'back.jpg was never requested').toBe(true)
+    expect(seen.some((line) => line.includes('wood.svg')), 'wood.svg was never requested').toBe(true)
+    expect(seen.some((line) => line.includes('back.svg')), 'back.svg was never requested').toBe(true)
     expect(bad, 'wood or card back 404').toEqual([])
   })
 

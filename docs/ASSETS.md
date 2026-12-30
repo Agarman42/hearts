@@ -1,6 +1,6 @@
 # Assets
 
-What is in the app, and what we know about its license. Unknown means the repo has no license file and no EXIF. Those pictures stay until Adam says yes or no. See Needs Adam in `docs/BUILD-LOG.md`.
+The full inventory, with source and license, is in `docs/ART.md`.
 
 ## Sound
 
@@ -8,19 +8,10 @@ There are no audio files. Card, shuffle, and win cues are short tones synthesize
 
 ## Fonts
 
-`index.html` loads Fraunces and Plus Jakarta Sans from Google Fonts. The stylesheet is `https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap`. The font files are not copied into this repo. Their published terms were not re-downloaded for this note.
+`index.html` loads Fraunces and Plus Jakarta Sans from Google Fonts. The font files are not copied into this repo. Both families are published under the SIL Open Font License 1.1.
 
-## Pictures drawn here
+## Pictures
+
+Table art is original SVG in this repo: `public/cards/back.svg`, `public/textures/wood.svg`, `public/textures/damask.svg`, and the 32 portraits in `public/characters/`. `scripts/generate-art.mjs` draws them.
 
 `public/icons/icon.svg` is an original drawing in this repo. The PNG icons next to it are rasterized from that SVG by `scripts/generate-icons.mjs`.
-
-## Pictures with no license in the repo
-
-| File | What we know |
-| --- | --- |
-| `public/cards/back.jpg` | First commit, 9 Jul 2026. No license, no EXIF. |
-| `public/textures/wood.jpg` | Same. |
-| `public/textures/damask.jpg` | Same. |
-| `public/characters/*.jpg` (32 files) | Same. Used as seat portraits. |
-
-`public/vite.svg` is the Vite starter mark. It is not shown in the game.
