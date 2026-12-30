@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { CHARACTERS, getCharacter } from '../characters'
 import './CharacterPicker.css'
 
@@ -17,6 +17,8 @@ export function CharacterPicker({
   onSelect,
   onClose,
 }: Props) {
+  const selectedRef = useRef<HTMLButtonElement>(null)
+
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -25,6 +27,11 @@ export function CharacterPicker({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
+
+  useEffect(() => {
+    if (!open) return
+    selectedRef.current?.focus()
+  }, [open, selectedId])
 
   if (!open) return null
 
@@ -57,6 +64,7 @@ export function CharacterPicker({
             return (
               <button
                 key={c.id}
+                ref={active ? selectedRef : undefined}
                 type="button"
                 className={`char-sheet__item ${active ? 'is-active' : ''}`}
                 onClick={() => {

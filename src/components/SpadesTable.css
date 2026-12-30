@@ -1002,12 +1002,12 @@
   }
 }
 
-/* Side seats stay wide enough for the full name, and no wider than that. */
+/* Bid rails use the shared side-seat width so Medium stays whole. */
 .table-screen--bidding .seat--west,
 .table-screen--bidding .seat--east {
-  width: 52px;
-  min-width: 52px;
-  max-width: 52px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 @container table-grid (max-height: 460px) {

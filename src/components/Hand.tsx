@@ -141,7 +141,7 @@ export function Hand({
       let contentW = Math.max(0, el.clientWidth - padL - padR)
       let next = layoutFor(contentW, maxCardH)
       if (cards.length > 1) {
-        const need = Math.ceil(handFanSideOverhang(cards.length, next.cardH)) + 8
+        const need = Math.ceil(handFanSideOverhang(cards.length, next.cardH)) + 14
         if (leftHandLayout) {
           if (need > padL + 0.5) {
             el.style.paddingLeft = `${need}px`

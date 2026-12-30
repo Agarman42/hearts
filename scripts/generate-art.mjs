@@ -132,18 +132,18 @@ function wood() {
 function damask() {
   const motif = (tx, ty, scale = 1) => `
     <g transform="translate(${tx} ${ty}) scale(${scale})">
-      <path d="M0 -52 C14 -40 16 -20 0 -6 C-16 -20 -14 -40 0 -52 Z" fill="#b7c9e4" fill-opacity="0.34"/>
-      <path d="M0 52 C14 40 16 20 0 6 C-16 20 -14 40 0 52 Z" fill="#b7c9e4" fill-opacity="0.34"/>
-      <path d="M-52 0 C-40 -14 -20 -16 -6 0 C-20 16 -40 14 -52 0 Z" fill="#b7c9e4" fill-opacity="0.34"/>
-      <path d="M52 0 C40 -14 20 -16 6 0 C20 16 40 14 52 0 Z" fill="#b7c9e4" fill-opacity="0.34"/>
-      <path d="M-34 -34 C-18 -42 -6 -30 -10 -16 C-24 -12 -40 -22 -34 -34 Z" fill="#d5e2f2" fill-opacity="0.26"/>
-      <path d="M34 -34 C18 -42 6 -30 10 -16 C24 -12 40 -22 34 -34 Z" fill="#d5e2f2" fill-opacity="0.26"/>
-      <path d="M-34 34 C-18 42 -6 30 -10 16 C-24 12 -40 22 -34 34 Z" fill="#d5e2f2" fill-opacity="0.26"/>
-      <path d="M34 34 C18 42 6 30 10 16 C24 12 40 22 34 34 Z" fill="#d5e2f2" fill-opacity="0.26"/>
-      <path d="M-22 -8 C-36 -18 -48 -8 -42 6 C-30 4 -24 0 -22 -8 Z" fill="#9eb6d8" fill-opacity="0.28"/>
-      <path d="M22 -8 C36 -18 48 -8 42 6 C30 4 24 0 22 -8 Z" fill="#9eb6d8" fill-opacity="0.28"/>
-      <circle r="8" fill="#dce7f5" fill-opacity="0.38"/>
-      <circle r="3.2" fill="#f4f8fc" fill-opacity="0.45"/>
+      <path d="M0 -52 C14 -40 16 -20 0 -6 C-16 -20 -14 -40 0 -52 Z" fill="#b7c9e4" fill-opacity="0.23"/>
+      <path d="M0 52 C14 40 16 20 0 6 C-16 20 -14 40 0 52 Z" fill="#b7c9e4" fill-opacity="0.23"/>
+      <path d="M-52 0 C-40 -14 -20 -16 -6 0 C-20 16 -40 14 -52 0 Z" fill="#b7c9e4" fill-opacity="0.23"/>
+      <path d="M52 0 C40 -14 20 -16 6 0 C20 16 40 14 52 0 Z" fill="#b7c9e4" fill-opacity="0.23"/>
+      <path d="M-34 -34 C-18 -42 -6 -30 -10 -16 C-24 -12 -40 -22 -34 -34 Z" fill="#d5e2f2" fill-opacity="0.17"/>
+      <path d="M34 -34 C18 -42 6 -30 10 -16 C24 -12 40 -22 34 -34 Z" fill="#d5e2f2" fill-opacity="0.17"/>
+      <path d="M-34 34 C-18 42 -6 30 -10 16 C-24 12 -40 22 -34 34 Z" fill="#d5e2f2" fill-opacity="0.17"/>
+      <path d="M34 34 C18 42 6 30 10 16 C24 12 40 22 34 34 Z" fill="#d5e2f2" fill-opacity="0.17"/>
+      <path d="M-22 -8 C-36 -18 -48 -8 -42 6 C-30 4 -24 0 -22 -8 Z" fill="#9eb6d8" fill-opacity="0.19"/>
+      <path d="M22 -8 C36 -18 48 -8 42 6 C30 4 24 0 22 -8 Z" fill="#9eb6d8" fill-opacity="0.19"/>
+      <circle r="8" fill="#dce7f5" fill-opacity="0.25"/>
+      <circle r="3.2" fill="#f4f8fc" fill-opacity="0.30"/>
     </g>`
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
