@@ -63,6 +63,14 @@ interface RoomSession {
   matchCredited: boolean
   leftEarly: boolean
   nonce: number
+  /** Highest hand seen in this match. A drop back to hand 1 is a new match. */
+  maxHandSeen: number
+  /** True after this phone saw the match end, even if the result did not count. */
+  sawEnd: boolean
+  /** Opening deal print, used only while the first deal is still untouched. */
+  openingPrint: string
+  openingPhase: string
+  touchedAt: number
   hearts: HeartsMatchTrack
   spades: SpadesMatchTrack
   euchre: EuchreMatchTrack
@@ -103,14 +111,69 @@ function loadLedger(): Ledger {
   }
 }
 
+function uniq(keys: string[]): string[] {
+  return [...new Set(keys)]
+}
+
+function mergeSession(stored: RoomSession, incoming: RoomSession): RoomSession {
+  if ((incoming.nonce ?? 1) !== (stored.nonce ?? 1)) {
+    return (incoming.nonce ?? 1) > (stored.nonce ?? 1) ? incoming : stored
+  }
+  const newer = (incoming.touchedAt ?? 0) >= (stored.touchedAt ?? 0) ? incoming : stored
+  const older = newer === incoming ? stored : incoming
+  return {
+    ...older,
+    ...newer,
+    creditedHands: [...new Set([...(stored.creditedHands ?? []), ...(incoming.creditedHands ?? [])])],
+    matchCredited: Boolean(stored.matchCredited || incoming.matchCredited),
+    sawEnd: Boolean(stored.sawEnd || incoming.sawEnd),
+    maxHandSeen: Math.max(stored.maxHandSeen ?? 0, incoming.maxHandSeen ?? 0),
+    seatedAtStart: Boolean(stored.seatedAtStart || incoming.seatedAtStart),
+    leftEarly: Boolean(newer.leftEarly),
+    touchedAt: Math.max(stored.touchedAt ?? 0, incoming.touchedAt ?? 0),
+  }
+}
+
+function mergeLedgers(base: Ledger, incoming: Ledger): Ledger {
+  const rooms: Record<string, RoomSession> = { ...base.rooms }
+  for (const [code, session] of Object.entries(incoming.rooms ?? {})) {
+    const prev = rooms[code]
+    rooms[code] = prev ? mergeSession(prev, session) : session
+  }
+  return {
+    credited: uniq([...(base.credited ?? []), ...(incoming.credited ?? [])]).slice(-MAX_CREDITED),
+    rooms,
+    lastNote: mergeNotes(base, incoming),
+  }
+}
+
+function mergeNotes(base: Ledger, incoming: Ledger): Record<string, OnlineCareerNote> {
+  const lastNote = { ...(base.lastNote ?? {}) }
+  for (const code of Object.keys(incoming.rooms ?? {})) {
+    const next = incoming.lastNote?.[code]
+    const prev = lastNote[code]
+    if (next) {
+      lastNote[code] = prev?.kind === 'counted' && next.kind !== 'counted' ? prev : next
+    } else if (prev?.kind !== 'counted') {
+      delete lastNote[code]
+    }
+  }
+  for (const [code, note] of Object.entries(incoming.lastNote ?? {})) {
+    const prev = lastNote[code]
+    lastNote[code] = prev?.kind === 'counted' && note.kind !== 'counted' ? prev : note
+  }
+  return lastNote
+}
+
 function saveLedger(ledger: Ledger): void {
   try {
+    const merged = mergeLedgers(loadLedger(), ledger)
     localStorage.setItem(
       ONLINE_CAREER_KEY,
       JSON.stringify({
-        credited: ledger.credited.slice(-MAX_CREDITED),
-        rooms: ledger.rooms,
-        lastNote: ledger.lastNote,
+        credited: merged.credited.slice(-MAX_CREDITED),
+        rooms: merged.rooms,
+        lastNote: merged.lastNote,
       }),
     )
   } catch {
@@ -134,7 +197,7 @@ export function careerNoteForRoom(room: string | null | undefined): OnlineCareer
 export function countedCareerNote(): OnlineCareerNote {
   return {
     kind: 'counted',
-    text: 'Counted toward career on this phone.',
+    text: 'Counted toward your career stats.',
   }
 }
 
@@ -148,11 +211,14 @@ export function lateCareerNote(): OnlineCareerNote {
 function claim(ledger: Ledger, key: string): boolean {
   const fresh = loadLedger()
   if (fresh.credited.includes(key) || ledger.credited.includes(key)) return false
-  ledger.credited = [...fresh.credited, ...ledger.credited.filter((k) => !fresh.credited.includes(k)), key]
-  ledger.rooms = { ...fresh.rooms, ...ledger.rooms }
+  ledger.credited = uniq([...fresh.credited, ...ledger.credited, key])
+  ledger.rooms = mergeLedgers(fresh, ledger).rooms
   ledger.lastNote = { ...fresh.lastNote, ...ledger.lastNote }
   saveLedger(ledger)
   const again = loadLedger()
+  ledger.credited = again.credited
+  ledger.rooms = again.rooms
+  ledger.lastNote = again.lastNote
   return again.credited.includes(key)
 }
 
@@ -171,13 +237,24 @@ function matchOver(view: ProjectedState): boolean {
   return view.state.phase === 'game_over' || Boolean(view.state.matchComplete && view.state.winner != null)
 }
 
+function trickCount(view: ProjectedState): number {
+  const current = view.state.currentTrick?.length ?? 0
+  const done = view.state.completedTricks?.length ?? 0
+  return current + done
+}
+
+/** First deal of a match, before a card is played or a Hearts pass lands. */
+function dealUntouched(view: ProjectedState): boolean {
+  return openingLive(view) && trickCount(view) === 0
+}
+
 function fingerprint(room: string, view: ProjectedState): string {
   const you = view.viewerSeat
   const cards = [...view.state.players[you].hand.map((c) => c.id)].sort().join(',')
   const names = ([0, 1, 2, 3] as Seat[]).map((s) => view.state.players[s].name).join('|')
   const opener =
     view.gameId === 'hearts' ? view.state.passDirection : String(view.state.dealer)
-  return `${room}|${view.gameId}|${opener}|${cards}|${names}`
+  return `${room}|${view.gameId}|${view.state.phase}|${opener}|${cards}|${names}`
 }
 
 function endFingerprint(room: string, view: ProjectedState): string {
@@ -205,24 +282,62 @@ function freshSession(
     matchCredited: false,
     leftEarly: false,
     nonce,
+    maxHandSeen: view.state.handNumber,
+    sawEnd: matchOver(view),
+    openingPrint: dealUntouched(view) ? fingerprint(room, view) : '',
+    openingPhase: view.state.phase,
+    touchedAt: Date.now(),
     hearts: defaultHeartsMatchTrack(),
     spades: defaultSpadesMatchTrack(),
     euchre: defaultEuchreMatchTrack(),
   }
 }
 
+function progressedOrClosed(prev: RoomSession): boolean {
+  return Boolean(
+    prev.sawEnd ||
+      prev.matchCredited ||
+      (prev.maxHandSeen ?? 0) > 1 ||
+      (prev.creditedHands?.length ?? 0) > 0,
+  )
+}
+
+function isNewMatch(prev: RoomSession, room: string, view: ProjectedState): boolean {
+  if (prev.gameId !== view.gameId) return true
+  // Rematch or restart: the room deals hand 1 again after this match moved on or ended.
+  if (openingLive(view) && progressedOrClosed(prev)) return true
+  // Reconnect landed mid-rematch, after this phone had already seen the last match end.
+  if (prev.sawEnd && !matchOver(view)) return true
+  // Same opening phase, still no cards played, but the deal itself changed.
+  if (
+    dealUntouched(view) &&
+    prev.openingPrint &&
+    view.state.phase === prev.openingPhase &&
+    fingerprint(room, view) !== prev.openingPrint
+  ) {
+    return true
+  }
+  return false
+}
+
 function sessionFor(ledger: Ledger, room: string, view: ProjectedState, seated: boolean): RoomSession {
   const prev = ledger.rooms[room]
-  const liveOpen = openingLive(view)
   if (!prev || prev.gameId !== view.gameId) {
     const next = freshSession(room, view, seated && satFromTheStart(view), 1)
     ledger.rooms[room] = next
     return next
   }
-  if (liveOpen && (prev.matchCredited || prev.leftEarly)) {
+  if (isNewMatch(prev, room, view)) {
     const next = freshSession(room, view, seated && satFromTheStart(view), (prev.nonce ?? 1) + 1)
     ledger.rooms[room] = next
     return next
+  }
+  prev.maxHandSeen = Math.max(prev.maxHandSeen ?? 0, view.state.handNumber)
+  prev.touchedAt = Date.now()
+  if (matchOver(view)) prev.sawEnd = true
+  if (!prev.openingPrint && dealUntouched(view)) {
+    prev.openingPrint = fingerprint(room, view)
+    prev.openingPhase = view.state.phase
   }
   return prev
 }
@@ -452,7 +567,14 @@ export function observeOnlineCareer(opts: {
   const ledger = loadLedger()
   const session = sessionFor(ledger, room, view, seated)
 
+  if (seated && session.leftEarly) {
+    session.leftEarly = false
+    session.touchedAt = Date.now()
+    if (ledger.lastNote[room]?.kind === 'abandoned') delete ledger.lastNote[room]
+  }
+
   if (!seated) {
+    ledger.rooms[room] = session
     saveLedger(ledger)
     return { ...empty, note: ledger.lastNote[room] ?? null }
   }
@@ -507,6 +629,7 @@ export function markOnlineMatchAbandoned(room: string | null | undefined): void 
   const session = ledger.rooms[code]
   if (!session || session.matchCredited) return
   session.leftEarly = true
+  session.touchedAt = Date.now()
   ledger.lastNote[code] = {
     kind: 'abandoned',
     text: 'You left before the match ended, so the result did not count.',

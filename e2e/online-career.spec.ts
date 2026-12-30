@@ -122,7 +122,7 @@ async function hostAndGuest(
 }
 
 async function playUntilRecap(page: Page, guest: Page) {
-  const recap = page.getByText('Counted toward career on this phone.')
+  const recap = page.getByText('Counted toward your career stats.')
   const started = Date.now()
   while (Date.now() - started < 240_000) {
     if (await recap.isVisible().catch(() => false)) break
@@ -131,7 +131,7 @@ async function playUntilRecap(page: Page, guest: Page) {
     await page.waitForTimeout(40)
   }
   await expect(recap).toBeVisible()
-  await expect(guest.getByText('Counted toward career on this phone.')).toBeVisible()
+  await expect(guest.getByText('Counted toward your career stats.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Rematch' })).toBeVisible()
 }
 
@@ -156,7 +156,7 @@ for (const game of ['hearts', 'spades', 'euchre'] as const) {
 
     await page.reload()
     await settleAfterReload(page, 'Ada')
-    await expect(page.getByText('Counted toward career on this phone.')).toBeVisible({
+    await expect(page.getByText('Counted toward your career stats.')).toBeVisible({
       timeout: 20_000,
     })
     expect(await matchesPlayed(page, game)).toBe(1)
@@ -165,7 +165,7 @@ for (const game of ['hearts', 'spades', 'euchre'] as const) {
     await fastTable(other)
     await other.goto(page.url())
     await settleAfterReload(other, 'Ada')
-    await expect(other.getByText('Counted toward career on this phone.')).toBeVisible({
+    await expect(other.getByText('Counted toward your career stats.')).toBeVisible({
       timeout: 20_000,
     })
     expect(await matchesPlayed(page, game)).toBe(1)

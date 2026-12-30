@@ -3,9 +3,11 @@ import type { Seat } from './core/types'
 import { loadStats, resetStats } from './stats'
 import {
   careerNoteForRoom,
+  loadOnlineCareerLedger,
   markOnlineMatchAbandoned,
   observeOnlineCareer,
   resetOnlineCareerLedger,
+  saveOnlineCareerLedger,
 } from './onlineCareer'
 import type { ProjectedState } from './multiplayer/protocol'
 
@@ -16,7 +18,12 @@ afterEach(() => {
   resetOnlineCareerLedger()
 })
 
-function heartsPlayers(you: Seat, scores: [number, number, number, number], humanSeat: Seat) {
+function heartsPlayers(
+  you: Seat,
+  scores: [number, number, number, number],
+  humanSeat: Seat | null,
+  cardTag = 'c',
+) {
   const names = ['Ada', 'Bea', 'Cal', 'Dee']
   const players = {} as ProjectedState extends { gameId: 'hearts' } ? never : never
   void players
@@ -35,8 +42,8 @@ function heartsPlayers(you: Seat, scores: [number, number, number, number], huma
   for (const seat of [0, 1, 2, 3] as Seat[]) {
     out[seat] = {
       name: names[seat]!,
-      isHuman: seat === humanSeat,
-      hand: seat === you ? [{ id: `c${seat}` }] : [],
+      isHuman: humanSeat != null && seat === humanSeat,
+      hand: seat === you ? [{ id: `${cardTag}${seat}` }] : [],
       totalScore: scores[seat],
       handPoints: scores[seat],
       hasQueen: false,
@@ -54,6 +61,8 @@ function heartsView(opts: {
   winner?: Seat | null
   matchComplete?: boolean
   moonShooter?: Seat | null
+  humanSeat?: Seat | null
+  cardTag?: string
 }): ProjectedState {
   const you = opts.you ?? 1
   const scores = opts.scores ?? [10, 4, 20, 18]
@@ -64,11 +73,14 @@ function heartsView(opts: {
       phase: opts.phase ?? 'playing',
       handNumber: opts.handNumber ?? 1,
       dealer: 0,
+      passDirection: 'left',
       winner: opts.winner ?? null,
       matchComplete: opts.matchComplete ?? false,
       moonShooter: opts.moonShooter ?? null,
       handScores: { 0: scores[0], 1: scores[1], 2: scores[2], 3: scores[3] },
-      players: heartsPlayers(you, scores, you),
+      players: heartsPlayers(you, scores, opts.humanSeat === undefined ? you : opts.humanSeat, opts.cardTag ?? 'c'),
+      currentTrick: [],
+      completedTricks: [],
       rules: { raceTo: 100 },
     },
   } as unknown as ProjectedState
@@ -223,7 +235,12 @@ describe('online career credit', () => {
     markOnlineMatchAbandoned('QUIT')
     observeOnlineCareer({
       room: 'QUIT',
-      view: heartsView({ phase: 'game_over', winner: 1, matchComplete: true }),
+      view: heartsView({
+        phase: 'game_over',
+        winner: 1,
+        matchComplete: true,
+        humanSeat: null,
+      }),
       mySeat: 1,
     })
     expect(loadStats('hearts').matchesPlayed).toBe(0)
@@ -254,5 +271,200 @@ describe('online career credit', () => {
     })
     expect(loadStats('hearts').matchesPlayed).toBe(2)
     expect(loadStats('hearts').matchesWon).toBe(1)
+  })
+
+  it('counts a rematch for a late joiner, including every rematch hand', () => {
+    observeOnlineCareer({
+      room: 'LATE',
+      view: heartsView({ phase: 'playing', handNumber: 3 }),
+      mySeat: 1,
+    })
+    observeOnlineCareer({
+      room: 'LATE',
+      view: heartsView({
+        phase: 'hand_result',
+        handNumber: 3,
+        scores: [12, 8, 20, 16],
+      }),
+      mySeat: 1,
+    })
+    observeOnlineCareer({
+      room: 'LATE',
+      view: heartsView({
+        phase: 'game_over',
+        handNumber: 4,
+        winner: 1,
+        matchComplete: true,
+      }),
+      mySeat: 1,
+    })
+    expect(loadStats('hearts').matchesPlayed).toBe(0)
+
+    observeOnlineCareer({
+      room: 'LATE',
+      view: heartsView({ phase: 'passing', scores: [0, 0, 0, 0], cardTag: 'r' }),
+      mySeat: 1,
+    })
+    observeOnlineCareer({
+      room: 'LATE',
+      view: heartsView({
+        phase: 'hand_result',
+        handNumber: 1,
+        scores: [4, 2, 10, 8],
+        cardTag: 'r',
+      }),
+      mySeat: 1,
+    })
+    const rematch = observeOnlineCareer({
+      room: 'LATE',
+      view: heartsView({
+        phase: 'game_over',
+        handNumber: 2,
+        winner: 1,
+        matchComplete: true,
+        scores: [20, 6, 30, 24],
+        cardTag: 'r',
+      }),
+      mySeat: 1,
+    })
+    expect(rematch.creditedMatch).toBe(true)
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+    expect(loadStats('hearts').matchesWon).toBe(1)
+    expect(loadStats('hearts').handsPlayed).toBeGreaterThanOrEqual(2)
+  })
+
+  it('starts a new session when a match is restarted before it finished', () => {
+    observeOnlineCareer({
+      room: 'RST',
+      view: heartsView({ phase: 'passing', cardTag: 'a' }),
+      mySeat: 1,
+    })
+    observeOnlineCareer({
+      room: 'RST',
+      view: heartsView({ phase: 'playing', handNumber: 2, cardTag: 'a' }),
+      mySeat: 1,
+    })
+    observeOnlineCareer({
+      room: 'RST',
+      view: heartsView({ phase: 'passing', scores: [0, 0, 0, 0], cardTag: 'b' }),
+      mySeat: 1,
+    })
+    const end = observeOnlineCareer({
+      room: 'RST',
+      view: heartsView({
+        phase: 'game_over',
+        winner: 1,
+        matchComplete: true,
+        scores: [18, 4, 22, 16],
+        cardTag: 'b',
+      }),
+      mySeat: 1,
+    })
+    expect(end.creditedMatch).toBe(true)
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+  })
+
+  it('counts the next match after this phone spectated the last one', () => {
+    observeOnlineCareer({
+      room: 'SPEC',
+      view: heartsView({ phase: 'passing', humanSeat: null }),
+      mySeat: 1,
+    })
+    observeOnlineCareer({
+      room: 'SPEC',
+      view: heartsView({
+        phase: 'game_over',
+        winner: 0,
+        matchComplete: true,
+        humanSeat: null,
+      }),
+      mySeat: 1,
+    })
+    expect(loadStats('hearts').matchesPlayed).toBe(0)
+    observeOnlineCareer({
+      room: 'SPEC',
+      view: heartsView({ phase: 'passing', scores: [0, 0, 0, 0], cardTag: 'n' }),
+      mySeat: 1,
+    })
+    const end = observeOnlineCareer({
+      room: 'SPEC',
+      view: heartsView({
+        phase: 'game_over',
+        winner: 1,
+        matchComplete: true,
+        scores: [22, 8, 30, 18],
+        cardTag: 'n',
+      }),
+      mySeat: 1,
+    })
+    expect(end.creditedMatch).toBe(true)
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+  })
+
+  it('counts the result when a player leaves and sits back down in the same match', () => {
+    observeOnlineCareer({ room: 'BACK', view: heartsView({ phase: 'passing' }), mySeat: 1 })
+    markOnlineMatchAbandoned('BACK')
+    expect(careerNoteForRoom('BACK')?.kind).toBe('abandoned')
+    observeOnlineCareer({
+      room: 'BACK',
+      view: heartsView({ phase: 'playing', handNumber: 2 }),
+      mySeat: 1,
+    })
+    expect(loadOnlineCareerLedger().rooms.BACK?.leftEarly).toBe(false)
+    expect(careerNoteForRoom('BACK')?.kind).not.toBe('abandoned')
+    const end = observeOnlineCareer({
+      room: 'BACK',
+      view: heartsView({
+        phase: 'game_over',
+        handNumber: 3,
+        winner: 1,
+        matchComplete: true,
+        scores: [30, 10, 40, 28],
+      }),
+      mySeat: 1,
+    })
+    expect(end.creditedMatch).toBe(true)
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+    expect(careerNoteForRoom('BACK')?.kind).toBe('counted')
+  })
+
+  it('does not bump the match nonce on repeated hand 1 snapshots', () => {
+    const open = heartsView({ phase: 'passing' })
+    observeOnlineCareer({ room: 'SNAP', view: open, mySeat: 1 })
+    const first = loadOnlineCareerLedger().rooms.SNAP?.nonce
+    observeOnlineCareer({ room: 'SNAP', view: open, mySeat: 1 })
+    observeOnlineCareer({ room: 'SNAP', view: open, mySeat: 1 })
+    expect(loadOnlineCareerLedger().rooms.SNAP?.nonce).toBe(first)
+    expect(loadStats('hearts').matchesPlayed).toBe(0)
+  })
+
+  it('keeps credited keys when another tab saves an older ledger', () => {
+    observeOnlineCareer({ room: 'TABS', view: heartsView({ phase: 'passing' }), mySeat: 1 })
+    const stale = loadOnlineCareerLedger()
+    observeOnlineCareer({
+      room: 'TABS',
+      view: heartsView({
+        phase: 'game_over',
+        winner: 1,
+        matchComplete: true,
+        scores: [40, 12, 55, 48],
+      }),
+      mySeat: 1,
+    })
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+    saveOnlineCareerLedger(stale)
+    const again = observeOnlineCareer({
+      room: 'TABS',
+      view: heartsView({
+        phase: 'game_over',
+        winner: 1,
+        matchComplete: true,
+        scores: [40, 12, 55, 48],
+      }),
+      mySeat: 1,
+    })
+    expect(again.creditedMatch).toBe(false)
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+    expect(loadOnlineCareerLedger().credited.length).toBeGreaterThan(0)
   })
 })

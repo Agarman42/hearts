@@ -16,7 +16,7 @@ A dropped connection is not a leave. The seat stays held, and the match can stil
 
 ## Late joiners
 
-A player who sits after the first hand has started can still add hands they finish. The match result does not count for that player, so a nearly finished table cannot be joined for a free win.
+A player who sits after the first hand has started can still add hands they finish. The match result does not count for that player, so a nearly finished table cannot be joined for a free win. A rematch in the same room is a new match. If that player is seated from the first hand of the rematch, the rematch result counts.
 
 A spectator does not get career credit.
 

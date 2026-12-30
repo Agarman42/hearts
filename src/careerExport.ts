@@ -39,6 +39,7 @@ import {
 } from './stats'
 import {
   loadOnlineCareerLedger,
+  resetOnlineCareerLedger,
   saveOnlineCareerLedger,
 } from './onlineCareer'
 import { loadTrophyCase, saveTrophyCase, visibleTrophies } from './trophyCase'
@@ -558,6 +559,7 @@ export function applyCareerImport(data: CareerExport, mode: CareerImportMode = '
   }
   if (data.onlineCareer) {
     if (mode === 'replace') {
+      resetOnlineCareerLedger()
       saveOnlineCareerLedger(data.onlineCareer)
     } else {
       const local = loadOnlineCareerLedger()

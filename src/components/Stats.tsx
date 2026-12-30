@@ -517,7 +517,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
                     You {m.yourScore} · winner {m.winnerScore}
                   </span>
                   <span className="match-history__meta">
-                    {m.handsInMatch} hands
+                    {m.handsInMatch} hand{m.handsInMatch === 1 ? '' : 's'}
                     {game === 'hearts' && (
                       <>
                         {' '}
