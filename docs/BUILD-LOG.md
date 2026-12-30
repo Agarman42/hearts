@@ -6,7 +6,7 @@ Times are US Eastern. The live site is https://agarman42.github.io/hearts/. The 
 
 | When (ET) | Version | PR | Merge commit | What shipped | Live smoke |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 10:55 AM | 0.3.116 | | | Record the 0.3.115 merge, deploy, and live smoke. | Not smoked. Not merged. |
+| 2026-12-30 10:55 AM | 0.3.116 | #77 | | Record the 0.3.115 merge, deploy, and live smoke. | Not smoked. Not merged. |
 | 2026-12-30 10:50 AM | 0.3.115 | #76 | `6d85e453bf9c28575ee471c3da034e079f15daeb` | The local Worker no longer caps room creates from loopback, so the unsharded browser suite can open every friends table. Leave is measured after the recap scale settles. Main browser tests run in three shards. | Pass. Home at 390 and 1280 showed v0.3.115 · build 2026.12.30.1509. One trick each in Hearts, Spades, and Euchre. Room ECJR joined from a second browser and both saw the lobby. /health returned ok. Deploy run 52777006107 succeeded. |
 | 2026-12-30 6:57 AM | 0.3.114 | #75 | `f24e3ed7ab4de75dc951da59b1fd02b84345c55a` | Last review pass: full first-card index, Spades Medium and Bid now fit, one picker ring, quieter damask. | Partial. Worker deployed and /health returned ok. Pages stayed on v0.3.111 because browser tests failed. Live 0.3.111 client still played one trick each and joined a room. |
 | 2026-12-29 9:30 PM | 0.3.113 | #75 | | Design review fixes: side rails, gold hand line, button word spacing, night contrast, portraits, picker ring, kitty face, and score labels. | Not smoked. Not merged. Design review first. |
