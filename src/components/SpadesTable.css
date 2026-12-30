@@ -1171,6 +1171,19 @@
   }
 }
 
+/* Shared bid rails narrow the center. Tighten the pad so five 44px bids
+   stay on one row, the sheet stays under the toast, and Nil stays inside. */
+@container table-center (max-width: 250px) {
+  .table-screen--bidding .spades-bid {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .table-screen--bidding .spades-bid__picker {
+    gap: 1px;
+  }
+}
+
 /* 320px-tall landscape has no spare row under two pick lines plus Nil. */
 @media (max-height: 360px) {
   .spades-bid {

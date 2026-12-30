@@ -138,10 +138,12 @@ export function Hand({
         layoutHandFan(width, cards.length, Boolean(passMode), size, cap)
 
       // Tilted end cards need side pad, or the first index clips at 360 and desktop.
+      // A 320px rail keeps the smaller inset so the faces stay at least 72px tall.
       let contentW = Math.max(0, el.clientWidth - padL - padR)
       let next = layoutFor(contentW, maxCardH)
       if (cards.length > 1) {
-        const need = Math.ceil(handFanSideOverhang(cards.length, next.cardH)) + 14
+        const extra = window.innerWidth >= 360 ? 14 : 8
+        const need = Math.ceil(handFanSideOverhang(cards.length, next.cardH)) + extra
         if (leftHandLayout) {
           if (need > padL + 0.5) {
             el.style.paddingLeft = `${need}px`
