@@ -3,7 +3,7 @@ import { corsHeaders } from '../src/multiplayer/origins'
 import type { GameId } from '../src/multiplayer/protocol'
 import { roomsDisabled } from './killSwitch'
 import { RoomDurableObject, type RoomEnv } from './room'
-import { allowRoomCreate } from './roomCreateLimit'
+import { allowRoomCreate, roomCreateLimited } from './roomCreateLimit'
 
 const createsByIp = new Map<string, number[]>()
 
@@ -44,10 +44,12 @@ export default {
 
     if (request.method === 'POST' && url.pathname === '/rooms') {
       const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
-      const decision = allowRoomCreate(createsByIp.get(ip) ?? [], Date.now())
-      createsByIp.set(ip, decision.hits)
-      if (!decision.ok) {
-        return text(request, 'Too many rooms from this network. Try again in a little while.', 429)
+      if (roomCreateLimited(ip)) {
+        const decision = allowRoomCreate(createsByIp.get(ip) ?? [], Date.now())
+        createsByIp.set(ip, decision.hits)
+        if (!decision.ok) {
+          return text(request, 'Too many rooms from this network. Try again in a little while.', 429)
+        }
       }
       let body: { gameId?: unknown; name?: unknown; rules?: unknown }
       try {
