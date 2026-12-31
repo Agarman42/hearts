@@ -563,11 +563,39 @@ export function applyCareerImport(data: CareerExport, mode: CareerImportMode = '
       saveOnlineCareerLedger(data.onlineCareer)
     } else {
       const local = loadOnlineCareerLedger()
-      const credited = [...new Set([...local.credited, ...data.onlineCareer.credited])]
+      const incoming = data.onlineCareer
+      const credited = [...new Set([...local.credited, ...incoming.credited])]
+      const noteRev: Record<string, number> = { ...(incoming.noteRev ?? {}) }
+      for (const [code, rev] of Object.entries(local.noteRev ?? {})) {
+        noteRev[code] = Math.max(noteRev[code] ?? 0, rev)
+      }
+      const lastNote: NonNullable<CareerExport['onlineCareer']>['lastNote'] = {
+        ...incoming.lastNote,
+        ...local.lastNote,
+      }
+      const codes = new Set<string>([
+        ...Object.keys(incoming.lastNote ?? {}),
+        ...Object.keys(local.lastNote ?? {}),
+        ...Object.keys(noteRev),
+      ])
+      for (const code of codes) {
+        const localRev = local.noteRev?.[code] ?? 0
+        const incomingRev = incoming.noteRev?.[code] ?? 0
+        if (incomingRev > localRev) {
+          const next = incoming.lastNote?.[code]
+          if (next) lastNote[code] = next
+          else delete lastNote[code]
+        } else if (localRev > incomingRev) {
+          const next = local.lastNote?.[code]
+          if (next) lastNote[code] = next
+          else delete lastNote[code]
+        }
+      }
       saveOnlineCareerLedger({
         credited,
-        rooms: { ...data.onlineCareer.rooms, ...local.rooms },
-        lastNote: { ...data.onlineCareer.lastNote, ...local.lastNote },
+        rooms: { ...incoming.rooms, ...local.rooms },
+        lastNote,
+        noteRev,
       })
     }
   }

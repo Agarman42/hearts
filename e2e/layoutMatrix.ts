@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -16,7 +16,7 @@ const FIXTURES = JSON.parse(
   readFileSync(join(process.cwd(), 'e2e', 'fixtures', 'phone-states.json'), 'utf8'),
 ) as Record<string, Seeded>
 
-const PORTRAIT = [
+export const PORTRAIT = [
   [320, 568],
   [360, 640],
   [375, 667],
@@ -31,7 +31,7 @@ const PORTRAIT = [
   [1024, 1366],
 ] as const
 
-const LANDSCAPE = [
+export const LANDSCAPE = [
   [568, 320],
   [667, 375],
   [740, 360],
@@ -45,7 +45,7 @@ const LANDSCAPE = [
   [1440, 900],
 ] as const
 
-const VIEWPORTS = [
+export const VIEWPORTS = [
   ...PORTRAIT.map(([width, height]) => ({ width, height, orientation: 'portrait' as const })),
   ...LANDSCAPE.map(([width, height]) => ({ width, height, orientation: 'landscape' as const })),
 ]
@@ -56,21 +56,56 @@ function saveFor(seed: Seeded) {
   return { version: 2, gameId: seed.game, savedAt: Date.now(), state: seed.state }
 }
 
+function summaryKey(row: Row): string {
+  return `${row.game}|${row.phase}|${row.viewport}|${row.bar}`
+}
+
+function readSummaryRows(): Row[] {
+  try {
+    const text = readFileSync(OUT, 'utf8')
+    const rows: Row[] = []
+    for (const line of text.split('\n')) {
+      if (!line.startsWith('| ') || line.startsWith('| ---') || line.startsWith('| game')) continue
+      const cells = line.split('|').slice(1, -1).map((cell) => cell.trim())
+      if (cells.length < 6) continue
+      const result = cells[4]
+      if (result !== 'pass' && result !== 'fail' && result !== 'not reached') continue
+      const bar = cells[3]
+      if (bar !== 'on' && bar !== 'off') continue
+      rows.push({
+        game: cells[0] ?? '',
+        phase: cells[1] ?? '',
+        viewport: cells[2] ?? '',
+        bar,
+        result,
+        failure: cells[5] ?? '',
+      })
+    }
+    return rows
+  } catch {
+    return []
+  }
+}
+
 function writeSummary(rows: Row[]) {
+  const merged = new Map<string, Row>()
+  for (const row of readSummaryRows()) merged.set(summaryKey(row), row)
+  for (const row of rows) merged.set(summaryKey(row), row)
+  const all = [...merged.values()]
   mkdirSync(join(OUT, '..'), { recursive: true })
-  const pass = rows.filter((row) => row.result === 'pass').length
-  const fail = rows.filter((row) => row.result === 'fail').length
-  const missed = rows.filter((row) => row.result === 'not reached').length
+  const pass = all.filter((row) => row.result === 'pass').length
+  const fail = all.filter((row) => row.result === 'fail').length
+  const missed = all.filter((row) => row.result === 'not reached').length
   const lines = [
     '# Layout matrix',
     '',
-    `Passed ${pass} / ${rows.length}. Failed ${fail}. Not reached ${missed}.`,
+    `Passed ${pass} / ${all.length}. Failed ${fail}. Not reached ${missed}.`,
     '',
     'Euchre deal is not a row. Instant speed skips the deal animation, so that screen is never shown.',
     '',
     '| game | phase | viewport | bar | result | first failure |',
     '| --- | --- | --- | --- | --- | --- |',
-    ...rows.map((row) => {
+    ...all.map((row) => {
       const failure = row.failure.replace(/\|/g, '/').replace(/\n/g, ' ')
       return `| ${row.game} | ${row.phase} | ${row.viewport} | ${row.bar} | ${row.result} | ${failure} |`
     }),
@@ -409,14 +444,28 @@ async function sample(page: Page) {
   })
 }
 
-test.describe('layout matrix', () => {
-  // One full pass is the coverage. A retry would rerun every viewport and burn
-  // another half hour of Actions time without checking anything new.
-  test.describe.configure({ retries: 0 })
-  test.use({ serviceWorkers: 'block' })
 
-  test('generated table matrix', async ({ page }) => {
-    test.setTimeout(3_600_000)
+export type MatrixSize = (typeof VIEWPORTS)[number]
+
+/** Portrait phones first, then the rest of portrait, then landscape. Three files so the shards share the runtime. */
+export const MATRIX_EARLY: MatrixSize[] = VIEWPORTS.filter((size) => size.orientation === 'portrait').slice(0, 7)
+export const MATRIX_MID: MatrixSize[] = [
+  ...VIEWPORTS.filter((size) => size.orientation === 'portrait').slice(7),
+  ...VIEWPORTS.filter((size) => size.orientation === 'landscape').slice(0, 3),
+]
+export const MATRIX_LATE: MatrixSize[] = VIEWPORTS.filter((size) => size.orientation === 'landscape').slice(3)
+
+function sizeKey(size: MatrixSize): string {
+  return `${size.orientation}:${size.width}x${size.height}`
+}
+
+const covered = new Set([...MATRIX_EARLY, ...MATRIX_MID, ...MATRIX_LATE].map(sizeKey))
+const expected = new Set(VIEWPORTS.map(sizeKey))
+if (covered.size !== expected.size || [...expected].some((key) => !covered.has(key))) {
+  throw new Error(`Layout matrix split covers ${covered.size} of ${expected.size} viewports`)
+}
+
+export async function runLayoutMatrix(page: Page, sizes: readonly MatrixSize[]): Promise<void> {
     const rows: Row[] = []
     let wantBar = false
     await page.route('**/version.json', (route) => {
@@ -445,7 +494,7 @@ test.describe('layout matrix', () => {
       })
     }
 
-    for (const size of VIEWPORTS) {
+    for (const size of sizes) {
       let bidOffShape = ''
       for (const barOn of [false, true]) {
         const viewport = `${size.width}x${size.height}`
@@ -635,5 +684,4 @@ test.describe('layout matrix', () => {
       failed.length + missed.length,
       `${failed.length} failed and ${missed.length} not reached. First cells: ${offenders.join('; ')}`,
     ).toBe(0)
-  })
-})
+}

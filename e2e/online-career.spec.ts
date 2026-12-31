@@ -1,4 +1,8 @@
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test, type Browser, type Page } from '@playwright/test'
+
+const SHOTS = join(process.cwd(), 'artifacts', '0.3.118')
 
 async function fastTable(page: Page) {
   await page.addInitScript(() => {
@@ -135,6 +139,15 @@ async function playUntilRecap(page: Page, guest: Page) {
   await expect(page.getByRole('button', { name: 'Rematch' })).toBeVisible()
 }
 
+async function noteKind(page: Page, room: string): Promise<string | null> {
+  return page.evaluate((code) => {
+    const raw = localStorage.getItem('cardparlour.onlineCareer.v1')
+    if (!raw) return null
+    const ledger = JSON.parse(raw) as { lastNote?: Record<string, { kind?: string }> }
+    return ledger.lastNote?.[code]?.kind ?? null
+  }, room)
+}
+
 async function matchesPlayed(page: Page, game: 'hearts' | 'spades' | 'euchre') {
   return page.evaluate((id) => {
     const raw = localStorage.getItem(`cardtable.stats.${id}.v2`)
@@ -149,10 +162,11 @@ for (const game of ['hearts', 'spades', 'euchre'] as const) {
     page,
   }) => {
     test.setTimeout(300_000)
-    const { guest, guestCtx } = await hostAndGuest(browser, page, game)
+    const { guest, guestCtx, code } = await hostAndGuest(browser, page, game)
     await playUntilRecap(page, guest)
     expect(await matchesPlayed(page, game)).toBe(1)
     expect(await matchesPlayed(guest, game)).toBe(1)
+    expect(await noteKind(page, code)).toBe('counted')
 
     await page.reload()
     await settleAfterReload(page, 'Ada')
@@ -171,10 +185,93 @@ for (const game of ['hearts', 'spades', 'euchre'] as const) {
     expect(await matchesPlayed(page, game)).toBe(1)
     await other.close()
 
-    await page.getByRole('button', { name: 'Leave' }).click()
+    if (game === 'hearts') {
+      mkdirSync(SHOTS, { recursive: true })
+      await page.screenshot({ path: join(SHOTS, 'recap-mobile-dark.png') })
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.screenshot({ path: join(SHOTS, 'recap-desktop-dark.png') })
+      await page.evaluate(() => {
+        const key = 'cardtable.prefs.hearts.v3'
+        const prev = localStorage.getItem(key)
+        const parsed = prev ? (JSON.parse(prev) as Record<string, unknown>) : {}
+        localStorage.setItem(key, JSON.stringify({ ...parsed, feltStyle: 'sand' }))
+      })
+      await page.emulateMedia({ colorScheme: 'light' })
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.reload()
+      await settleAfterReload(page, 'Ada')
+      await expect(page.getByText('Counted toward your career stats.')).toBeVisible({ timeout: 20_000 })
+      await page.screenshot({ path: join(SHOTS, 'recap-mobile-light.png') })
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.screenshot({ path: join(SHOTS, 'recap-desktop-light.png') })
+      await page.setViewportSize({ width: 390, height: 844 })
+      expect(await matchesPlayed(page, game)).toBe(1)
+    }
+
+    await page.getByRole('button', { name: 'Rematch' }).click()
+    await expect.poll(async () => noteKind(page, code), { timeout: 20_000 }).toBeNull()
+    await expect(page.getByText('Counted toward your career stats.')).toHaveCount(0)
+    await expect.poll(async () => noteKind(guest, code), { timeout: 20_000 }).toBeNull()
+    await expect(guest.getByText('Counted toward your career stats.')).toHaveCount(0)
+    expect(await matchesPlayed(page, game)).toBe(1)
+    expect(await matchesPlayed(guest, game)).toBe(1)
+
+    if (game === 'hearts') {
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.screenshot({ path: join(SHOTS, 'new-session-mobile-dark.png') })
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.screenshot({ path: join(SHOTS, 'new-session-desktop-dark.png') })
+      await page.emulateMedia({ colorScheme: 'light' })
+      await page.screenshot({ path: join(SHOTS, 'new-session-desktop-light.png') })
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.screenshot({ path: join(SHOTS, 'new-session-mobile-light.png') })
+    }
+
+    await page.getByRole('button', { name: 'Menu' }).click()
+    await page.getByRole('button', { name: 'Home · save progress' }).click()
+    await expect(page.getByRole('heading', { name: 'Card Parlour' })).toBeVisible()
+    await expect(page.locator('.home__version')).toContainText('0.3.118')
+
+    if (game === 'hearts') {
+      await page.getByRole('button', { name: 'Host friends table' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: /Hearts/ }).click()
+      await page.locator('.home-confirm__card').getByRole('button', { name: /^Kitchen/ }).click()
+      // A name from the match that just ended skips the gate and opens the lobby.
+      const nameField = page.getByLabel('Your name at the table')
+      const lobbyCode = page.locator('.friends-lobby__code')
+      await expect(nameField.or(lobbyCode)).toBeVisible({ timeout: 20_000 })
+      if (await nameField.isVisible()) {
+        await nameField.fill('Ada')
+        await page.getByRole('button', { name: 'Sit down' }).click()
+      }
+      await expect(lobbyCode).toBeVisible({ timeout: 20_000 })
+      await expect(page.locator('.app-version')).toContainText('0.3.118')
+      await expect(page.getByText('Counted toward your career stats.')).toHaveCount(0)
+      const nextCode = (await page.locator('.friends-lobby__code').innerText()).trim()
+      expect(await noteKind(page, nextCode)).not.toBe('counted')
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.screenshot({ path: join(SHOTS, 'new-room-mobile-dark.png') })
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.screenshot({ path: join(SHOTS, 'new-room-desktop-dark.png') })
+      await page.getByRole('button', { name: /Leave/ }).first().click()
+      await expect(page.getByRole('heading', { name: 'Card Parlour' })).toBeVisible()
+    }
+
     await page.getByRole('button', { name: 'Career' }).click()
     await expect(page.getByRole('heading', { name: 'All games' })).toBeVisible()
     await expect(page.getByText('Friends').first()).toBeVisible()
+    if (game === 'hearts') {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.screenshot({ path: join(SHOTS, 'stats-mobile-dark.png') })
+      await page.emulateMedia({ colorScheme: 'light' })
+      await page.screenshot({ path: join(SHOTS, 'stats-mobile-light.png') })
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.screenshot({ path: join(SHOTS, 'stats-desktop-light.png') })
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.screenshot({ path: join(SHOTS, 'stats-desktop-dark.png') })
+    }
     await guestCtx.close()
   })
 }
