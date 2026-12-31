@@ -46,6 +46,8 @@ export type OnlineCareerKind = 'counted' | 'late' | 'abandoned' | 'watching'
 export interface OnlineCareerNote {
   kind: OnlineCareerKind
   text: string
+  /** Match this note belongs to. A newer session does not keep showing it. */
+  matchKey?: string
 }
 
 export interface OnlineCareerResult {
@@ -80,12 +82,23 @@ export interface OnlineCareerLedger {
   credited: string[]
   rooms: Record<string, RoomSession>
   lastNote: Record<string, OnlineCareerNote>
+  /** Per-room generation. A higher generation replaces the note, including a clear. */
+  noteRev?: Record<string, number>
 }
 
 type Ledger = OnlineCareerLedger
 
 function emptyLedger(): Ledger {
-  return { credited: [], rooms: {}, lastNote: {} }
+  return { credited: [], rooms: {}, lastNote: {}, noteRev: {} }
+}
+
+function loadNoteRev(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {}
+  const out: Record<string, number> = {}
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) out[key] = value
+  }
+  return out
 }
 
 function loadLedger(): Ledger {
@@ -105,6 +118,7 @@ function loadLedger(): Ledger {
         parsed.lastNote && typeof parsed.lastNote === 'object'
           ? (parsed.lastNote as Record<string, OnlineCareerNote>)
           : {},
+      noteRev: loadNoteRev(parsed.noteRev),
     }
   } catch {
     return emptyLedger()
@@ -143,13 +157,43 @@ function mergeLedgers(base: Ledger, incoming: Ledger): Ledger {
   return {
     credited: uniq([...(base.credited ?? []), ...(incoming.credited ?? [])]).slice(-MAX_CREDITED),
     rooms,
+    noteRev: mergeNoteRev(base.noteRev, incoming.noteRev),
     lastNote: mergeNotes(base, incoming),
   }
 }
 
+function mergeNoteRev(
+  base: Record<string, number> | undefined,
+  incoming: Record<string, number> | undefined,
+): Record<string, number> {
+  const out: Record<string, number> = { ...(base ?? {}) }
+  for (const [code, rev] of Object.entries(incoming ?? {})) {
+    if (typeof rev !== 'number' || !Number.isFinite(rev)) continue
+    out[code] = Math.max(out[code] ?? 0, rev)
+  }
+  return out
+}
+
 function mergeNotes(base: Ledger, incoming: Ledger): Record<string, OnlineCareerNote> {
-  const lastNote = { ...(base.lastNote ?? {}) }
+  const lastNote: Record<string, OnlineCareerNote> = { ...(base.lastNote ?? {}) }
+  const skip = new Set<string>()
+  const codes = new Set<string>([
+    ...Object.keys(base.noteRev ?? {}),
+    ...Object.keys(incoming.noteRev ?? {}),
+  ])
+  for (const code of codes) {
+    const baseRev = base.noteRev?.[code] ?? 0
+    const incomingRev = incoming.noteRev?.[code] ?? 0
+    if (baseRev === incomingRev) continue
+    skip.add(code)
+    if (incomingRev > baseRev) {
+      const next = incoming.lastNote?.[code]
+      if (next) lastNote[code] = next
+      else delete lastNote[code]
+    }
+  }
   for (const code of Object.keys(incoming.rooms ?? {})) {
+    if (skip.has(code)) continue
     const next = incoming.lastNote?.[code]
     const prev = lastNote[code]
     if (next) {
@@ -159,6 +203,7 @@ function mergeNotes(base: Ledger, incoming: Ledger): Record<string, OnlineCareer
     }
   }
   for (const [code, note] of Object.entries(incoming.lastNote ?? {})) {
+    if (skip.has(code)) continue
     const prev = lastNote[code]
     lastNote[code] = prev?.kind === 'counted' && note.kind !== 'counted' ? prev : note
   }
@@ -174,6 +219,7 @@ function saveLedger(ledger: Ledger): void {
         credited: merged.credited.slice(-MAX_CREDITED),
         rooms: merged.rooms,
         lastNote: merged.lastNote,
+        noteRev: merged.noteRev ?? {},
       }),
     )
   } catch {
@@ -189,9 +235,38 @@ export function saveOnlineCareerLedger(ledger: Ledger): void {
   saveLedger(ledger)
 }
 
+function noteVisible(ledger: Ledger, room: string): OnlineCareerNote | null {
+  const note = ledger.lastNote[room]
+  if (!note) return null
+  if (note.matchKey) {
+    const session = ledger.rooms[room]
+    if (session?.matchKey && session.matchKey !== note.matchKey) return null
+  }
+  return note
+}
+
 export function careerNoteForRoom(room: string | null | undefined): OnlineCareerNote | null {
   if (!room) return null
-  return loadLedger().lastNote[room.toUpperCase()] ?? null
+  const ledger = loadLedger()
+  return noteVisible(ledger, room.toUpperCase())
+}
+
+/** Drop a recap note so the next session cannot show it. A newer generation wins a merge. */
+function clearRoomNote(ledger: Ledger, room: string): void {
+  if (!ledger.lastNote[room]) return
+  const rev = (ledger.noteRev?.[room] ?? 0) + 1
+  ledger.noteRev = { ...(ledger.noteRev ?? {}), [room]: rev }
+  delete ledger.lastNote[room]
+}
+
+function putRoomNote(ledger: Ledger, room: string, note: OnlineCareerNote): void {
+  const matchKey = ledger.rooms[room]?.matchKey
+  const next: OnlineCareerNote = matchKey ? { ...note, matchKey } : { ...note }
+  const prev = ledger.lastNote[room]
+  if (prev && prev.kind === next.kind && prev.text === next.text && prev.matchKey === next.matchKey) return
+  const rev = (ledger.noteRev?.[room] ?? 0) + 1
+  ledger.noteRev = { ...(ledger.noteRev ?? {}), [room]: rev }
+  ledger.lastNote[room] = next
 }
 
 export function countedCareerNote(): OnlineCareerNote {
@@ -212,13 +287,16 @@ function claim(ledger: Ledger, key: string): boolean {
   const fresh = loadLedger()
   if (fresh.credited.includes(key) || ledger.credited.includes(key)) return false
   ledger.credited = uniq([...fresh.credited, ...ledger.credited, key])
-  ledger.rooms = mergeLedgers(fresh, ledger).rooms
-  ledger.lastNote = { ...fresh.lastNote, ...ledger.lastNote }
+  const merged = mergeLedgers(fresh, ledger)
+  ledger.rooms = merged.rooms
+  ledger.lastNote = merged.lastNote
+  ledger.noteRev = merged.noteRev
   saveLedger(ledger)
   const again = loadLedger()
   ledger.credited = again.credited
   ledger.rooms = again.rooms
   ledger.lastNote = again.lastNote
+  ledger.noteRev = again.noteRev
   return again.credited.includes(key)
 }
 
@@ -325,11 +403,13 @@ function sessionFor(ledger: Ledger, room: string, view: ProjectedState, seated: 
   if (!prev || prev.gameId !== view.gameId) {
     const next = freshSession(room, view, seated && satFromTheStart(view), 1)
     ledger.rooms[room] = next
+    if (prev || ledger.lastNote[room]) clearRoomNote(ledger, room)
     return next
   }
   if (isNewMatch(prev, room, view)) {
     const next = freshSession(room, view, seated && satFromTheStart(view), (prev.nonce ?? 1) + 1)
     ledger.rooms[room] = next
+    clearRoomNote(ledger, room)
     return next
   }
   prev.maxHandSeen = Math.max(prev.maxHandSeen ?? 0, view.state.handNumber)
@@ -570,13 +650,13 @@ export function observeOnlineCareer(opts: {
   if (seated && session.leftEarly) {
     session.leftEarly = false
     session.touchedAt = Date.now()
-    if (ledger.lastNote[room]?.kind === 'abandoned') delete ledger.lastNote[room]
+    if (ledger.lastNote[room]?.kind === 'abandoned') clearRoomNote(ledger, room)
   }
 
   if (!seated) {
     ledger.rooms[room] = session
     saveLedger(ledger)
-    return { ...empty, note: ledger.lastNote[room] ?? null }
+    return { ...empty, note: noteVisible(ledger, room) }
   }
 
   const unlocks: Achievement[] = []
@@ -603,12 +683,12 @@ export function observeOnlineCareer(opts: {
       if (view.gameId === 'hearts') unlocks.push(...creditHeartsMatch(view, session))
       else if (view.gameId === 'spades') unlocks.push(...creditSpadesMatch(view, session))
       else unlocks.push(...creditEuchreMatch(view, session))
-      ledger.lastNote[room] = countedCareerNote()
+      putRoomNote(ledger, room, countedCareerNote())
     } else if (session.matchCredited) {
-      ledger.lastNote[room] = countedCareerNote()
+      putRoomNote(ledger, room, countedCareerNote())
     }
   } else if (matchOver(view) && !session.seatedAtStart) {
-    ledger.lastNote[room] = lateCareerNote()
+    putRoomNote(ledger, room, lateCareerNote())
   }
 
   ledger.rooms[room] = session
@@ -617,7 +697,7 @@ export function observeOnlineCareer(opts: {
     creditedHand,
     creditedMatch,
     unlocks,
-    note: ledger.lastNote[room] ?? null,
+    note: noteVisible(ledger, room),
   }
 }
 
@@ -630,11 +710,11 @@ export function markOnlineMatchAbandoned(room: string | null | undefined): void 
   if (!session || session.matchCredited) return
   session.leftEarly = true
   session.touchedAt = Date.now()
-  ledger.lastNote[code] = {
+  ledger.rooms[code] = session
+  putRoomNote(ledger, code, {
     kind: 'abandoned',
     text: 'You left before the match ended, so the result did not count.',
-  }
-  ledger.rooms[code] = session
+  })
   saveLedger(ledger)
 }
 

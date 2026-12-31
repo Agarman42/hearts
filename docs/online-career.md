@@ -8,6 +8,8 @@ The Worker does not store career stats and does not get extra requests for this.
 
 This phone keeps a list of matches it already counted. A reload, a reconnect, opening the recap again, or a second tab does not add the same match again.
 
+The recap says the match counted. That note belongs to the match that just finished. Creating or joining a room, leaving for another session, a rematch, or a new deal clears it. Reloading or reconnecting to that same finished match still shows it.
+
 ## Abandoned matches
 
 Leaving before the match ends does not write a win or a loss. Hands that already finished still count. If you sit back down and the match later ends while you are in that chair, and you were there from the first hand, the result counts.

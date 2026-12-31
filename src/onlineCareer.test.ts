@@ -188,6 +188,8 @@ describe('online career credit', () => {
     const again = observeOnlineCareer({ room: 'ABCD', view: end, mySeat: 1 })
     expect(again.creditedMatch).toBe(false)
     expect(loadStats('hearts').matchesPlayed).toBe(1)
+    expect(again.note?.kind).toBe('counted')
+    expect(careerNoteForRoom('ABCD')?.text).toBe('Counted toward your career stats.')
   })
 
   it('credits Spades and Euchre from the viewer partnership, not seat 0', () => {
@@ -254,11 +256,16 @@ describe('online career credit', () => {
       mySeat: 1,
     })
     expect(loadStats('hearts').matchesPlayed).toBe(1)
+    expect(careerNoteForRoom('RMAT')?.kind).toBe('counted')
+    const credited = loadOnlineCareerLedger().credited.length
     observeOnlineCareer({
       room: 'RMAT',
       view: heartsView({ phase: 'passing', scores: [0, 0, 0, 0] }),
       mySeat: 1,
     })
+    expect(careerNoteForRoom('RMAT')).toBeNull()
+    expect(loadOnlineCareerLedger().credited.length).toBe(credited)
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
     observeOnlineCareer({
       room: 'RMAT',
       view: heartsView({
@@ -271,6 +278,7 @@ describe('online career credit', () => {
     })
     expect(loadStats('hearts').matchesPlayed).toBe(2)
     expect(loadStats('hearts').matchesWon).toBe(1)
+    expect(careerNoteForRoom('RMAT')?.kind).toBe('counted')
   })
 
   it('counts a rematch for a late joiner, including every rematch hand', () => {
@@ -464,6 +472,97 @@ describe('online career credit', () => {
       mySeat: 1,
     })
     expect(again.creditedMatch).toBe(false)
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+    expect(loadOnlineCareerLedger().credited.length).toBeGreaterThan(0)
+    expect(careerNoteForRoom('TABS')?.kind).toBe('counted')
+  })
+
+  it('clears the counted note when Spades or Euchre starts another deal', () => {
+    observeOnlineCareer({ room: 'SPAD', view: spadesView({ phase: 'bidding' }), mySeat: 2 })
+    observeOnlineCareer({
+      room: 'SPAD',
+      view: spadesView({ phase: 'game_over', winner: 'ns', matchComplete: true }),
+      mySeat: 2,
+    })
+    expect(careerNoteForRoom('SPAD')?.kind).toBe('counted')
+    observeOnlineCareer({ room: 'SPAD', view: spadesView({ phase: 'bidding' }), mySeat: 2 })
+    expect(careerNoteForRoom('SPAD')).toBeNull()
+    expect(loadStats('spades').matchesPlayed).toBe(1)
+
+    observeOnlineCareer({ room: 'EUCH', view: euchreView({ phase: 'bidding' }), mySeat: 3 })
+    observeOnlineCareer({
+      room: 'EUCH',
+      view: euchreView({ phase: 'game_over', winner: 'ew', matchComplete: true }),
+      mySeat: 3,
+    })
+    expect(careerNoteForRoom('EUCH')?.kind).toBe('counted')
+    observeOnlineCareer({ room: 'EUCH', view: euchreView({ phase: 'bidding' }), mySeat: 3 })
+    expect(careerNoteForRoom('EUCH')).toBeNull()
+    expect(loadStats('euchre').matchesPlayed).toBe(1)
+    expect(loadOnlineCareerLedger().credited.length).toBeGreaterThan(0)
+  })
+
+  it('does not show a previous room note when creating or joining another room', () => {
+    observeOnlineCareer({ room: 'OLD1', view: heartsView({ phase: 'passing' }), mySeat: 1 })
+    observeOnlineCareer({
+      room: 'OLD1',
+      view: heartsView({ phase: 'game_over', winner: 1, matchComplete: true, scores: [40, 12, 55, 48] }),
+      mySeat: 1,
+    })
+    expect(careerNoteForRoom('OLD1')?.kind).toBe('counted')
+    observeOnlineCareer({ room: 'NEW1', view: heartsView({ phase: 'passing', cardTag: 'n' }), mySeat: 1 })
+    expect(careerNoteForRoom('NEW1')).toBeNull()
+    expect(careerNoteForRoom('OLD1')?.kind).toBe('counted')
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+  })
+
+  it('clears the note after leaving a finished match and starting another session in that room', () => {
+    observeOnlineCareer({ room: 'NEXT', view: heartsView({ phase: 'passing', cardTag: 'a' }), mySeat: 1 })
+    observeOnlineCareer({
+      room: 'NEXT',
+      view: heartsView({
+        phase: 'game_over',
+        winner: 1,
+        matchComplete: true,
+        scores: [40, 12, 55, 48],
+        cardTag: 'a',
+      }),
+      mySeat: 1,
+    })
+    expect(careerNoteForRoom('NEXT')?.kind).toBe('counted')
+    markOnlineMatchAbandoned('NEXT')
+    expect(careerNoteForRoom('NEXT')?.kind).toBe('counted')
+    observeOnlineCareer({
+      room: 'NEXT',
+      view: heartsView({ phase: 'passing', scores: [0, 0, 0, 0], cardTag: 'b' }),
+      mySeat: 1,
+    })
+    expect(careerNoteForRoom('NEXT')).toBeNull()
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+  })
+
+  it('keeps the counted note across a reload of the same finished match, and a stale save cannot restore it after a new deal', () => {
+    observeOnlineCareer({ room: 'KEEP', view: heartsView({ phase: 'passing' }), mySeat: 1 })
+    const end = heartsView({
+      phase: 'game_over',
+      winner: 1,
+      matchComplete: true,
+      scores: [40, 12, 55, 48],
+    })
+    observeOnlineCareer({ room: 'KEEP', view: end, mySeat: 1 })
+    const finished = loadOnlineCareerLedger()
+    observeOnlineCareer({ room: 'KEEP', view: end, mySeat: 1 })
+    expect(careerNoteForRoom('KEEP')?.kind).toBe('counted')
+    expect(loadStats('hearts').matchesPlayed).toBe(1)
+
+    observeOnlineCareer({
+      room: 'KEEP',
+      view: heartsView({ phase: 'passing', scores: [0, 0, 0, 0], cardTag: 'z' }),
+      mySeat: 1,
+    })
+    expect(careerNoteForRoom('KEEP')).toBeNull()
+    saveOnlineCareerLedger(finished)
+    expect(careerNoteForRoom('KEEP')).toBeNull()
     expect(loadStats('hearts').matchesPlayed).toBe(1)
     expect(loadOnlineCareerLedger().credited.length).toBeGreaterThan(0)
   })
