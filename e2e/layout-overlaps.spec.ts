@@ -184,6 +184,39 @@ test('euchre shows the full name Heather at 360x640', async ({ page }) => {
   expect(clipped, 'Heather is clipped').toBe(false)
 })
 
+test('euchre trick side names stay whole on short phones', async ({ page }) => {
+  for (const size of [
+    { width: 360, height: 640 },
+    { width: 375, height: 560 },
+  ]) {
+    await page.setViewportSize(size)
+    await openSeeded(page, FIXTURES.euchreTrick2)
+    for (const [pos, expected] of [
+      ['west', 'Angie'],
+      ['east', 'Heather'],
+    ] as const) {
+      const name = page.locator(`.seat--${pos} .seat__name`)
+      await expect(name).toHaveText(expected)
+      const clipped = await name.evaluate((el) => {
+        const style = getComputedStyle(el)
+        if (style.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) return true
+        if (el.scrollHeight > el.clientHeight + 1) return true
+        return false
+      })
+      expect(clipped, `${expected} is clipped at ${size.width}x${size.height}`).toBe(false)
+      const nameBox = await name.boundingBox()
+      const cards = page.locator('[data-trick-card]')
+      const count = await cards.count()
+      for (let i = 0; i < count; i++) {
+        const card = await cards.nth(i).boundingBox()
+        expect(nameBox && card).toBeTruthy()
+        if (!nameBox || !card) continue
+        expect(overlaps(nameBox, card), `${expected} overlaps a trick card at ${size.width}x${size.height}`).toBe(false)
+      }
+    }
+  }
+})
+
 test('desktop euchre sheet clears and matches the player bar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await openSeeded(page, FIXTURES.euchreRound1Pickup)

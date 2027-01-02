@@ -505,7 +505,7 @@ test.describe('layout 0.3.106', () => {
       expect(problems, 'short phone bid is covered or the You bar is hidden').toEqual([])
     })
 
-    test('tall euchre bid centers the kitty and the order sheet', async ({ page }) => {
+    test('tall euchre bid keeps the player bar under the order sheet', async ({ page }) => {
       test.setTimeout(180_000)
       const problems: string[] = []
       for (const size of [
@@ -572,13 +572,22 @@ test.describe('layout 0.3.106', () => {
         if (sample.seatHit) {
           problems.push(`seat covered ${size.width}x${size.height} ${JSON.stringify(sample)}`)
         }
-        if (sample.felt > 240 && Math.abs(sample.above - sample.below) > sample.felt * 0.28) {
+        if (sample.below > 24) {
           problems.push(
-            `unbalanced ${size.width}x${size.height} above ${sample.above} below ${sample.below} felt ${sample.felt}`,
+            `player detached ${size.width}x${size.height} below ${sample.below} above ${sample.above} felt ${sample.felt}`,
           )
         }
+        if (size.width >= 768 && sample.west && sample.east) {
+          const westH = sample.west.bottom - sample.west.top
+          const eastH = sample.east.bottom - sample.east.top
+          if (westH < 140 || eastH < 140) {
+            problems.push(
+              `side seat collapsed ${size.width}x${size.height} west ${westH} east ${eastH}`,
+            )
+          }
+        }
       }
-      expect(problems, 'tall bid stack is off center or covers a seat').toEqual([])
+      expect(problems, 'tall bid stack detaches the player bar or covers a seat').toEqual([])
     })
 
     test('euchre phone lead info stays visible and clear with the update bar', async ({ page }) => {

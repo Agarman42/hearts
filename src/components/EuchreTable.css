@@ -1038,15 +1038,62 @@
   }
 }
 
-/* Tall bid stack. The kitty sits on the sheet, and the sheet sits at the top
-   of its row, so the spare felt is split above the kitty and below the sheet. */
-@media (min-height: 1000px) {
-  .table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) .table-grid__center {
-    justify-content: flex-end;
+/* A tall portrait still has room for the full upcard. The short-center
+   shrink above is for a landscape phone, where 100px would cover the sheet. */
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 900px) {
+  .table-screen.table-screen--euchre-bid .euchre-kitty.euchre-kitty--center-stage .card.card--trick {
+    --card-w: 72px;
+    --card-h: 100px;
   }
 
-  .table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) .euchre-table-stage {
-    align-self: start;
+  .table-screen.table-screen--euchre-bid .euchre-kitty.euchre-kitty--center-stage .euchre-kitty__stack {
+    width: 72px;
+    height: 100px;
+  }
+}
+
+/* Short portrait phones. A short felt folds the side seats into a row, and
+   the name collapses to "A...". Stack the name under the portrait so it wraps
+   inside the column and stays off the trick. */
+@media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) {
+  .table-screen--euchre .seat--west,
+  .table-screen--euchre .seat--east {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    padding: 4px 2px;
+    gap: 2px;
+  }
+
+  .table-screen--euchre .seat--west .seat__core,
+  .table-screen--euchre .seat--east .seat__core,
+  .table-screen--euchre .seat--west .seat__name-line,
+  .table-screen--euchre .seat--east .seat__name-line {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .table-screen--euchre .seat--west .avatar,
+  .table-screen--euchre .seat--east .avatar {
+    --avatar-size: 40px;
+    --avatar-emoji: 18px;
+  }
+
+  .table-screen--euchre .seat--west .seat__name,
+  .table-screen--euchre .seat--east .seat__name {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    text-align: center;
   }
 }
 

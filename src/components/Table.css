@@ -365,14 +365,6 @@
   }
 }
 
-/* Tall bid: the kitty, the order sheet, and the player bar read as one stack.
-   The spare felt is split above the kitty and below the sheet. */
-@media (min-height: 1000px) {
-  .table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) {
-    grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr) auto minmax(156px, min(176px, 28dvh)) auto;
-  }
-}
-
 /*
  * Full play-surface felt (large rounded panel).
  * Theme via data-felt. solid colors so switches are obvious.
