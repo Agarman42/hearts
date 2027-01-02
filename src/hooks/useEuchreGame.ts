@@ -39,6 +39,7 @@ import {
   checkEuchreMatchAchievements,
   euchreHandInputFromState,
 } from '../achievements/euchre'
+import { considerDailyGoal } from '../dailyChallenge'
 import { rememberDailyPlay } from '../dailyResult'
 import { recordGoalEvent } from '../goals'
 import { utcDateKey } from '../dailyDeal'
@@ -184,9 +185,13 @@ export function useEuchreGame({ shell, prefs, setPrefs, paused = false }: Option
       if (handInput.humanOrdered && handInput.makerTricks >= 3) {
         recordGoalEvent({ metric: 'orders_made' }, 'euchre')
       }
-      if (handInput.defendedEuchre) recordGoalEvent({ metric: 'euchres_made' }, 'euchre')
+      if (handInput.defendedEuchre) {
+        recordGoalEvent({ metric: 'euchres_made' }, 'euchre')
+        considerDailyGoal('euchre', state.dealSeed, { kind: 'euchre' })
+      }
       if (handInput.marched && handInput.humanTeamMaker) {
         recordGoalEvent({ metric: 'marches_made' }, 'euchre')
+        considerDailyGoal('euchre', state.dealSeed, { kind: 'march' })
       }
       if (handInput.loner && handInput.marched && handInput.humanOrdered) {
         recordGoalEvent({ metric: 'loners_made' }, 'euchre')
@@ -209,7 +214,14 @@ export function useEuchreGame({ shell, prefs, setPrefs, paused = false }: Option
         'euchre',
       )
       recordGoalEvent({ metric: 'matches_played' }, 'euchre')
-      if (humanWon) recordGoalEvent({ metric: 'matches_won' }, 'euchre')
+      if (humanWon) {
+        recordGoalEvent({ metric: 'matches_won' }, 'euchre')
+        const opp = yourTeam === 'ns' ? 'ew' : 'ns'
+        considerDailyGoal('euchre', state.dealSeed, {
+          kind: 'margin',
+          margin: state.teamScores[yourTeam] - state.teamScores[opp],
+        })
+      }
       const unlocked = checkEuchreMatchAchievements(
         {
           humanWon,

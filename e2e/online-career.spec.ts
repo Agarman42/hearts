@@ -1,8 +1,9 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { appVersion } from './appVersion'
 
-const SHOTS = join(process.cwd(), 'artifacts', '0.3.118')
+const SHOTS = join(process.cwd(), 'artifacts', appVersion)
 
 async function fastTable(page: Page) {
   await page.addInitScript(() => {
@@ -230,7 +231,7 @@ for (const game of ['hearts', 'spades', 'euchre'] as const) {
     await page.getByRole('button', { name: 'Menu' }).click()
     await page.getByRole('button', { name: 'Home · save progress' }).click()
     await expect(page.getByRole('heading', { name: 'Card Parlour' })).toBeVisible()
-    await expect(page.locator('.home__version')).toContainText('0.3.118')
+    await expect(page.locator('.home__version')).toContainText(appVersion)
 
     if (game === 'hearts') {
       await page.getByRole('button', { name: 'Host friends table' }).click()
@@ -245,7 +246,7 @@ for (const game of ['hearts', 'spades', 'euchre'] as const) {
         await page.getByRole('button', { name: 'Sit down' }).click()
       }
       await expect(lobbyCode).toBeVisible({ timeout: 20_000 })
-      await expect(page.locator('.app-version')).toContainText('0.3.118')
+      await expect(page.locator('.app-version')).toContainText(appVersion)
       await expect(page.getByText('Counted toward your career stats.')).toHaveCount(0)
       const nextCode = (await page.locator('.friends-lobby__code').innerText()).trim()
       expect(await noteKind(page, nextCode)).not.toBe('counted')
@@ -259,6 +260,7 @@ for (const game of ['hearts', 'spades', 'euchre'] as const) {
     }
 
     await page.getByRole('button', { name: 'Career' }).click()
+    await page.getByRole('tab', { name: 'Career', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'All games' })).toBeVisible()
     await expect(page.getByText('Friends').first()).toBeVisible()
     if (game === 'hearts') {

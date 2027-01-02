@@ -16,7 +16,15 @@
   /* Public asset URLs (overridden in main.tsx with BASE_URL for GitHub Pages) */
   --tex-wood: url('/textures/wood.svg');
   --tex-damask: url('/textures/damask.svg');
+  --tex-baize: url('/textures/baize.svg');
+  --tex-linen: url('/textures/linen.svg');
+  --tex-weave: url('/textures/weave.svg');
   --tex-card-back: url('/cards/back.svg');
+  --tex-card-back-gold: url('/cards/back-gold.svg');
+  --tex-card-back-rose: url('/cards/back-rose.svg');
+  --tex-card-back-navy: url('/cards/back-navy.svg');
+  --tex-card-back-emerald: url('/cards/back-emerald.svg');
+  --tex-card-back-midnight: url('/cards/back-midnight.svg');
   /* Plus Jakarta Sans for crisp UI. Fraunces for soft elegant display. */
   --font: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;

@@ -282,8 +282,15 @@ export class RoomDurableObject {
       if (!att?.playerId) continue
       const entries = byPlayer.get(att.playerId)
       if (!entries) continue
+      /* A replaced phone keeps the old socket until close finishes.
+         One closed send used to throw and skip every later player. */
+      if (ws.readyState !== 1) continue
       for (const entry of entries) {
-        ws.send(JSON.stringify(entry.msg))
+        try {
+          ws.send(JSON.stringify(entry.msg))
+        } catch {
+          /* socket already closing */
+        }
       }
     }
   }

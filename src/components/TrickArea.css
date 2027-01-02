@@ -23,23 +23,30 @@
   max-height: 100%;
   overflow: hidden;
   justify-content: flex-end;
-  --felt: min(240px, 100cqi, 48cqb);
+  --felt: min(240px, 100cqi, 70cqb);
+  /* The circle sizes from this box, after the lead line takes its row. */
+  container-type: size;
+  container-name: trick-box;
 }
 
 /* Perfect circle. fluid on phones, capped so the hand rail stays */
 .trick__felt {
   position: relative;
-  width: var(--felt);
-  height: var(--felt);
+  /* Square that fits the trick box and still leaves the lead line its row. */
+  width: min(240px, 100cqi, max(18px, calc(100cqb - 36px)));
+  height: min(240px, 100cqi, max(18px, calc(100cqb - 36px)));
   flex: 0 1 auto;
   min-width: 0;
   min-height: 0;
   max-width: 100%;
-  max-height: calc(100% - 22px);
+  max-height: calc(100% - 32px);
+  aspect-ratio: 1;
+  container-type: size;
+  container-name: trick-felt;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 40% 30%, rgba(90, 180, 120, 0.12), transparent 45%),
-    radial-gradient(circle at 50% 50%, #0f6a36 0%, #0a4e28 55%, #05351b 100%);
+    radial-gradient(circle at 40% 30%, rgba(180, 210, 180, 0.08), transparent 46%),
+    radial-gradient(circle at 50% 50%, #1a5c3c 0%, #0e3a26 58%, #071c12 100%);
   box-shadow:
     inset 0 0 0 2px rgba(212, 175, 55, 0.5),
     inset 0 0 30px rgba(0, 0, 0, 0.3),
@@ -62,34 +69,51 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  /* Stay inside the round edge, not the square box around the circle. */
+  padding: 22% 20% 18%;
+  box-sizing: border-box;
   color: #fff8e6;
-  font-size: 12px;
+  font-size: clamp(10px, 10cqi, 13px);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-align: center;
   text-transform: uppercase;
   pointer-events: none;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.trick__hint span {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .trick__hint-icon {
-  font-size: 18px;
-  letter-spacing: 0.2em;
+  font-size: clamp(11px, 11cqi, 16px);
+  letter-spacing: 0.02em;
   opacity: 1;
   color: #fff8e6;
 }
 
 /* Fixed face size. must match flight destination (no clamp/vw) */
 .trick__play .card--trick {
-  --card-w: var(--tcw);
-  --card-h: var(--tch);
-  --rank-size: calc(var(--felt) * 0.08);
-  --suit-size: calc(var(--felt) * 0.067);
-  --pip-size: calc(var(--felt) * 0.167);
-  --radius: 10px;
-  --corner-pad: 5px;
-  width: var(--tcw) !important;
-  height: var(--tch) !important;
+  /* The subtracted term goes negative on a tiny circle. Keep a real face. */
+  --card-w: min(64cqi, max(20px, calc(100cqi - 28px)), 120px);
+  --card-h: min(78cqi, max(28px, calc(100cqb - 38px)), 156px);
+  --rank-size: 13cqi;
+  --suit-size: 11cqi;
+  --pip-size: 22cqi;
+  --radius: 6cqi;
+  --corner-pad: 2.2cqi;
+  width: var(--card-w) !important;
+  height: var(--card-h) !important;
+  overflow: visible;
 }
 
 .trick__play {
@@ -99,7 +123,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  width: min(64cqi, max(20px, calc(100cqi - 28px)), 120px);
+  max-width: min(64cqi, max(20px, calc(100cqi - 28px)), 120px);
+  gap: 3px;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.4));
   z-index: 1;
   /* CRITICAL: no transform transition on land. only during collect */
@@ -120,6 +146,8 @@
 
 .trick__play--winning {
   z-index: 4;
+  /* Room for the WIN chip between the name and the face. */
+  gap: 20px;
 }
 
 /* Landing pads. same size as real faces */
@@ -164,16 +192,21 @@
 .trick__name {
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
   background: rgba(0, 0, 0, 0.35);
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: 999px;
   white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+  width: max-content;
+  align-self: center;
   /* Fixed height so layout never shifts */
-  height: 18px;
+  height: 16px;
   line-height: 14px;
   box-sizing: border-box;
   flex-shrink: 0;
@@ -190,22 +223,33 @@
  */
 .trick__play--north,
 .trick__anchor.trick__play--north {
-  transform: translate(-50%, calc(-50% - var(--toff-n)));
+  transform: translate(-50%, calc(-50% - 3cqi));
 }
 
 .trick__play--south,
 .trick__anchor.trick__play--south {
-  transform: translate(-50%, calc(-50% + var(--toff-s)));
+  transform: translate(-50%, calc(-50% + 2cqi));
 }
 
 .trick__play--west,
 .trick__anchor.trick__play--west {
-  transform: translate(calc(-50% - var(--toff-we)), -50%);
+  transform: translate(calc(-50% - 3cqi), calc(-50% - 4px));
 }
 
 .trick__play--east,
 .trick__anchor.trick__play--east {
-  transform: translate(calc(-50% + var(--toff-we)), -50%);
+  transform: translate(calc(-50% + 3cqi), calc(-50% - 4px));
+}
+
+/* WIN sits above the face, in the gap under the name, so the pips stay clear. */
+.trick__play .card__winning-badge {
+  top: 0;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, calc(-100% - 2px));
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  padding: 1px 5px;
 }
 
 /* Collect: only time transform is animated */
@@ -264,7 +308,7 @@
   height: 28px;
   min-height: 28px;
   max-height: 28px;
-  margin-top: 36px;
+  margin-top: 6px;
   flex: 0 0 auto;
   overflow: hidden;
   position: relative;
@@ -340,6 +384,33 @@
   box-sizing: border-box;
 }
 
+/* A 320px-wide phone draws the circle 2px into the lead pills.
+   The ratio lock keeps that overlap when the circle shrinks, so drop
+   the ratio and leave a gap above the pills. Wider phones already clear. */
+@media (max-width: 340px) {
+  .trick__felt {
+    aspect-ratio: auto;
+    min-height: 0;
+    margin-bottom: 4px;
+    width: min(240px, 100cqi, max(18px, calc(100cqb - 44px)));
+    height: min(240px, 100cqi, max(18px, calc(100cqb - 44px)));
+    max-height: calc(100% - 40px);
+  }
+
+  .trick .trick__status {
+    margin-top: 4px;
+  }
+}
+
+/* 375x560 draws the north card into the lead pills.
+   Lift it clear of that row. Other phone heights already clear. */
+@media (min-width: 361px) and (max-width: 400px) and (max-height: 600px) {
+  .trick__play--north,
+  .trick__anchor.trick__play--north {
+    transform: translate(-50%, calc(-50% - 3cqi - 12px));
+  }
+}
+
 /* A short center keeps the lead line and the pills inside the center. */
 @container table-center (max-height: 140px) {
   .trick {
@@ -355,7 +426,11 @@
   }
 
   .trick__play {
-    gap: 0;
+    gap: 2px;
+  }
+
+  .trick__play--winning {
+    gap: 18px;
   }
 
   /* The name row is taller than the circle, so it stays out of the pill row. */

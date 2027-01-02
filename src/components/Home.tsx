@@ -12,7 +12,9 @@ import { loadStats, recentMatchesAllGames, winRate } from '../stats'
 import { APP_NAME } from '../appBrand'
 import { APP_BUILD, APP_VERSION } from '../appVersion'
 import type { StatsOpenArg } from '../hooks/useCardTable'
-import { dailyButtonSubtitle, loadDailyStreaks } from '../dailyResult'
+import { dailyGoalLine } from '../dailyChallenge'
+import { utcDateKey } from '../dailyDeal'
+import { dailyButtonSubtitle, loadDailyStreaks, visibleStreak } from '../dailyResult'
 import { extractRoomInvite, loadLastFriendsRoom, normalizeRoomCode } from '../multiplayer/lastRoom'
 import {
   EUCHRE_HOUSE_PRESETS,
@@ -592,7 +594,7 @@ export function Home({
               <span className="home__challenges-btn__body">
                 <span className="home__challenges-btn__title">Today&apos;s Hearts hand</span>
                 <span className="home__challenges-btn__sub">
-                  {dailyButtonSubtitle(streaks.hearts?.count ?? 0)}
+                  {dailyGoalLine('hearts', utcDateKey())} {dailyButtonSubtitle(visibleStreak(streaks.hearts, utcDateKey()))}
                 </span>
               </span>
             </button>
@@ -609,7 +611,7 @@ export function Home({
               <span className="home__challenges-btn__body">
                 <span className="home__challenges-btn__title">Today&apos;s Spades hand</span>
                 <span className="home__challenges-btn__sub">
-                  {dailyButtonSubtitle(streaks.spades?.count ?? 0)}
+                  {dailyGoalLine('spades', utcDateKey())} {dailyButtonSubtitle(visibleStreak(streaks.spades, utcDateKey()))}
                 </span>
               </span>
             </button>
@@ -626,7 +628,7 @@ export function Home({
               <span className="home__challenges-btn__body">
                 <span className="home__challenges-btn__title">Today&apos;s Euchre hand</span>
                 <span className="home__challenges-btn__sub">
-                  {dailyButtonSubtitle(streaks.euchre?.count ?? 0)}
+                  {dailyGoalLine('euchre', utcDateKey())} {dailyButtonSubtitle(visibleStreak(streaks.euchre, utcDateKey()))}
                 </span>
               </span>
             </button>

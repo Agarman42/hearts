@@ -191,7 +191,7 @@ export function Table({
   const [flight, setFlight] = useState<FlightState | null>(null)
   /** Simultaneous pass-out / pass-in animations (all cards at once). */
   const [batchFlights, setBatchFlights] = useState<FlightState[]>([])
-  /** Cards mid-flight — hidden in the pile until they land (includes queue). */
+  /** Cards mid-flight. hidden in the pile until they land (includes queue). */
   const [inFlightIds, setInFlightIds] = useState<Set<string>>(() => new Set())
   const [drama, setDrama] = useState<DramaKind>(null)
   const [dramaMsg, setDramaMsg] = useState<string | null>(null)
@@ -199,6 +199,9 @@ export function Table({
   const lastQueenTrick = useRef('')
   /** Card ids that have already completed (or started) a play flight this hand */
   const settledFlights = useRef(new Set<string>())
+  /** Cards already in the trick when this hand was first shown. They stay put. */
+  const adoptedHand = useRef<number | null>(null)
+  const dealtTrick = useRef(new Set<string>())
   const flightQueue = useRef<FlightState[]>([])
   const flightBusy = useRef(false)
   const batchDoneRef = useRef<(() => void) | null>(null)
@@ -227,7 +230,7 @@ export function Table({
   const pace = SPEED_TIMING[gameSpeed]
   const flightMs = online ? onlineFlightMs(pace.flightMs) : pace.flightMs
 
-  // Deal intro — skip only Instant + reduced motion; Fast gets a snappy cascade
+  // Deal intro. skip only Instant + reduced motion; Fast gets a snappy cascade
   useEffect(() => {
     if (state.handNumber <= 0) return
     if (gameSpeed === 'instant') return
@@ -418,7 +421,7 @@ export function Table({
         online,
       })
       if (cue.kind === 'you') {
-        // Banner under this bar says "Your turn" — keep score row visible
+        // Banner under this bar says "Your turn". keep score row visible
         return ' '
       }
       if (cue.kind === 'pass' || cue.kind === 'wait') return cue.text
@@ -512,7 +515,7 @@ export function Table({
     prevHeartsBroken.current = state.heartsBroken
   }, [state.heartsBroken, fireDrama, fxPrefs, humorMode])
 
-  // Queen of Spades taken — purple banner + felt flash (always name the taker)
+  // Queen of Spades taken. purple banner + felt flash (always name the taker)
   useEffect(() => {
     if (state.phase !== 'trick_reveal' || !state.lastTrick) return
     const key = state.lastTrick.plays.map((p) => p.card.id).join(',')
@@ -675,14 +678,23 @@ export function Table({
     if (!online && (kind === 'pass' || kind === 'play-in')) {
       emitCard(landed)
     }
-    // pass-out / pass-in: visual only — engine already advanced (or will)
+    // pass-out / pass-in: visual only. engine already advanced (or will)
 
     const next = flightQueue.current.shift()
     if (next) startFlight(next)
     else flightBusy.current = false
   }, [flight, emitCard, startFlight, online])
 
-  /** AI play flights only — human flights start from the hand click. */
+  if (adoptedHand.current !== state.handNumber) {
+    adoptedHand.current = state.handNumber
+    const ids = state.currentTrick.map((p) => p.card.id)
+    if (state.phase === 'trick_reveal' && state.lastTrick) {
+      for (const play of state.lastTrick.plays) ids.push(play.card.id)
+    }
+    dealtTrick.current = new Set(ids)
+  }
+
+  /** AI play flights only. Human flights start from the hand click. */
   useLayoutEffect(() => {
     if (state.phase !== 'playing' && state.phase !== 'trick_reveal') return
 
@@ -694,6 +706,10 @@ export function Table({
 
     for (const p of plays) {
       if (online ? p.seat === you : isHumanControlled(p.seat, pp)) continue
+      if (dealtTrick.current.has(p.card.id)) {
+        settledFlights.current.add(p.card.id)
+        continue
+      }
       if (settledFlights.current.has(p.card.id)) continue
       if (inFlightIds.has(p.card.id)) continue
 
@@ -767,7 +783,7 @@ export function Table({
       if (!online && (flightBusy.current || flight || batchFlights.length > 0)) return
       if (online && pendingOnlineId) return
 
-      // —— Pass mode: fly into tray ——
+      // Pass mode: fly into tray
       if (state.phase === 'passing') {
         if (selectedIds.has(card.id)) {
           emitCard(card)
@@ -799,7 +815,7 @@ export function Table({
         return
       }
 
-      // —— Play: fly from exact hand card → pile, then commit ——
+      // Play: fly from exact hand card to the pile, then commit
       if (state.phase === 'playing' && state.whoseTurn === you) {
         if (legalIds.size > 0 && !legalIds.has(card.id)) {
           emitCard(card)
@@ -1313,7 +1329,7 @@ export function Table({
         />
       ))}
 
-      {/* Full-screen purple/rose flash + center banner — hard to miss on mobile */}
+      {/* Full-screen purple/rose flash + center banner. hard to miss on mobile */}
       {drama === 'queen' && (
         <div className="drama-flash drama-flash--queen" aria-hidden />
       )}

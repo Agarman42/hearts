@@ -6,6 +6,7 @@ class FakeSocket {
   sent: string[] = []
   closeCode: number | null = null
   closeReason = ''
+  readyState = 1
   attachment: { playerId?: string } = {}
   send(data: string) {
     this.sent.push(data)
@@ -185,6 +186,60 @@ describe('room guard', () => {
     expect(flags.deletedAll).toBe(true)
     expect(flags.deletedAlarm).toBe(true)
     expect(sockets[0]?.closeCode).toBe(ROOM_CLOSED_WS_CODE)
+  })
+
+  it('skips a closed socket and still delivers when send throws', async () => {
+    const { room, sockets } = harness()
+    const created = await room.fetch(
+      new Request('https://room/create', {
+        method: 'POST',
+        body: JSON.stringify({ code: 'K7QM', gameId: 'hearts', name: 'Ada' }),
+      }),
+    )
+    expect(created.status).toBe(200)
+    const body = (await created.json()) as { token: string }
+    const host = new FakeSocket()
+    const guest = new FakeSocket()
+    sockets.push(host, guest)
+    await room.webSocketMessage(
+      host as unknown as WebSocket,
+      JSON.stringify({ type: 'hello', token: body.token, name: 'Ada', protocol: 1 }),
+    )
+    await room.webSocketMessage(
+      guest as unknown as WebSocket,
+      JSON.stringify({ type: 'hello', name: 'Ben', protocol: 1 }),
+    )
+    const joined = guest.sent
+      .map((raw) => JSON.parse(raw) as { type?: string; token?: string })
+      .find((msg) => msg.type === 'joined')
+    expect(joined?.token).toBeTruthy()
+
+    let hostCalls = 0
+    host.send = () => {
+      hostCalls += 1
+      throw new Error('Can\'t call WebSocket send() after close()')
+    }
+    const helloAgain = JSON.stringify({
+      type: 'hello',
+      token: joined!.token,
+      name: 'Ben',
+      protocol: 1,
+    })
+    const guestBefore = guest.sent.length
+    await expect(
+      room.webSocketMessage(guest as unknown as WebSocket, helloAgain),
+    ).resolves.toBeUndefined()
+    expect(hostCalls).toBeGreaterThan(0)
+    expect(guest.sent.length).toBeGreaterThan(guestBefore)
+
+    hostCalls = 0
+    host.readyState = 3
+    const guestMid = guest.sent.length
+    await expect(
+      room.webSocketMessage(guest as unknown as WebSocket, helloAgain),
+    ).resolves.toBeUndefined()
+    expect(hostCalls).toBe(0)
+    expect(guest.sent.length).toBeGreaterThan(guestMid)
   })
 
   it('deletes the alarm again when clearing storage throws', async () => {

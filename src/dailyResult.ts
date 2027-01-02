@@ -1,4 +1,5 @@
 import type { GameId } from './games/registry'
+import { utcDateKey } from './dailyDeal'
 import { canonicalUrl, site } from './site'
 
 export interface DailyStreak {
@@ -6,10 +7,21 @@ export interface DailyStreak {
   count: number
 }
 
-export type DailyStreakBook = Record<GameId, DailyStreak | null>
+export interface DailyStreakBook {
+  hearts: DailyStreak | null
+  spades: DailyStreak | null
+  euchre: DailyStreak | null
+  /** Days the shared daily goal was finished, per game. */
+  goals: Record<GameId, DailyStreak | null>
+}
 
 export function emptyDailyStreaks(): DailyStreakBook {
-  return { hearts: null, spades: null, euchre: null }
+  return {
+    hearts: null,
+    spades: null,
+    euchre: null,
+    goals: { hearts: null, spades: null, euchre: null },
+  }
 }
 
 function shiftDateKey(dateKey: string, days: number): string {
@@ -69,31 +81,83 @@ function isStreak(value: unknown): value is DailyStreak {
   return typeof row.last === 'string' && typeof row.count === 'number' && row.count > 0
 }
 
+function readGoals(value: unknown): Record<GameId, DailyStreak | null> {
+  const goals = emptyDailyStreaks().goals
+  if (!value || typeof value !== 'object') return goals
+  const parsed = value as Partial<Record<GameId, unknown>>
+  for (const id of GAME_IDS) {
+    if (isStreak(parsed[id])) goals[id] = parsed[id]
+  }
+  return goals
+}
+
 export function loadDailyStreaks(): DailyStreakBook {
   const book = emptyDailyStreaks()
   try {
     const raw = localStorage.getItem(STREAK_KEY)
     if (!raw) return book
-    const parsed = JSON.parse(raw) as Partial<Record<GameId, unknown>>
+    const parsed = JSON.parse(raw) as Partial<Record<GameId, unknown>> & { goals?: unknown }
     for (const id of GAME_IDS) {
       if (isStreak(parsed[id])) book[id] = parsed[id]
     }
+    book.goals = readGoals(parsed.goals)
     return book
   } catch {
     return emptyDailyStreaks()
   }
 }
 
+function saveBook(book: DailyStreakBook): void {
+  try {
+    localStorage.setItem(STREAK_KEY, JSON.stringify(book))
+  } catch {
+    /* the streak still shows for this hand */
+  }
+}
+
 export function rememberDailyPlay(gameId: GameId, dateKey: string): number {
   const noted = noteDailyPlay(loadDailyStreaks(), gameId, dateKey)
+  if (!noted.already) saveBook(noted.book)
+  return noted.count
+}
+
+export function rememberDailyComplete(gameId: GameId, dateKey: string): number {
+  const book = loadDailyStreaks()
+  const noted = noteDailyPlay(
+    { ...book, hearts: book.goals.hearts, spades: book.goals.spades, euchre: book.goals.euchre },
+    gameId,
+    dateKey,
+  )
   if (!noted.already) {
-    try {
-      localStorage.setItem(STREAK_KEY, JSON.stringify(noted.book))
-    } catch {
-      /* the streak still shows for this hand */
-    }
+    saveBook({
+      ...book,
+      goals: {
+        hearts: noted.book.hearts,
+        spades: noted.book.spades,
+        euchre: noted.book.euchre,
+      },
+    })
   }
   return noted.count
+}
+
+export function utcGoalDone(gameId: GameId, dateKey: string): boolean {
+  return loadDailyStreaks().goals[gameId]?.last === dateKey
+}
+
+/** Stored counts stay put. A streak shows only for today or yesterday, UTC. */
+export function visibleStreak(row: DailyStreak | null | undefined, today: string): number {
+  if (!row || row.count <= 0) return 0
+  if (row.last === today || row.last === shiftDateKey(today, -1)) return row.count
+  return 0
+}
+
+export function goalStreak(gameId: GameId, today = utcDateKey()): number {
+  return visibleStreak(loadDailyStreaks().goals[gameId], today)
+}
+
+export function playStreak(gameId: GameId, today = utcDateKey()): number {
+  return visibleStreak(loadDailyStreaks()[gameId], today)
 }
 
 const GAME_TITLE: Record<GameId, string> = {
@@ -108,6 +172,6 @@ export function dailyShareText(gameId: GameId, dateKey: string, yourScore: numbe
     game: GAME_TITLE[gameId],
     dateKey,
     yourScore,
-    streak: loadDailyStreaks()[gameId]?.count ?? 0,
+    streak: playStreak(gameId, dateKey),
   })
 }

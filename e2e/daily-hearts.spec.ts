@@ -2,12 +2,16 @@ import { expect, test } from '@playwright/test'
 
 test('home shows a Hearts daily streak without one for Spades', async ({ page }) => {
   await page.addInitScript(() => {
+    const now = new Date()
+    const yesterday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1))
+    const key = yesterday.toISOString().slice(0, 10)
     localStorage.setItem(
       'cardparlour.dailyStreak.v1',
       JSON.stringify({
-        hearts: { last: '2026-10-11', count: 2 },
+        hearts: { last: key, count: 2 },
         spades: null,
         euchre: null,
+        goals: { hearts: null, spades: null, euchre: null },
       }),
     )
   })

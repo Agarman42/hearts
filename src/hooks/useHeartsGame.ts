@@ -42,6 +42,7 @@ import {
   defaultHeartsMatchTrack,
   type HeartsMatchTrack,
 } from '../matchTrack'
+import { considerDailyGoal } from '../dailyChallenge'
 import { rememberDailyPlay } from '../dailyResult'
 import { recordGoalEvent } from '../goals'
 import { applyHumanSeats, humanWonHearts, primaryHumanSeat, uiSeat } from '../passAndPlay'
@@ -187,7 +188,11 @@ export function useHeartsGame({ shell, prefs, setPrefs, paused = false }: Option
       if (handPts === 0) recordGoalEvent({ metric: 'clean_hands' })
       if (!human.hasQueen) recordGoalEvent({ metric: 'queen_free_hands' })
       if (handPts > 0 && handPts <= 5) recordGoalEvent({ metric: 'hands_under_five' })
-      if (state.moonShooter === you) recordGoalEvent({ metric: 'moons_shot' })
+      if (state.moonShooter === you) {
+        recordGoalEvent({ metric: 'moons_shot' })
+        considerDailyGoal('hearts', state.dealSeed, { kind: 'moon' })
+      }
+      if (handPts === 0) considerDailyGoal('hearts', state.dealSeed, { kind: 'clean' })
 
       const unlocked = checkHandAchievements(
         handInputFromState(
@@ -216,7 +221,16 @@ export function useHeartsGame({ shell, prefs, setPrefs, paused = false }: Option
         cleanHandsInMatch: mt.zeroHands,
       })
       recordGoalEvent({ metric: 'matches_played' })
-      if (won) recordGoalEvent({ metric: 'matches_won' })
+      if (won) {
+        recordGoalEvent({ metric: 'matches_won' })
+        const others = ([0, 1, 2, 3] as const)
+          .filter((seat) => seat !== you)
+          .map((seat) => state.players[seat].totalScore)
+        considerDailyGoal('hearts', state.dealSeed, {
+          kind: 'margin',
+          margin: Math.min(...others) - humanScore,
+        })
+      }
 
       const unlocked = checkMatchAchievements(
         {

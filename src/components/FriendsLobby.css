@@ -740,6 +740,27 @@
 }
 
 @media (max-width: 799px) and (max-height: 900px) {
+  /* A guest who joined from a link also gets the browser hint, the partner
+     line, and the partner buttons. Those rows push Deal or Ready past the
+     bottom of a 844px phone. Pull the stack up without shrinking a 44px control. */
+  .friends-lobby:has(.friends-lobby__pwa-hint--join):has(.friends-lobby__partners) .friends-lobby__rules--bar {
+    padding-top: 2px;
+  }
+
+  .friends-lobby__stage:has(.friends-lobby__pwa-hint--join):has(.friends-lobby__partners) {
+    gap: 2px;
+    padding-top: 4px;
+  }
+
+  .friends-lobby__stage:has(.friends-lobby__partners) .friends-lobby__pwa-hint--join {
+    padding: 2px 8px;
+    line-height: 1.2;
+  }
+
+  .friends-lobby__stage:has(.friends-lobby__pwa-hint--join):has(.friends-lobby__partners) .friends-lobby__seat-hint {
+    line-height: 1.25;
+  }
+
   .friends-lobby__stage:has(.friends-lobby__partners) .friends-lobby__code-card {
     padding: 4px 12px;
   }

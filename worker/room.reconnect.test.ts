@@ -4,6 +4,7 @@ import { RoomDurableObject } from './room'
 class FakeSocket {
   sent: string[] = []
   closeCode: number | null = null
+  readyState = 1
   attachment: { playerId?: string } = {}
   send(data: string) {
     this.sent.push(data)

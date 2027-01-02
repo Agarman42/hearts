@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import {
   achievementProgress,
   loadAchievements,
@@ -15,6 +15,9 @@ import {
   visibleSpadesAchievements,
 } from '../achievements/spades'
 import { APP_NAME } from '../appBrand'
+import { dailyGoalStatus } from '../dailyChallenge'
+import { utcDateKey } from '../dailyDeal'
+import { AchievementBadge } from './AchievementBadge'
 import type { AvailableGameId } from '../games/registry'
 import { gameMeta } from '../games/registry'
 import { loadTrophyCase, trophyProgress, visibleTrophies } from '../trophyCase'
@@ -48,6 +51,15 @@ interface Props {
 
 const STATS_GAMES: AvailableGameId[] = ['hearts', 'spades', 'euchre']
 
+const STATS_PANELS = [
+  { id: 'today', label: 'Today' },
+  { id: 'career', label: 'Career' },
+  { id: 'trophies', label: 'Trophies' },
+  { id: 'data', label: 'Data' },
+] as const
+
+type StatsPanel = (typeof STATS_PANELS)[number]['id']
+
 function formatDate(ts: number): string {
   return new Date(ts).toLocaleDateString(undefined, {
     month: 'short',
@@ -57,8 +69,21 @@ function formatDate(ts: number): string {
 
 export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default' }: Props) {
   const [game, setGame] = useState<AvailableGameId>(initialGame)
+  const [panel, setPanel] = useState<StatsPanel>(initialFocus === 'trophies' ? 'trophies' : 'today')
   const dailyChallengesRef = useRef<HTMLElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
+
+  function onPanelKey(event: KeyboardEvent<HTMLButtonElement>) {
+    const index = STATS_PANELS.findIndex((item) => item.id === panel)
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    event.preventDefault()
+    const step = event.key === 'ArrowRight' ? 1 : -1
+    const next = STATS_PANELS[(index + step + STATS_PANELS.length) % STATS_PANELS.length]
+    setPanel(next.id)
+    window.requestAnimationFrame(() => {
+      document.getElementById(`stats-tab-${next.id}`)?.focus()
+    })
+  }
   const [rev, setRev] = useState(0)
   const meta = gameMeta(game)
 
@@ -356,6 +381,54 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
       </header>
 
       <main className="stats-page__main">
+        <div className="stats-panels" role="tablist" aria-label="Stats sections">
+          {STATS_PANELS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`stats-tab-${item.id}`}
+              className={`btn ${panel === item.id ? 'btn--primary' : 'btn--ghost'}`}
+              aria-selected={panel === item.id}
+              aria-controls={`stats-panel-${item.id}`}
+              tabIndex={panel === item.id ? 0 : -1}
+              onClick={() => setPanel(item.id)}
+              onKeyDown={onPanelKey}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {(panel === 'career' || panel === 'trophies' || panel === 'data') && (
+        <div className="stats-game-tabs" role="tablist" aria-label="Game">
+          {STATS_GAMES.map((id) => {
+            const g = gameMeta(id)
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={game === id}
+                className={`stats-game-tabs__btn ${game === id ? 'is-active' : ''}`}
+                onClick={() => {
+                  setGame(id)
+                  setConfirmReset(false)
+                }}
+              >
+                <span aria-hidden>{g.icon}</span> {g.title}
+              </button>
+            )
+          })}
+        </div>
+        )}
+
+        <div
+          role="tabpanel"
+          id="stats-panel-today"
+          aria-labelledby="stats-tab-today"
+          hidden={panel !== 'today'}
+        >
         <section
           ref={dailyChallengesRef}
           id="stats-daily-challenges"
@@ -370,8 +443,31 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             </span>
           </div>
           <p className="stats-card__intro">
-            Daily goals across Hearts, Spades, and Euchre · resets at midnight
+            One shared deal for each game today, plus the rotating goals. Same cards for every player.
           </p>
+          <ul className="goal-list">
+            {(['hearts', 'spades', 'euchre'] as const).map((id) => {
+              const status = dailyGoalStatus(id, utcDateKey())
+              const gMeta = gameMeta(id)
+              return (
+                <li key={id} className={`goal-row ${status.done ? 'goal-row--done' : ''}`}>
+                  <span className="goal-row__icon" aria-hidden>
+                    {gMeta.icon}
+                  </span>
+                  <div className="goal-row__main">
+                    <span className="goal-row__title">
+                      {gMeta.title}: {status.goal.title}
+                    </span>
+                    <span className="goal-row__desc">{status.goal.detail}</span>
+                  </div>
+                  <span className="goal-row__prog">
+                    {status.done ? 'Done' : 'Open'}
+                    {status.streak > 0 ? ` · ${status.streak}` : ''}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
           <ul className="goal-list">
             {dailyGoals.map((g) => {
               const pct = Math.round((g.current / g.target) * 100)
@@ -411,7 +507,14 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             })}
           </ul>
         </section>
+        </div>
 
+        <div
+          role="tabpanel"
+          id="stats-panel-career"
+          aria-labelledby="stats-tab-career"
+          hidden={panel !== 'career'}
+        >
         <section className="stats-card stats-card--combined">
           <h2 className="stats-card__title">All games</h2>
           <p className="stats-card__intro">
@@ -427,26 +530,29 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
           </div>
         </section>
 
-        <div className="stats-game-tabs" role="tablist" aria-label="Game">
-          {STATS_GAMES.map((id) => {
-            const g = gameMeta(id)
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={game === id}
-                className={`stats-game-tabs__btn ${game === id ? 'is-active' : ''}`}
-                onClick={() => {
-                  setGame(id)
-                  setConfirmReset(false)
-                }}
-              >
-                <span aria-hidden>{g.icon}</span> {g.title}
-              </button>
-            )
-          })}
-        </div>
+        <section className="stats-card">
+          <h2 className="stats-card__title">Win streaks and personal bests</h2>
+          <div className="stats-grid">
+            <div className="stats-grid__item">
+              <span className="stats-grid__value">{stats.winStreak}</span>
+              <span className="stats-grid__label">Win streak</span>
+            </div>
+            <div className="stats-grid__item">
+              <span className="stats-grid__value">{stats.bestWinStreak}</span>
+              <span className="stats-grid__label">Best streak</span>
+            </div>
+            <div className="stats-grid__item">
+              <span className="stats-grid__value">{stats.bestWinScore ?? 'n/a'}</span>
+              <span className="stats-grid__label">Best win</span>
+            </div>
+            <div className="stats-grid__item">
+              <span className="stats-grid__value">
+                {game === 'hearts' ? (stats.bestHandScore ?? 'n/a') : (stats.worstLossScore ?? 'n/a')}
+              </span>
+              <span className="stats-grid__label">{game === 'hearts' ? 'Best hand' : 'Toughest loss'}</span>
+            </div>
+          </div>
+        </section>
 
         <section className="stats-card">
           <h2 className="stats-card__title">Overview</h2>
@@ -534,6 +640,14 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
           </section>
         )}
 
+        </div>
+
+        <div
+          role="tabpanel"
+          id="stats-panel-trophies"
+          aria-labelledby="stats-tab-trophies"
+          hidden={panel !== 'trophies'}
+        >
         <section className="stats-card stats-card--trophy-case">
           <div className="stats-card__head">
             <h2 className="stats-card__title">{APP_NAME} Trophy Case</h2>
@@ -558,7 +672,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
                     .join(' ')}
                 >
                   <span className="ach-card__icon" aria-hidden>
-                    {t.icon}
+                    <AchievementBadge tier={t.tier} seed={t.id} />
                   </span>
                   <div className="ach-card__body">
                     <strong className="ach-card__title">{t.title}</strong>
@@ -604,7 +718,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
                     .join(' ')}
                 >
                   <span className="ach-card__icon" aria-hidden>
-                    {a.icon}
+                    <AchievementBadge tier={a.tier} seed={a.id} />
                   </span>
                   <div className="ach-card__body">
                     <strong className="ach-card__title">{a.title}</strong>
@@ -621,7 +735,14 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             })}
           </ul>
         </section>
+        </div>
 
+        <div
+          role="tabpanel"
+          id="stats-panel-data"
+          aria-labelledby="stats-tab-data"
+          hidden={panel !== 'data'}
+        >
         <section className="stats-card stats-card--danger">
           {!confirmReset ? (
             <button
@@ -664,6 +785,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             </div>
           )}
         </section>
+        </div>
       </main>
 
     </div>

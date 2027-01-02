@@ -24,9 +24,13 @@ No font files live in this repository.
 | Asset | Source | License |
 | --- | --- | --- |
 | `public/cards/back.svg` | Original vector card back. Navy field, gold lattice, compass of suit marks. Drawn by `scripts/generate-art.mjs`. | Original work of this project |
+| `public/cards/back-gold.svg`, `back-rose.svg`, `back-navy.svg`, `back-emerald.svg`, `back-midnight.svg` | Original vector backs in the same lattice family. | Original work of this project |
 | `public/textures/wood.svg` | Original vector walnut grain for the table rail, Home, Settings, and Stats. | Original work of this project |
-| `public/textures/damask.svg` | Original vector damask tile used on the blue felt. | Original work of this project |
-| `public/characters/*.svg` (32 files) | Original circular SVG portraits, one per seat character, same gold rim and lighting. | Original work of this project |
+| `public/textures/damask.svg` | Original fine low-contrast weave for the navy felt. No grid and no large motif. | Original work of this project |
+| `public/textures/baize.svg` | Original fine low-contrast weave for the green felt and the Home cloth. | Original work of this project |
+| `public/textures/linen.svg` | Original fine low-contrast weave for the sand felt. | Original work of this project |
+| `public/textures/weave.svg` | Original fine low-contrast weave for the other felts, Stats, and Settings. | Original work of this project |
+| `public/characters/*.svg` (32 files) | Original circular SVG portraits, one per seat character, same gold rim and flat illustration style. | Original work of this project |
 
 The 32 portrait ids are ace, queen, fox, wolf, raven, rose, diamond, jester, comet, neon, phantom, dragon, leaf, heart, spade, club, cat, owl, robot, pirate, wizard, skull, fire, star, knight, butterfly, ice, moon, dice, alien, crown, and music.
 
@@ -37,9 +41,8 @@ These are not image files. They are drawn by CSS or canvas in this repo.
 | Surface | Where | License |
 | --- | --- | --- |
 | Card faces, ranks, and suits | `src/components/CardView.tsx` and `CardView.css` | Original work of this project |
-| Gold, rose, navy, emerald, and midnight card backs | `CardView.css` | Original work of this project |
-| Green, burgundy, black, purple, teal, crimson, midnight, and sand felts | `Table.css` | Original work of this project |
-| Felt noise | Inline SVG `feTurbulence` in `Table.css` | Original work of this project |
+| Gold, rose, navy, emerald, and midnight card backs | `public/cards/back-*.svg`, shown by `CardView.css` | Original work of this project |
+| Green, navy, burgundy, purple, teal, crimson, midnight, sand, and black felts | `Table.css` with the original cloth SVGs and a soft vignette | Original work of this project |
 | Home card fan | Face-up `CardView` cards | Original work of this project |
 | Sound cues | Tones synthesized in `src/fx.ts` | Original work of this project |
 

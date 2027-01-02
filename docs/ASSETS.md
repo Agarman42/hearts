@@ -12,6 +12,6 @@ There are no audio files. Card, shuffle, and win cues are short tones synthesize
 
 ## Pictures
 
-Table art is original SVG in this repo: `public/cards/back.svg`, `public/textures/wood.svg`, `public/textures/damask.svg`, and the 32 portraits in `public/characters/`. `scripts/generate-art.mjs` draws them.
+Table art is original SVG in this repo: six card backs in `public/cards/`, cloth in `public/textures/` (`wood.svg`, `damask.svg`, `baize.svg`, `linen.svg`, `weave.svg`), and the 32 portraits in `public/characters/`. `scripts/generate-art.mjs` draws them. The license statement is `docs/ART-LICENSE.md`.
 
 `public/icons/icon.svg` is an original drawing in this repo. The PNG icons next to it are rasterized from that SVG by `scripts/generate-icons.mjs`.

@@ -1,31 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
   <defs>
-    <radialGradient id="bg" cx="36%" cy="28%" r="78%">
-      <stop offset="0" stop-color="#67e8f9"/>
-      <stop offset="1" stop-color="#0e7490"/>
-    </radialGradient>
-    <clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath>
+    <clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f8e7b0"/>
-      <stop offset="0.5" stop-color="#d4af37"/>
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset="0.55" stop-color="#d4af37"/>
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
-  <g clip-path="url(#c)">
-    <rect width="256" height="256" fill="url(#bg)"/>
-    
-    <rect x="70" y="78" width="116" height="108" rx="22" fill="#94a3b8"/>
-    <rect x="86" y="100" width="84" height="52" rx="10" fill="#0f172a"/>
-    <circle cx="110" cy="126" r="10" fill="#22d3ee"/>
-    <circle cx="146" cy="126" r="10" fill="#22d3ee"/>
-    <rect x="108" y="164" width="40" height="8" rx="4" fill="#334155"/>
-    <rect x="118" y="48" width="20" height="30" rx="6" fill="#64748b"/>
-    <circle cx="128" cy="44" r="10" fill="#f0d78c"/>
-    <rect x="58" y="118" width="14" height="28" rx="6" fill="#64748b"/>
-    <rect x="184" y="118" width="14" height="28" rx="6" fill="#64748b"/>
-  
-  </g>
-  <circle cx="128" cy="128" r="122" fill="none" stroke="url(#rim)" stroke-width="8"/>
-  <circle cx="128" cy="128" r="114" fill="none" stroke="#fff6d8" stroke-opacity="0.28" stroke-width="2"/>
+  <g clip-path="url(#c)"><rect width="128" height="128" fill="#0e7490"/><circle cx="38" cy="26" r="42" fill="#67e8f9"/>
+    <rect x="34" y="96" width="60" height="28" rx="10" fill="#334155"/>
+    <rect x="36" y="40" width="56" height="58" rx="14" fill="#cbd5e1"/>
+    <rect x="46" y="52" width="36" height="28" rx="6" fill="#0f172a"/>
+    <ellipse cx="56" cy="64" rx="4.620000000000001" ry="2.52" fill="#fff"/>
+        <circle cx="56" cy="64.21" r="1.9425000000000001" fill="#22d3ee"/>
+        <circle cx="56" cy="64.3675" r="0.8400000000000001" fill="#140e0a"/>
+        <circle cx="55.4225" cy="63.5275" r="0.42000000000000004" fill="#fff"/><ellipse cx="72" cy="64" rx="4.620000000000001" ry="2.52" fill="#fff"/>
+        <circle cx="72" cy="64.21" r="1.9425000000000001" fill="#22d3ee"/>
+        <circle cx="72" cy="64.3675" r="0.8400000000000001" fill="#140e0a"/>
+        <circle cx="71.4225" cy="63.5275" r="0.42000000000000004" fill="#fff"/>
+    <path d="M52 74 H76" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
+    <rect x="58" y="24" width="12" height="16" rx="4" fill="#64748b"/>
+    <circle cx="64" cy="22" r="6" fill="#f0d78c"/></g>
+  <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>
