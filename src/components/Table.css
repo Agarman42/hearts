@@ -334,6 +334,45 @@
   }
 }
 
+/* Short landscape bid: the update bar shares the header row.
+   A bottom bar left the felt too short, so the upcard was removed
+   and the order sheet covered Scott. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(min-content, 1fr) var(--sheet-row) auto 100px;
+    grid-template-areas:
+      'header notice'
+      'strip strip'
+      'table table'
+      'sheet sheet'
+      'you you'
+      'hand hand';
+  }
+
+  .table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) .table-notice {
+    align-self: center;
+    width: max-content;
+    max-width: min(420px, 46vw);
+  }
+}
+
+/* The fan is pinned to the rail. On a phone the last pixel sits past the
+   viewport, so the rail keeps a few pixels under the cards. */
+@media (orientation: landscape) and (max-height: 430px) and (max-width: 799px) {
+  .table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) .table-hand--euchre-rail {
+    padding-bottom: 6px;
+  }
+}
+
+/* Tall bid: the kitty, the order sheet, and the player bar read as one stack.
+   The spare felt is split above the kitty and below the sheet. */
+@media (min-height: 1000px) {
+  .table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) {
+    grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr) auto minmax(156px, min(176px, 28dvh)) auto;
+  }
+}
+
 /*
  * Full play-surface felt (large rounded panel).
  * Theme via data-felt. solid colors so switches are obvious.
