@@ -357,36 +357,26 @@
 .table-screen[data-felt='green']::before,
 .table-screen:not([data-felt])::before {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(90, 200, 130, 0.28), transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.2), transparent 50%),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 11px,
-      rgba(0, 0, 0, 0.03) 11px 12px
-    ),
-    var(--tex-baize) center / 48px 48px repeat,
-    linear-gradient(165deg, #1fa85a 0%, #128a45 35%, #0b6b34 70%, #085228 100%);
+    radial-gradient(ellipse 80% 55% at 50% 12%, rgba(180, 220, 190, 0.08), transparent 58%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.28), transparent 52%),
+    var(--tex-baize) center / 180px 180px repeat,
+    linear-gradient(165deg, #1a5c3c 0%, #0f3d28 42%, #0a2c1c 74%, #061810 100%);
 }
 
 .table-screen[data-felt='blue']::before {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(140, 180, 255, 0.25), transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.22), transparent 50%),
-    var(--tex-damask) center / 240px auto repeat,
-    linear-gradient(165deg, #2a5fad 0%, #1a4088 40%, #12306a 75%, #0a1c40 100%);
+    radial-gradient(ellipse 80% 55% at 50% 12%, rgba(180, 200, 230, 0.08), transparent 58%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.3), transparent 52%),
+    var(--tex-damask) center / 180px 180px repeat,
+    linear-gradient(165deg, #1c365c 0%, #132744 42%, #0c1c32 74%, #081018 100%);
 }
 
 .table-screen[data-felt='burgundy']::before {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(255, 120, 150, 0.2), transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.25), transparent 50%),
-    var(--tex-weave) center / 32px 32px repeat,
-    repeating-linear-gradient(
-      45deg,
-      transparent 0 14px,
-      rgba(255, 255, 255, 0.025) 14px 15px
-    ),
-    linear-gradient(165deg, #b03058 0%, #8a2040 40%, #6b1a32 75%, #3e0e1c 100%);
+    radial-gradient(ellipse 80% 55% at 50% 12%, rgba(220, 170, 180, 0.08), transparent 58%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.32), transparent 52%),
+    var(--tex-weave) center / 180px 180px repeat,
+    linear-gradient(165deg, #6a2436 0%, #4a1828 42%, #321018 74%, #1c0a10 100%);
 }
 
 /* OLED night. pure black cloth, gold hairline frame, battery-friendly */
@@ -394,8 +384,8 @@
   background:
     radial-gradient(ellipse 70% 50% at 50% 18%, rgba(255, 220, 160, 0.06), transparent 55%),
     radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.5), transparent 55%),
-    var(--tex-weave) center / 32px 32px repeat,
-    #000000;
+    var(--tex-weave) center / 180px 180px repeat,
+    #050505;
   box-shadow:
     inset 0 0 0 1px rgba(212, 175, 55, 0.25),
     inset 0 0 0 3px rgba(0, 0, 0, 1),
@@ -405,42 +395,42 @@
 
 .table-screen[data-felt='purple']::before {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(200, 160, 255, 0.22), transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.28), transparent 50%),
-    var(--tex-weave) center / 32px 32px repeat,
-    linear-gradient(165deg, #7c3aed 0%, #5b21b6 40%, #3b0764 75%, #1e0533 100%);
+    radial-gradient(ellipse 80% 55% at 50% 12%, rgba(190, 170, 220, 0.08), transparent 58%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.3), transparent 52%),
+    var(--tex-weave) center / 180px 180px repeat,
+    linear-gradient(165deg, #4a2c72 0%, #321c50 42%, #221038 74%, #140820 100%);
 }
 
 .table-screen[data-felt='teal']::before {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(94, 234, 212, 0.22), transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.22), transparent 50%),
-    var(--tex-weave) center / 32px 32px repeat,
-    linear-gradient(165deg, #14b8a6 0%, #0f766e 40%, #115e59 75%, #042f2e 100%);
+    radial-gradient(ellipse 80% 55% at 50% 12%, rgba(160, 210, 200, 0.08), transparent 58%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.28), transparent 52%),
+    var(--tex-weave) center / 180px 180px repeat,
+    linear-gradient(165deg, #14584e 0%, #0e3c36 42%, #0a2824 74%, #061614 100%);
 }
 
 .table-screen[data-felt='crimson']::before {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(255, 120, 120, 0.2), transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.28), transparent 50%),
-    var(--tex-weave) center / 32px 32px repeat,
-    linear-gradient(165deg, #ef4444 0%, #b91c1c 40%, #7f1d1d 75%, #450a0a 100%);
+    radial-gradient(ellipse 80% 55% at 50% 12%, rgba(210, 150, 150, 0.08), transparent 58%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.3), transparent 52%),
+    var(--tex-weave) center / 180px 180px repeat,
+    linear-gradient(165deg, #7a3030 0%, #541c1c 42%, #381414 74%, #200c0c 100%);
 }
 
 .table-screen[data-felt='midnight']::before {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(120, 160, 220, 0.16), transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.35), transparent 50%),
-    var(--tex-weave) center / 32px 32px repeat,
-    linear-gradient(165deg, #1e3a5f 0%, #0f2744 40%, #0a1628 75%, #020617 100%);
+    radial-gradient(ellipse 80% 55% at 50% 12%, rgba(160, 180, 210, 0.07), transparent 58%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.34), transparent 52%),
+    var(--tex-weave) center / 180px 180px repeat,
+    linear-gradient(165deg, #1a3050 0%, #102038 42%, #0a1628 74%, #060e18 100%);
 }
 
 .table-screen[data-felt='sand']::before {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(255, 230, 180, 0.2), transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.22), transparent 50%),
-    var(--tex-linen) center / 40px 40px repeat,
-    linear-gradient(165deg, #d4b896 0%, #b8956a 40%, #8b6914 70%, #5c4030 100%);
+    radial-gradient(ellipse 80% 55% at 50% 12%, rgba(255, 230, 190, 0.1), transparent 58%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0, 0, 0, 0.22), transparent 52%),
+    var(--tex-linen) center / 180px 180px repeat,
+    linear-gradient(165deg, #c4aa86 0%, #a88b66 42%, #7a6244 74%, #4a3828 100%);
 }
 
 /* Soft vignette over felt */
@@ -453,13 +443,13 @@
   background:
     radial-gradient(
       ellipse 55% 40% at 50% 18%,
-      rgba(255, 240, 200, 0.14),
-      transparent 60%
+      rgba(255, 240, 200, 0.07),
+      transparent 62%
     ),
     radial-gradient(
-      ellipse 75% 65% at 50% 45%,
-      transparent 42%,
-      rgba(0, 0, 0, 0.22) 100%
+      ellipse 78% 70% at 50% 46%,
+      transparent 46%,
+      rgba(0, 0, 0, 0.28) 100%
     );
   pointer-events: none;
   z-index: 0;
@@ -469,20 +459,20 @@
 .table-screen[data-felt='green'] .trick__felt,
 .table-screen:not([data-felt]) .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(90, 180, 120, 0.12), transparent 45%),
-    radial-gradient(circle at 50% 50%, #0f6a36 0%, #0a4e28 55%, #05351b 100%);
+    radial-gradient(circle at 40% 30%, rgba(180, 210, 180, 0.08), transparent 46%),
+    radial-gradient(circle at 50% 50%, #1a5c3c 0%, #0e3a26 58%, #071c12 100%);
 }
 
 .table-screen[data-felt='blue'] .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(180, 210, 255, 0.18), transparent 45%),
-    radial-gradient(circle at 50% 50%, #3a6fc4 0%, #1a4088 55%, #0a1c40 100%);
+    radial-gradient(circle at 40% 30%, rgba(180, 200, 230, 0.1), transparent 46%),
+    radial-gradient(circle at 50% 50%, #243e68 0%, #152848 58%, #0a1628 100%);
 }
 
 .table-screen[data-felt='burgundy'] .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(255, 140, 170, 0.18), transparent 45%),
-    radial-gradient(circle at 50% 50%, #c04068 0%, #8a2040 55%, #3e0e1c 100%);
+    radial-gradient(circle at 40% 30%, rgba(220, 170, 180, 0.1), transparent 46%),
+    radial-gradient(circle at 50% 50%, #6a3040 0%, #4a1828 58%, #240c14 100%);
 }
 
 .table-screen[data-felt='black'] .trick__felt {
@@ -497,32 +487,32 @@
 
 .table-screen[data-felt='purple'] .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(200, 160, 255, 0.2), transparent 45%),
-    radial-gradient(circle at 50% 50%, #8b5cf6 0%, #5b21b6 55%, #2e1065 100%);
+    radial-gradient(circle at 40% 30%, rgba(190, 170, 220, 0.1), transparent 46%),
+    radial-gradient(circle at 50% 50%, #4a2c72 0%, #321850 58%, #1a0c28 100%);
 }
 
 .table-screen[data-felt='teal'] .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(94, 234, 212, 0.2), transparent 45%),
-    radial-gradient(circle at 50% 50%, #2dd4bf 0%, #0f766e 55%, #042f2e 100%);
+    radial-gradient(circle at 40% 30%, rgba(160, 210, 200, 0.1), transparent 46%),
+    radial-gradient(circle at 50% 50%, #1a6458 0%, #0e4038 58%, #082420 100%);
 }
 
 .table-screen[data-felt='crimson'] .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(255, 140, 140, 0.2), transparent 45%),
-    radial-gradient(circle at 50% 50%, #ef4444 0%, #991b1b 55%, #450a0a 100%);
+    radial-gradient(circle at 40% 30%, rgba(210, 150, 150, 0.1), transparent 46%),
+    radial-gradient(circle at 50% 50%, #7a3030 0%, #4e1c1c 58%, #280e0e 100%);
 }
 
 .table-screen[data-felt='midnight'] .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(140, 180, 240, 0.14), transparent 45%),
-    radial-gradient(circle at 50% 50%, #1e3a5f 0%, #0f2744 55%, #020617 100%);
+    radial-gradient(circle at 40% 30%, rgba(160, 180, 210, 0.08), transparent 46%),
+    radial-gradient(circle at 50% 50%, #1a3050 0%, #102038 58%, #081018 100%);
 }
 
 .table-screen[data-felt='sand'] .trick__felt {
   background:
-    radial-gradient(circle at 40% 30%, rgba(255, 230, 180, 0.22), transparent 45%),
-    radial-gradient(circle at 50% 50%, #d4b896 0%, #a67c52 55%, #5c4030 100%);
+    radial-gradient(circle at 40% 30%, rgba(255, 230, 190, 0.12), transparent 46%),
+    radial-gradient(circle at 50% 50%, #c4aa86 0%, #8a6c4c 58%, #4a3828 100%);
 }
 
 /* Deal intro. last card lands by 300 ms. Durations match src/motion.ts. */

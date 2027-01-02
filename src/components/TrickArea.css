@@ -36,10 +36,13 @@
   min-height: 0;
   max-width: 100%;
   max-height: calc(100% - 22px);
+  aspect-ratio: 1;
+  container-type: size;
+  container-name: trick-felt;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 40% 30%, rgba(90, 180, 120, 0.12), transparent 45%),
-    radial-gradient(circle at 50% 50%, #0f6a36 0%, #0a4e28 55%, #05351b 100%);
+    radial-gradient(circle at 40% 30%, rgba(180, 210, 180, 0.08), transparent 46%),
+    radial-gradient(circle at 50% 50%, #1a5c3c 0%, #0e3a26 58%, #071c12 100%);
   box-shadow:
     inset 0 0 0 2px rgba(212, 175, 55, 0.5),
     inset 0 0 30px rgba(0, 0, 0, 0.3),
@@ -81,15 +84,15 @@
 
 /* Fixed face size. must match flight destination (no clamp/vw) */
 .trick__play .card--trick {
-  --card-w: var(--tcw);
-  --card-h: var(--tch);
-  --rank-size: calc(var(--felt) * 0.08);
-  --suit-size: calc(var(--felt) * 0.067);
-  --pip-size: calc(var(--felt) * 0.167);
-  --radius: 10px;
-  --corner-pad: 5px;
-  width: var(--tcw) !important;
-  height: var(--tch) !important;
+  --card-w: 30cqi;
+  --card-h: 42cqi;
+  --rank-size: 8cqi;
+  --suit-size: 6.6cqi;
+  --pip-size: 15cqi;
+  --radius: 8cqi;
+  --corner-pad: 1.6cqi;
+  width: 30cqi !important;
+  height: 42cqi !important;
 }
 
 .trick__play {
@@ -99,7 +102,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  width: 30cqi;
+  max-width: 30cqi;
+  gap: 2px;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.4));
   z-index: 1;
   /* CRITICAL: no transform transition on land. only during collect */
@@ -164,16 +169,21 @@
 .trick__name {
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
   background: rgba(0, 0, 0, 0.35);
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: 999px;
   white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+  width: max-content;
+  align-self: center;
   /* Fixed height so layout never shifts */
-  height: 18px;
+  height: 16px;
   line-height: 14px;
   box-sizing: border-box;
   flex-shrink: 0;
@@ -190,22 +200,22 @@
  */
 .trick__play--north,
 .trick__anchor.trick__play--north {
-  transform: translate(-50%, calc(-50% - var(--toff-n)));
+  transform: translate(-50%, calc(-50% - 14cqi));
 }
 
 .trick__play--south,
 .trick__anchor.trick__play--south {
-  transform: translate(-50%, calc(-50% + var(--toff-s)));
+  transform: translate(-50%, calc(-50% + 12cqi));
 }
 
 .trick__play--west,
 .trick__anchor.trick__play--west {
-  transform: translate(calc(-50% - var(--toff-we)), -50%);
+  transform: translate(calc(-50% - 16cqi), -50%);
 }
 
 .trick__play--east,
 .trick__anchor.trick__play--east {
-  transform: translate(calc(-50% + var(--toff-we)), -50%);
+  transform: translate(calc(-50% + 16cqi), -50%);
 }
 
 /* Collect: only time transform is animated */

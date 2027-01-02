@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest'
+import { utcDateKey } from './dailyDeal'
 import {
   dailyButtonSubtitle,
   dailyResultText,
   emptyDailyStreaks,
+  goalStreak,
   loadDailyStreaks,
   noteDailyPlay,
+  playStreak,
+  rememberDailyComplete,
   rememberDailyPlay,
+  visibleStreak,
 } from './dailyResult'
+
+function shiftDate(dateKey: string, days: number): string {
+  const [y, m, d] = dateKey.split('-').map(Number)
+  const next = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1))
+  next.setUTCDate(next.getUTCDate() + days)
+  const yy = next.getUTCFullYear()
+  const mm = String(next.getUTCMonth() + 1).padStart(2, '0')
+  const dd = String(next.getUTCDate()).padStart(2, '0')
+  return `${yy}-${mm}-${dd}`
+}
 
 describe('daily result streak', () => {
   it('starts at one and stays there on the same day', () => {
@@ -70,5 +85,66 @@ describe('daily result card', () => {
     expect(rememberDailyPlay('hearts', '2026-10-12')).toBe(2)
     localStorage.setItem('cardparlour.dailyStreak.v1', '{')
     expect(loadDailyStreaks().euchre).toBeNull()
+  })
+})
+
+describe('visible daily streaks', () => {
+  it('shows a streak completed today', () => {
+    localStorage.clear()
+    const today = utcDateKey()
+    expect(rememberDailyComplete('hearts', today)).toBe(1)
+    expect(goalStreak('hearts', today)).toBe(1)
+    expect(playStreak('hearts', today)).toBe(0)
+    expect(loadDailyStreaks().goals.hearts).toEqual({ last: today, count: 1 })
+  })
+
+  it('shows a streak completed yesterday', () => {
+    localStorage.clear()
+    const today = utcDateKey()
+    const yesterday = shiftDate(today, -1)
+    rememberDailyPlay('spades', yesterday)
+    expect(playStreak('spades', today)).toBe(1)
+    expect(visibleStreak(loadDailyStreaks().spades, today)).toBe(1)
+    expect(goalStreak('spades', today)).toBe(0)
+  })
+
+  it('shows 0 after a missed day and keeps the stored count', () => {
+    localStorage.clear()
+    const today = utcDateKey()
+    const missed = shiftDate(today, -2)
+    rememberDailyComplete('euchre', missed)
+    expect(loadDailyStreaks().goals.euchre).toEqual({ last: missed, count: 1 })
+    expect(goalStreak('euchre', today)).toBe(0)
+    const raw = JSON.parse(localStorage.getItem('cardparlour.dailyStreak.v1') ?? '{}') as {
+      goals: { euchre: { last: string; count: number } }
+    }
+    expect(raw.goals.euchre).toEqual({ last: missed, count: 1 })
+  })
+
+  it('grows when today follows yesterday', () => {
+    localStorage.clear()
+    const today = utcDateKey()
+    const yesterday = shiftDate(today, -1)
+    expect(rememberDailyPlay('hearts', yesterday)).toBe(1)
+    expect(rememberDailyPlay('hearts', today)).toBe(2)
+    expect(playStreak('hearts', today)).toBe(2)
+    expect(rememberDailyComplete('hearts', yesterday)).toBe(1)
+    expect(rememberDailyComplete('hearts', today)).toBe(2)
+    expect(goalStreak('hearts', today)).toBe(2)
+  })
+
+  it('keeps the visible streak after the saved row is reloaded', () => {
+    localStorage.clear()
+    const yesterday = shiftDate(utcDateKey(), -1)
+    rememberDailyComplete('spades', yesterday)
+    rememberDailyPlay('spades', yesterday)
+    const raw = localStorage.getItem('cardparlour.dailyStreak.v1')
+    expect(raw).toBeTruthy()
+    localStorage.clear()
+    localStorage.setItem('cardparlour.dailyStreak.v1', raw ?? '')
+    expect(loadDailyStreaks().goals.spades).toEqual({ last: yesterday, count: 1 })
+    expect(loadDailyStreaks().spades).toEqual({ last: yesterday, count: 1 })
+    expect(goalStreak('spades')).toBe(1)
+    expect(playStreak('spades')).toBe(1)
   })
 })

@@ -191,7 +191,7 @@
   bottom: auto;
   transform: none;
   z-index: 6;
-  width: min(420px, calc(100% - 12px));
+  width: min(440px, calc(100% - 24px));
   max-width: 100%;
   display: flex;
   flex-direction: column;
@@ -202,7 +202,7 @@
   flex: 0 1 auto;
   min-height: 0;
   margin: 0 auto;
-  padding: 2px 0 4px;
+  padding: 2px 0 16px;
   box-sizing: border-box;
   overflow-x: hidden;
   align-self: center;

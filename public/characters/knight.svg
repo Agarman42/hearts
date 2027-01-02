@@ -9,15 +9,26 @@
     </linearGradient>
   </defs>
   <g clip-path="url(#c)">
-    <rect width="128" height="128" fill="#334155"/>
-    <circle cx="40" cy="28" r="36" fill="#cbd5e1"/>
-    <ellipse cx="64" cy="118" rx="46" ry="28" fill="#334155"/>
+    <rect width="128" height="128" fill="#475569"/><circle cx="38" cy="26" r="42" fill="#e2e8f0"/>
     
-    <circle cx="64" cy="58" r="24" fill="#a56b45"/>
-    <circle cx="55" cy="57" r="2.3" fill="#1c140c"/>
-    <circle cx="73" cy="57" r="2.3" fill="#1c140c"/>
-    <circle cx="55.8" cy="56.2" r="0.7" fill="#fff"/>
-    <circle cx="73.8" cy="56.2" r="0.7" fill="#fff"/>
-    <path d="M56 68 Q64 75 72 68" fill="none" stroke="#c47a6a" stroke-width="1.8" stroke-linecap="round"/><path d="M40 52 C40 30 88 30 88 52 H40 Z" fill="#64748b"/><rect x="46" y="52" width="36" height="8" rx="2" fill="#94a3b8"/></g>
+    <ellipse cx="64" cy="124" rx="52" ry="32" fill="#334155"/>
+    <path d="M46 96 Q64 108 82 96 L86 118 H42 Z" fill="#c68642"/>
+    <ellipse cx="36" cy="66" rx="7" ry="9" fill="#c68642"/>
+    <ellipse cx="92" cy="66" rx="7" ry="9" fill="#c68642"/>
+    <ellipse cx="64" cy="64" rx="30" ry="34" fill="#c68642"/>
+    <ellipse cx="51" cy="60" rx="8.2" ry="9.2" fill="#fff"/>
+        <circle cx="52.8" cy="60.6" r="4" fill="#3a2418"/>
+        <circle cx="52.8" cy="60.8" r="2.1" fill="#140e0a"/>
+        <circle cx="51.3" cy="58.2" r="1.35" fill="#fff"/><ellipse cx="77" cy="60" rx="8.2" ry="9.2" fill="#fff"/>
+        <circle cx="78.8" cy="60.6" r="4" fill="#3a2418"/>
+        <circle cx="78.8" cy="60.8" r="2.1" fill="#140e0a"/>
+        <circle cx="77.3" cy="58.2" r="1.35" fill="#fff"/>
+    <path d="M46 46 Q54 49 62 47 M66 47 Q74 49 82 46" fill="none" stroke="#2a160e" stroke-width="2.3" stroke-linecap="round"/>
+    <ellipse cx="64" cy="70" rx="2.2" ry="3" fill="#000" fill-opacity="0.18"/>
+    <path d="M52 80 Q64 90 76 80" fill="none" stroke="#7a3040" stroke-width="2.5" stroke-linecap="round"/>
+    
+    <path d="M34 50 C34 22 94 22 94 50 C78 38 50 38 34 50 Z" fill="#e2e8f0"/>
+      <path d="M38 46 H90" stroke="#f0d78c" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 86 H88 L82 102 H46 Z" fill="#cbd5e1"/><path d="M58 90 H70 L64 100 Z" fill="#f0d78c"/></g>
   <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

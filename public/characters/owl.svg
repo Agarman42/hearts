@@ -8,17 +8,17 @@
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
-  <g clip-path="url(#c)">
-    <rect width="128" height="128" fill="#5b21b6"/>
-    <circle cx="36" cy="24" r="40" fill="#ddd6fe"/>
-    
-    <ellipse cx="64" cy="76" rx="34" ry="30" fill="#7c3aed"/>
-    <path d="M36 64 L44 36 L58 60 Z" fill="#6d28d9"/>
-    <path d="M92 64 L84 36 L70 60 Z" fill="#6d28d9"/>
-    <circle cx="52" cy="72" r="12" fill="#f5f3ff"/>
-    <circle cx="76" cy="72" r="12" fill="#f5f3ff"/>
-    <circle cx="52" cy="73" r="5" fill="#1e1b4b"/>
-    <circle cx="76" cy="73" r="5" fill="#1e1b4b"/>
-    <path d="M64 80 L58 90 H70 Z" fill="#f0d78c"/></g>
+  <g clip-path="url(#c)"><rect width="128" height="128" fill="#5b21b6"/><circle cx="38" cy="26" r="42" fill="#ddd6fe"/>
+    <ellipse cx="64" cy="118" rx="40" ry="26" fill="#4c1d95"/>
+    <path d="M30 66 L42 28 L58 60 Z" fill="#6d28d9"/>
+    <path d="M98 66 L86 28 L70 60 Z" fill="#6d28d9"/>
+    <ellipse cx="64" cy="74" rx="34" ry="32" fill="#7c3aed"/>
+    <circle cx="50" cy="70" r="14" fill="#f5f3ff"/>
+    <circle cx="78" cy="70" r="14" fill="#f5f3ff"/>
+    <circle cx="50" cy="72" r="6" fill="#1e1b4b"/>
+    <circle cx="78" cy="72" r="6" fill="#1e1b4b"/>
+    <circle cx="48" cy="70" r="2" fill="#fff"/>
+    <circle cx="76" cy="70" r="2" fill="#fff"/>
+    <path d="M64 82 L58 92 H70 Z" fill="#f0d78c"/></g>
   <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

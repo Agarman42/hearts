@@ -8,18 +8,22 @@
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
-  <g clip-path="url(#c)">
-    <rect width="128" height="128" fill="#9a3412"/>
-    <circle cx="36" cy="24" r="40" fill="#fdba74"/>
-    
-    <ellipse cx="64" cy="78" rx="32" ry="28" fill="#f59e0b"/>
-    <path d="M36 66 L42 32 L58 60 Z" fill="#f59e0b"/>
-    <path d="M92 66 L86 32 L70 60 Z" fill="#f59e0b"/>
-    <path d="M40 62 L44 42 L54 60 Z" fill="#fecdd3"/>
-    <path d="M88 62 L84 42 L74 60 Z" fill="#fecdd3"/>
-    <circle cx="54" cy="74" r="3" fill="#1c140c"/>
-    <circle cx="74" cy="74" r="3" fill="#1c140c"/>
-    <path d="M64 82 L60 88 H68 Z" fill="#9a3412"/>
-    <path d="M56 92 Q64 98 72 92" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/></g>
+  <g clip-path="url(#c)"><rect width="128" height="128" fill="#9a3412"/><circle cx="38" cy="26" r="42" fill="#fdba74"/>
+    <ellipse cx="64" cy="120" rx="44" ry="26" fill="#b45309"/>
+    <path d="M34 64 L40 24 L58 58 Z" fill="#f59e0b"/>
+    <path d="M94 64 L88 24 L70 58 Z" fill="#f59e0b"/>
+    <path d="M38 58 L44 34 L54 56 Z" fill="#fecdd3"/>
+    <path d="M90 58 L84 34 L74 56 Z" fill="#fecdd3"/>
+    <ellipse cx="64" cy="74" rx="32" ry="30" fill="#f59e0b"/>
+    <ellipse cx="52" cy="68" rx="8.2" ry="9.2" fill="#fff"/>
+        <circle cx="52" cy="68.6" r="4" fill="#14532d"/>
+        <circle cx="52" cy="68.8" r="2.1" fill="#140e0a"/>
+        <circle cx="50.5" cy="66.2" r="1.35" fill="#fff"/><ellipse cx="76" cy="68" rx="8.2" ry="9.2" fill="#fff"/>
+        <circle cx="76" cy="68.6" r="4" fill="#14532d"/>
+        <circle cx="76" cy="68.8" r="2.1" fill="#140e0a"/>
+        <circle cx="74.5" cy="66.2" r="1.35" fill="#fff"/>
+    <path d="M64 80 L60 86 H68 Z" fill="#9a3412"/>
+    <path d="M56 90 Q64 96 72 90" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M28 78 H48 M80 78 H100" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/></g>
   <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

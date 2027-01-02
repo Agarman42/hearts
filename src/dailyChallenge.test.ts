@@ -55,13 +55,13 @@ describe('daily challenge', () => {
     const first = dailyGoalFor('spades', firstDay)
     expect(considerDailyGoal('spades', firstDay, { kind: first.kind, margin: 99 })).toBe(true)
     expect(utcGoalDone('spades', firstDay)).toBe(true)
-    expect(goalStreak('spades')).toBe(1)
+    expect(goalStreak('spades', firstDay)).toBe(1)
     expect(loadDailyStreaks().spades).toBeNull()
 
     const nextDay = '2026-10-12'
     const next = dailyGoalFor('spades', nextDay)
     expect(considerDailyGoal('spades', nextDay, { kind: next.kind, margin: 99 })).toBe(true)
-    expect(goalStreak('spades')).toBe(2)
+    expect(goalStreak('spades', nextDay)).toBe(2)
     expect(dailyGoalLine('spades', nextDay)).toContain('Done.')
     expect(dailyGoalLine('spades', nextDay)).toContain('Goal streak 2.')
     expect(dailyGoalLine('hearts', nextDay)).not.toContain('Done.')

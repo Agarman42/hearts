@@ -104,7 +104,7 @@ export function useSpadesGame({ shell, prefs, setPrefs, paused = false }: Option
   const completedTrickLen = state.completedTricks?.length ?? 0
   const southHandLen = state.players[0].hand.length
   const statsPhase = useRef(state.phase)
-  /** True while bid recap is on screen — AI must not lead. */
+  /** True while bid recap is on screen. AI must not lead. */
   const bidRecapBlocking = useRef(false)
   const bidRecapReleaseTimer = useRef<number | null>(null)
   const [bidRecapEpoch, setBidRecapEpoch] = useState(0)
@@ -158,7 +158,7 @@ export function useSpadesGame({ shell, prefs, setPrefs, paused = false }: Option
       const seat = state.whoseTurn
       const player = state.players[seat]
       if (!player.isHuman) {
-        // Wait for bid recap — do not schedule AI (Infinity setTimeout is broken in browsers).
+        // Wait for bid recap. do not schedule AI (Infinity setTimeout is broken in browsers).
         if (state.phase === 'playing' && bidRecapBlocking.current) {
           return
         }

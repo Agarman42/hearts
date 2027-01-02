@@ -8,16 +8,24 @@
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
-  <g clip-path="url(#c)">
-    <rect width="128" height="128" fill="#9a3412"/>
-    <circle cx="36" cy="24" r="40" fill="#fdba74"/>
-    
-    <ellipse cx="64" cy="78" rx="36" ry="30" fill="#ea7a2a"/>
-    <path d="M32 70 L40 28 L58 62 Z" fill="#ea7a2a"/>
-    <path d="M96 70 L88 28 L70 62 Z" fill="#ea7a2a"/>
+  <g clip-path="url(#c)"><rect width="128" height="128" fill="#9a3412"/><circle cx="38" cy="26" r="42" fill="#fdba74"/>
+    <ellipse cx="64" cy="118" rx="46" ry="28" fill="#c2410c"/>
+    <path d="M28 72 L40 22 L58 64 Z" fill="#ea7a2a"/>
+    <path d="M100 72 L88 22 L70 64 Z" fill="#ea7a2a"/>
+    <path d="M34 66 L42 34 L54 62 Z" fill="#fecdd3"/>
+    <path d="M94 66 L86 34 L74 62 Z" fill="#fecdd3"/>
+    <ellipse cx="64" cy="72" rx="32" ry="30" fill="#ea7a2a"/>
     <ellipse cx="64" cy="86" rx="16" ry="12" fill="#fff7ed"/>
-    <circle cx="52" cy="74" r="3" fill="#1c140c"/>
-    <circle cx="76" cy="74" r="3" fill="#1c140c"/>
-    <path d="M58 90 Q64 96 70 90" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/></g>
+    <ellipse cx="52" cy="68" rx="8.2" ry="9.2" fill="#fff"/>
+        <circle cx="52" cy="68.6" r="4" fill="#7c2d12"/>
+        <circle cx="52" cy="68.8" r="2.1" fill="#140e0a"/>
+        <circle cx="50.5" cy="66.2" r="1.35" fill="#fff"/><ellipse cx="76" cy="68" rx="8.2" ry="9.2" fill="#fff"/>
+        <circle cx="76" cy="68.6" r="4" fill="#7c2d12"/>
+        <circle cx="76" cy="68.8" r="2.1" fill="#140e0a"/>
+        <circle cx="74.5" cy="66.2" r="1.35" fill="#fff"/>
+    <ellipse cx="64" cy="82" rx="3" ry="2.2" fill="#9a3412"/>
+    <path d="M52 90 Q64 100 76 90" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="44" cy="74" rx="7" ry="3.4" fill="#e11d48" fill-opacity="0.28"/>
+    <ellipse cx="84" cy="74" rx="7" ry="3.4" fill="#e11d48" fill-opacity="0.28"/></g>
   <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

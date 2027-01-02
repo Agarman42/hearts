@@ -9,14 +9,26 @@
     </linearGradient>
   </defs>
   <g clip-path="url(#c)">
-    <rect width="128" height="128" fill="#475569"/>
-    <circle cx="36" cy="24" r="40" fill="#e2e8f0"/>
+    <rect width="128" height="128" fill="#475569"/><circle cx="38" cy="26" r="42" fill="#e2e8f0"/>
     
-    <ellipse cx="64" cy="58" rx="28" ry="26" fill="#f8fafc"/>
-    <path d="M44 70 H84 V92 C84 100 44 100 44 92 Z" fill="#f8fafc"/>
-    <ellipse cx="54" cy="58" rx="7" ry="8" fill="#1e293b"/>
-    <ellipse cx="74" cy="58" rx="7" ry="8" fill="#1e293b"/>
-    <path d="M64 68 L60 76 H68 Z" fill="#1e293b"/>
-    <path d="M50 86 H78 M56 86 V94 M64 86 V94 M72 86 V94" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/></g>
+    <ellipse cx="64" cy="124" rx="52" ry="32" fill="#334155"/>
+    <path d="M46 96 Q64 108 82 96 L86 118 H42 Z" fill="#f8fafc"/>
+    <ellipse cx="36" cy="66" rx="7" ry="9" fill="#f8fafc"/>
+    <ellipse cx="92" cy="66" rx="7" ry="9" fill="#f8fafc"/>
+    <ellipse cx="64" cy="64" rx="30" ry="34" fill="#f8fafc"/>
+    <ellipse cx="51" cy="60" rx="8.61" ry="9.66" fill="#fff"/>
+        <circle cx="51" cy="60.63" r="4.2" fill="#0f172a"/>
+        <circle cx="51" cy="60.84" r="2.205" fill="#140e0a"/>
+        <circle cx="49.425" cy="58.11" r="1.4175000000000002" fill="#fff"/><ellipse cx="77" cy="60" rx="8.61" ry="9.66" fill="#fff"/>
+        <circle cx="77" cy="60.63" r="4.2" fill="#0f172a"/>
+        <circle cx="77" cy="60.84" r="2.205" fill="#140e0a"/>
+        <circle cx="75.425" cy="58.11" r="1.4175000000000002" fill="#fff"/>
+    <path d="M46 48 Q54 42 62 46 M66 45 Q74 41 82 45" fill="none" stroke="#2a160e" stroke-width="2.3" stroke-linecap="round"/>
+    <ellipse cx="64" cy="70" rx="2.2" ry="3" fill="#000" fill-opacity="0.18"/>
+    <path d="M50 80 Q64 94 78 80" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+      <path d="M54 82 Q64 88 74 82" fill="#1e293b"/>
+    
+    <path d="M34 50 C38 26 90 26 94 50 C78 40 50 40 34 50 Z" fill="#1e293b"/>
+    <circle cx="28" cy="40" r="5" fill="#fb7185"/><circle cx="100" cy="36" r="4" fill="#f0d78c"/></g>
   <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

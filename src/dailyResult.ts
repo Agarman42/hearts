@@ -1,4 +1,5 @@
 import type { GameId } from './games/registry'
+import { utcDateKey } from './dailyDeal'
 import { canonicalUrl, site } from './site'
 
 export interface DailyStreak {
@@ -144,8 +145,19 @@ export function utcGoalDone(gameId: GameId, dateKey: string): boolean {
   return loadDailyStreaks().goals[gameId]?.last === dateKey
 }
 
-export function goalStreak(gameId: GameId): number {
-  return loadDailyStreaks().goals[gameId]?.count ?? 0
+/** Stored counts stay put. A streak shows only for today or yesterday, UTC. */
+export function visibleStreak(row: DailyStreak | null | undefined, today: string): number {
+  if (!row || row.count <= 0) return 0
+  if (row.last === today || row.last === shiftDateKey(today, -1)) return row.count
+  return 0
+}
+
+export function goalStreak(gameId: GameId, today = utcDateKey()): number {
+  return visibleStreak(loadDailyStreaks().goals[gameId], today)
+}
+
+export function playStreak(gameId: GameId, today = utcDateKey()): number {
+  return visibleStreak(loadDailyStreaks()[gameId], today)
 }
 
 const GAME_TITLE: Record<GameId, string> = {
@@ -160,6 +172,6 @@ export function dailyShareText(gameId: GameId, dateKey: string, yourScore: numbe
     game: GAME_TITLE[gameId],
     dateKey,
     yourScore,
-    streak: loadDailyStreaks()[gameId]?.count ?? 0,
+    streak: playStreak(gameId, dateKey),
   })
 }

@@ -77,11 +77,11 @@ function achievementCount(gameId: GameId): { unlocked: number; total: number } {
 export interface CareerExportGame {
   stats: CareerStats
   achievements: { unlocked: number; total: number }
-  /** Full unlock map — present in exports from v0.3.5+. */
+  /** Full unlock map. present in exports from v0.3.5+. */
   achievementUnlocks?: UnlockedAchievements
   goalsDone: number
   goalsTotal: number
-  /** Full goals state — present in exports from v0.3.7+. */
+  /** Full goals state. present in exports from v0.3.7+. */
   goalsState?: GoalsState
 }
 
@@ -89,10 +89,10 @@ export interface CareerExport {
   exportedAt: string
   appVersion: string
   goalsCompleted: number
-  /** All-time goals claimed — present in exports from v0.3.8+. */
+  /** All-time goals claimed. present in exports from v0.3.8+. */
   lifetimeGoalsCompleted?: number
   trophies: { unlocked: number; total: number }
-  /** Full trophy unlock map — present in exports from v0.3.5+. */
+  /** Full trophy unlock map. present in exports from v0.3.5+. */
   trophyUnlocks?: UnlockedAchievements
   games: Record<GameId, CareerExportGame>
   /** Once-only friends-match keys. Present from v0.3.117+. */
@@ -521,7 +521,7 @@ export function mergeCareerStats(local: CareerStats, incoming: CareerStats): Car
   })
 }
 
-/** Apply an exported snapshot — replace or merge with local career data. */
+/** Apply an exported snapshot. replace or merge with local career data. */
 export function applyCareerImport(data: CareerExport, mode: CareerImportMode = 'replace'): void {
   for (const id of GAMES) {
     const g = data.games[id]

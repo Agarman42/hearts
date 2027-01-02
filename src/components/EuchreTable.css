@@ -275,7 +275,7 @@
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
-  width: min(100%, 440px);
+  width: min(440px, calc(100% - 24px));
   max-width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
@@ -685,9 +685,37 @@
 }
 
 .table-screen--euchre-bid .table-grid__west,
-.table-screen--euchre-bid .table-grid__east {
+.table-screen--euchre-bid .table-grid__east,
+.table-screen--euchre-loner .table-grid__west,
+.table-screen--euchre-loner .table-grid__east,
+.table-screen--euchre-discard .table-grid__west,
+.table-screen--euchre-discard .table-grid__east {
   align-self: start;
   padding-top: 0.2rem;
+  max-width: 118px;
+  overflow: visible;
+}
+
+.table-screen--euchre-bid .seat--west,
+.table-screen--euchre-bid .seat--east,
+.table-screen--euchre-loner .seat--west,
+.table-screen--euchre-loner .seat--east,
+.table-screen--euchre-discard .seat--west,
+.table-screen--euchre-discard .seat--east {
+  width: auto;
+  max-width: 118px;
+  min-width: 0;
+}
+
+.table-screen--euchre-bid .seat__name,
+.table-screen--euchre-loner .seat__name,
+.table-screen--euchre-discard .seat__name {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.15;
 }
 
 .table-screen--euchre-bid .euchre-trump {
@@ -724,6 +752,25 @@
   .table-screen--euchre-bid .euchre-trump {
     padding-top: 2px;
     padding-bottom: 2px;
+  }
+}
+
+/* Wide tables: the pick-up sheet and the player bar share one width. */
+@container parlour (min-width: 800px) {
+  .table-screen--euchre-bid .euchre-table-stage,
+  .table-screen--euchre-loner .euchre-table-stage,
+  .table-screen--euchre-discard .euchre-table-stage,
+  .table-screen--euchre-bid .spades-hud--euchre.spades-hud--seatlike,
+  .table-screen--euchre-loner .spades-hud--euchre.spades-hud--seatlike,
+  .table-screen--euchre-discard .spades-hud--euchre.spades-hud--seatlike {
+    width: 440px;
+    max-width: calc(100% - 24px);
+  }
+
+  .table-screen--euchre-bid .euchre-table-stage,
+  .table-screen--euchre-loner .euchre-table-stage,
+  .table-screen--euchre-discard .euchre-table-stage {
+    padding-bottom: 16px;
   }
 }
 

@@ -127,41 +127,45 @@ function wood() {
 </svg>`
 }
 
-function damask() {
+/** Fine cloth. Short irregular threads, no grid and no large motif. */
+function feltCloth(stroke) {
+  const marks = []
+  for (let i = 0; i < 84; i++) {
+    const n = (Math.imul(i + 1, 1103515245) + 12345) >>> 0
+    const x = n % 128
+    const y = (n >>> 8) % 128
+    const len = 3 + (n % 4)
+    const bend = ((n >>> 16) % 5) - 2
+    const angle = (n >>> 4) % 180
+    marks.push(
+      `<path d="M${x} ${y} q ${len / 2} ${bend} ${len} 0" fill="none" stroke="${stroke}" stroke-opacity="0.14" stroke-width="0.65" stroke-linecap="round" transform="rotate(${angle} ${x} ${y})"/>`,
+    )
+    if (i % 6 === 0) {
+      marks.push(
+        `<circle cx="${(x + 17) % 128}" cy="${(y + 11) % 128}" r="0.4" fill="${stroke}" fill-opacity="0.1"/>`,
+      )
+    }
+  }
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <rect width="120" height="120" fill="#102448"/>
-  <g fill="#c5d4ea" fill-opacity="0.28">
-    <path d="M60 8 C72 28 72 40 60 52 C48 40 48 28 60 8 Z"/>
-    <path d="M60 112 C72 92 72 80 60 68 C48 80 48 92 60 112 Z"/>
-    <path d="M8 60 C28 48 40 48 52 60 C40 72 28 72 8 60 Z"/>
-    <path d="M112 60 C92 48 80 48 68 60 C80 72 92 72 112 60 Z"/>
-    <circle cx="60" cy="60" r="6"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  ${marks.join('\n  ')}
 </svg>`
+}
+
+function damask() {
+  return feltCloth('#d5e4f6')
 }
 
 function baize() {
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <path d="M0 6 H24 M0 18 H24 M6 0 V24 M18 0 V24" stroke="#042616" stroke-opacity="0.55" stroke-width="0.7"/>
-  <circle cx="6" cy="6" r="0.7" fill="#e7ffe8" fill-opacity="0.4"/>
-  <circle cx="18" cy="18" r="0.7" fill="#e7ffe8" fill-opacity="0.4"/>
-</svg>`
+  return feltCloth('#02150c')
 }
 
 function linen() {
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-  <path d="M0 0 L20 20 M20 0 L0 20 M0 10 H20 M10 0 V20" stroke="#fff6e4" stroke-opacity="0.5" stroke-width="0.6"/>
-</svg>`
+  return feltCloth('#6a4b30')
 }
 
 function weave() {
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <path d="M0 4 H16 M0 12 H16 M4 0 V16 M12 0 V16" stroke="#fff6e8" stroke-opacity="0.34" stroke-width="0.8"/>
-</svg>`
+  return feltCloth('#f3efe6')
 }
 
 write('public/textures/wood.svg', wood())
@@ -186,202 +190,249 @@ function portrait(inner) {
 </svg>`
 }
 
-function face({ bg1, bg2, skin, cloth, hair }) {
-  return `
-    <rect width="128" height="128" fill="${bg2}"/>
-    <circle cx="40" cy="28" r="36" fill="${bg1}"/>
-    <ellipse cx="64" cy="118" rx="46" ry="28" fill="${cloth}"/>
-    ${hair}
-    <circle cx="64" cy="58" r="24" fill="${skin}"/>
-    <circle cx="55" cy="57" r="2.3" fill="#1c140c"/>
-    <circle cx="73" cy="57" r="2.3" fill="#1c140c"/>
-    <circle cx="55.8" cy="56.2" r="0.7" fill="#fff"/>
-    <circle cx="73.8" cy="56.2" r="0.7" fill="#fff"/>
-    <path d="M56 68 Q64 75 72 68" fill="none" stroke="#c47a6a" stroke-width="1.8" stroke-linecap="round"/>`
+function backdrop(bg, glow) {
+  return `<rect width="128" height="128" fill="${bg}"/><circle cx="38" cy="26" r="42" fill="${glow}"/>`
 }
 
-const hair = {
-  crop: (c) => `<path d="M40 52 C42 30 86 30 88 52 C78 42 50 42 40 52 Z" fill="${c}"/>`,
-  long: (c) => `<path d="M38 56 C36 28 92 28 90 56 L96 102 C78 90 50 90 32 102 Z" fill="${c}"/>`,
-  afro: (c) => `<circle cx="64" cy="52" r="34" fill="${c}"/>`,
-  braids: (c) => `<circle cx="64" cy="50" r="28" fill="${c}"/>
-    <rect x="36" y="62" width="8" height="36" rx="4" fill="${c}"/>
-    <rect x="84" y="62" width="8" height="36" rx="4" fill="${c}"/>`,
-  bandana: (c) => `<path d="M38 50 C42 30 86 30 90 50 L84 54 C74 40 54 40 44 54 Z" fill="${c}"/>`,
-  wizard: (c) => `<path d="M64 16 L86 52 H42 Z" fill="${c}"/>`,
-  helmet: (c) => `<path d="M40 52 C40 30 88 30 88 52 H40 Z" fill="${c}"/>`,
-  bells: (c) => `<path d="M36 50 C42 30 86 30 92 50 L82 46 C74 36 54 36 46 46 Z" fill="${c}"/>
-    <circle cx="34" cy="54" r="5" fill="#f0d78c"/>
-    <circle cx="94" cy="54" r="5" fill="#fb7185"/>`,
+function shoulders(cloth, skin) {
+  return `<ellipse cx="64" cy="124" rx="52" ry="32" fill="${cloth}"/>
+    <path d="M46 96 Q64 108 82 96 L86 118 H42 Z" fill="${skin}"/>`
+}
+
+function humanHead(skin) {
+  return `<ellipse cx="36" cy="66" rx="7" ry="9" fill="${skin}"/>
+    <ellipse cx="92" cy="66" rx="7" ry="9" fill="${skin}"/>
+    <ellipse cx="64" cy="64" rx="30" ry="34" fill="${skin}"/>`
+}
+
+function eyes({ y = 60, gap = 13, iris = '#3a2418', look = 0, wink = false, scale = 1 }) {
+  const spots = [
+    [64 - gap, false],
+    [64 + gap, wink],
+  ]
+  return spots
+    .map(([x, closed]) => {
+      if (closed) {
+        return `<path d="M${x - 8 * scale} ${y} Q${x} ${y + 4 * scale} ${x + 8 * scale} ${y}" fill="none" stroke="#2a160e" stroke-width="2.4" stroke-linecap="round"/>`
+      }
+      const px = x + look * 1.8 * scale
+      return `<ellipse cx="${x}" cy="${y}" rx="${8.2 * scale}" ry="${9.2 * scale}" fill="#fff"/>
+        <circle cx="${px}" cy="${y + 0.6 * scale}" r="${4 * scale}" fill="${iris}"/>
+        <circle cx="${px}" cy="${y + 0.8 * scale}" r="${2.1 * scale}" fill="#140e0a"/>
+        <circle cx="${px - 1.5 * scale}" cy="${y - 1.8 * scale}" r="${1.35 * scale}" fill="#fff"/>`
+    })
+    .join('')
+}
+
+function brows(y, mood) {
+  const paths = {
+    calm: `M46 ${y} Q54 ${y - 3} 62 ${y} M66 ${y} Q74 ${y - 3} 82 ${y}`,
+    lift: `M46 ${y + 2} Q54 ${y - 4} 62 ${y} M66 ${y - 1} Q74 ${y - 5} 82 ${y - 1}`,
+    stern: `M46 ${y} Q54 ${y + 3} 62 ${y + 1} M66 ${y + 1} Q74 ${y + 3} 82 ${y}`,
+    soft: `M47 ${y + 1} Q55 ${y - 2} 61 ${y + 1} M67 ${y + 1} Q73 ${y - 2} 81 ${y + 1}`,
+  }
+  return `<path d="${paths[mood] || paths.calm}" fill="none" stroke="#2a160e" stroke-width="2.3" stroke-linecap="round"/>`
+}
+
+function mouth(y, kind, color) {
+  const ink = color || '#7a3040'
+  if (kind === 'grin') {
+    return `<path d="M50 ${y} Q64 ${y + 14} 78 ${y}" fill="#fff" stroke="${ink}" stroke-width="2"/>
+      <path d="M54 ${y + 2} Q64 ${y + 8} 74 ${y + 2}" fill="${ink}"/>`
+  }
+  if (kind === 'smirk') {
+    return `<path d="M54 ${y} Q66 ${y + 8} 80 ${y - 1}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`
+  }
+  if (kind === 'open') {
+    return `<ellipse cx="64" cy="${y + 4}" rx="8" ry="7" fill="${ink}"/>
+      <ellipse cx="64" cy="${y + 2}" rx="5" ry="2.4" fill="#fff"/>`
+  }
+  if (kind === 'cat') {
+    return `<path d="M56 ${y} Q64 ${y + 6} 72 ${y}" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`
+  }
+  return `<path d="M52 ${y} Q64 ${y + 10} 76 ${y}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>`
+}
+
+function blush() {
+  return `<ellipse cx="44" cy="74" rx="7" ry="3.4" fill="#e11d48" fill-opacity="0.28"/>
+    <ellipse cx="84" cy="74" rx="7" ry="3.4" fill="#e11d48" fill-opacity="0.28"/>`
+}
+
+function hairBack(style, color) {
+  if (style === 'long') {
+    return `<path d="M30 70 C28 28 100 28 98 70 L104 120 H24 Z" fill="${color}"/>`
+  }
+  if (style === 'afro') return `<circle cx="64" cy="58" r="40" fill="${color}"/>`
+  if (style === 'braids') {
+    return `<circle cx="64" cy="52" r="32" fill="${color}"/>
+      <rect x="30" y="70" width="10" height="48" rx="5" fill="${color}"/>
+      <rect x="88" y="70" width="10" height="48" rx="5" fill="${color}"/>`
+  }
+  return ''
+}
+
+function hairFront(style, color) {
+  if (style === 'crop') return `<path d="M34 50 C38 26 90 26 94 50 C78 40 50 40 34 50 Z" fill="${color}"/>`
+  if (style === 'bangs') return `<path d="M32 52 C36 24 92 24 96 50 C76 42 50 40 32 52 Z" fill="${color}"/>`
+  if (style === 'bandana') return `<path d="M32 50 C38 28 90 28 96 50 L88 54 C74 40 54 40 40 54 Z" fill="${color}"/>`
+  if (style === 'wizard') return `<path d="M64 6 L94 46 H34 Z" fill="${color}"/>`
+  if (style === 'helmet') {
+    return `<path d="M34 50 C34 22 94 22 94 50 C78 38 50 38 34 50 Z" fill="${color}"/>
+      <path d="M38 46 H90" stroke="#f0d78c" stroke-width="3" stroke-linecap="round"/>`
+  }
+  if (style === 'bells') {
+    return `<path d="M30 50 C36 26 92 26 98 50 L84 44 C72 34 56 34 44 44 Z" fill="${color}"/>
+      <circle cx="28" cy="52" r="6" fill="#f0d78c"/>
+      <circle cx="100" cy="52" r="6" fill="#fb7185"/>`
+  }
+  if (style === 'flame') {
+    return `<path d="M64 6 C76 24 90 22 84 40 C96 30 100 46 86 48 C78 32 70 30 64 16 C58 30 50 32 42 48 C28 46 32 30 44 40 C38 22 52 24 64 6 Z" fill="${color}"/>`
+  }
+  if (style === 'moon') {
+    return `<path d="M88 14 A14 14 0 1 0 88 46 A9 9 0 1 1 88 14 Z" fill="${color}"/>`
+  }
+  return ''
+}
+
+function person(p) {
+  const behind = hairBack(p.hair, p.hc)
+  const front = hairFront(p.hair, p.hc)
+  return portrait(`
+    ${backdrop(p.bg, p.glow)}
+    ${behind}
+    ${shoulders(p.cloth, p.skin)}
+    ${humanHead(p.skin)}
+    ${eyes(p.eyes || {})}
+    ${brows(p.browY || 46, p.brows || 'calm')}
+    <ellipse cx="64" cy="70" rx="2.2" ry="3" fill="#000" fill-opacity="0.18"/>
+    ${mouth(p.mouthY || 80, p.mouth || 'smile', p.mouthColor)}
+    ${p.blush === false ? '' : blush()}
+    ${front}
+    ${p.extra || ''}`)
 }
 
 const PEOPLE = [
-  { id: 'ace', bg1: '#f6c56b', bg2: '#7a3e12', skin: '#6b3f2a', cloth: '#1e3a5f', style: 'crop', hc: '#1a120c', extra: '<path d="M64 86 L68 94 L64 102 L60 94 Z" fill="#f0d78c"/>' },
-  { id: 'queen', bg1: '#f4a0c0', bg2: '#7a1848', skin: '#e7c2a4', cloth: '#9d174d', style: 'long', hc: '#2a1814', extra: '<path d="M46 40 L54 28 L64 40 L74 28 L82 40 L78 46 H50 Z" fill="#f0d78c"/><circle cx="64" cy="30" r="3" fill="#fb7185"/>' },
-  { id: 'rose', bg1: '#fda4af', bg2: '#9f1239', skin: '#8d5524', cloth: '#9f1239', style: 'afro', hc: '#2a160e', extra: '<circle cx="86" cy="46" r="6" fill="#fb7185"/><circle cx="86" cy="46" r="2.4" fill="#9f1239"/>' },
-  { id: 'jester', bg1: '#d8b4fe', bg2: '#5b21b6', skin: '#f0c9a0', cloth: '#5b21b6', style: 'bells', hc: '#6d28d9', extra: '' },
-  { id: 'pirate', bg1: '#fcd34d', bg2: '#78350f', skin: '#c68642', cloth: '#1c1917', style: 'bandana', hc: '#b91c1c', extra: '<rect x="66" y="52" width="16" height="10" rx="2" fill="#1c1917"/>' },
-  { id: 'wizard', bg1: '#c4b5fd', bg2: '#4c1d95', skin: '#d4a574', cloth: '#4c1d95', style: 'wizard', hc: '#5b21b6', extra: '<path d="M50 70 C54 84 74 84 78 70" fill="#e2e8f0"/><circle cx="64" cy="36" r="4" fill="#f0d78c"/>' },
-  { id: 'knight', bg1: '#cbd5e1', bg2: '#334155', skin: '#a56b45', cloth: '#334155', style: 'helmet', hc: '#64748b', extra: '<rect x="46" y="52" width="36" height="8" rx="2" fill="#94a3b8"/>' },
-  { id: 'music', bg1: '#f5d0fe', bg2: '#86198f', skin: '#3f2a22', cloth: '#701a75', style: 'braids', hc: '#1a120c', extra: '<path d="M46 54 H82" stroke="#f0abfc" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="54" r="5" fill="#f0abfc"/><circle cx="82" cy="54" r="5" fill="#f0abfc"/>' },
+  { id: 'ace', bg: '#7a3e12', glow: '#f6c56b', skin: '#6b3f2a', cloth: '#1e3a5f', hair: 'crop', hc: '#1a120c', brows: 'lift', mouth: 'smirk', eyes: { iris: '#3a2418', look: 1 }, extra: '<path d="M58 96 L64 90 L70 96 L64 108 Z" fill="#f0d78c"/>' },
+  { id: 'queen', bg: '#7a1848', glow: '#f4a0c0', skin: '#e7c2a4', cloth: '#9d174d', hair: 'long', hc: '#2a1814', brows: 'soft', mouth: 'smile', eyes: { iris: '#5b3a29' }, extra: '<path d="M42 40 L52 26 L64 42 L76 26 L86 40 L80 48 H48 Z" fill="#f0d78c"/><circle cx="64" cy="28" r="3.5" fill="#fb7185"/>' },
+  { id: 'rose', bg: '#9f1239', glow: '#fda4af', skin: '#8d5524', cloth: '#9f1239', hair: 'afro', hc: '#2a160e', brows: 'soft', mouth: 'grin', eyes: { iris: '#3f2414', look: -1 }, extra: '<circle cx="96" cy="48" r="8" fill="#fb7185"/><circle cx="96" cy="48" r="3" fill="#9f1239"/>' },
+  { id: 'jester', bg: '#5b21b6', glow: '#d8b4fe', skin: '#f0c9a0', cloth: '#6d28d9', hair: 'bells', hc: '#7c3aed', brows: 'lift', mouth: 'grin', eyes: { iris: '#3a6ea5', wink: true }, extra: '' },
+  { id: 'pirate', bg: '#78350f', glow: '#fcd34d', skin: '#c68642', cloth: '#1c1917', hair: 'bandana', hc: '#b91c1c', brows: 'stern', mouth: 'smirk', eyes: { iris: '#3a2418' }, extra: '<ellipse cx="78" cy="60" rx="10" ry="8" fill="#1c1917"/><circle cx="34" cy="78" r="3" fill="#f0d78c"/>' },
+  { id: 'wizard', bg: '#4c1d95', glow: '#c4b5fd', skin: '#d4a574', cloth: '#4c1d95', hair: 'wizard', hc: '#5b21b6', brows: 'soft', mouth: 'smile', eyes: { iris: '#1d4ed8' }, extra: '<circle cx="50" cy="60" r="8" fill="none" stroke="#e2e8f0" stroke-width="2"/><circle cx="78" cy="60" r="8" fill="none" stroke="#e2e8f0" stroke-width="2"/><path d="M42 60 H86" stroke="#e2e8f0" stroke-width="2"/><path d="M48 84 Q64 96 80 84" fill="#f8fafc"/><circle cx="64" cy="22" r="5" fill="#f0d78c"/>' },
+  { id: 'knight', bg: '#475569', glow: '#e2e8f0', skin: '#c68642', cloth: '#334155', hair: 'helmet', hc: '#e2e8f0', brows: 'stern', mouth: 'smile', blush: false, eyes: { iris: '#3a2418', look: 1 }, extra: '<path d="M40 86 H88 L82 102 H46 Z" fill="#cbd5e1"/><path d="M58 90 H70 L64 100 Z" fill="#f0d78c"/>' },
+  { id: 'music', bg: '#86198f', glow: '#f5d0fe', skin: '#3f2a22', cloth: '#701a75', hair: 'braids', hc: '#1a120c', brows: 'soft', mouth: 'open', mouthColor: '#f0b0a0', eyes: { iris: '#3a2418' }, extra: '<path d="M40 52 H54" stroke="#f0abfc" stroke-width="4" stroke-linecap="round"/><circle cx="36" cy="52" r="6" fill="#f0abfc"/><path d="M74 50 H90" stroke="#f0abfc" stroke-width="4" stroke-linecap="round"/><circle cx="94" cy="50" r="6" fill="#f0abfc"/>' },
+  { id: 'diamond', bg: '#0e7490', glow: '#67e8f9', skin: '#f0c9a0', cloth: '#155e75', hair: 'bangs', hc: '#e0f2fe', brows: 'lift', mouth: 'smile', eyes: { iris: '#0e7490' }, extra: '<path d="M96 70 L108 82 L96 94 L84 82 Z" fill="#e0f2fe"/>' },
+  { id: 'comet', bg: '#c2410c', glow: '#fde68a', skin: '#e0ac7a', cloth: '#9a3412', hair: 'flame', hc: '#fbbf24', brows: 'lift', mouth: 'grin', eyes: { iris: '#7c2d12', look: 1 }, extra: '' },
+  { id: 'neon', bg: '#047857', glow: '#4ade80', skin: '#d4a574', cloth: '#064e3b', hair: 'crop', hc: '#bbf7d0', brows: 'lift', mouth: 'smirk', eyes: { iris: '#22c55e' }, extra: '<path d="M92 78 L100 70 H106 L98 86 Z" fill="#ecfdf5"/>' },
+  { id: 'leaf', bg: '#166534', glow: '#86efac', skin: '#8d5524', cloth: '#14532d', hair: 'crop', hc: '#4ade80', brows: 'soft', mouth: 'smile', eyes: { iris: '#3f2a16' }, extra: '<path d="M92 36 C104 48 100 64 88 58 C96 50 94 40 92 36 Z" fill="#4ade80"/>' },
+  { id: 'heart', bg: '#9f1239', glow: '#fda4af', skin: '#e7c2a4', cloth: '#be123c', hair: 'long', hc: '#4c0519', brows: 'soft', mouth: 'smile', eyes: { iris: '#7f1d1d' }, extra: '<path d="M96 78 C96 78 88 70 88 66 C88 62 92 60 95 62 C96 60 100 62 100 66 C100 70 96 78 96 78 Z" fill="#fb7185"/>' },
+  { id: 'spade', bg: '#334155', glow: '#cbd5e1', skin: '#f0c9a0', cloth: '#1e293b', hair: 'bangs', hc: '#0f172a', brows: 'stern', mouth: 'smirk', blush: false, eyes: { iris: '#1e293b' }, extra: '<path d="M92 86 C92 86 84 78 84 72 C84 68 88 66 90 70 C92 66 98 68 98 72 C98 78 92 86 92 86 Z" fill="#0f172a"/>' },
+  { id: 'club', bg: '#3f6212', glow: '#bef264', skin: '#e7c2a4', cloth: '#365314', hair: 'crop', hc: '#14532d', brows: 'soft', mouth: 'grin', eyes: { iris: '#3f2a16' }, extra: '<circle cx="90" cy="78" r="6" fill="#4ade80"/><circle cx="102" cy="86" r="6" fill="#4ade80"/><circle cx="80" cy="86" r="6" fill="#4ade80"/>' },
+  { id: 'fire', bg: '#9a3412', glow: '#fdba74', skin: '#c68642', cloth: '#7c2d12', hair: 'flame', hc: '#f97316', brows: 'lift', mouth: 'open', eyes: { iris: '#7c2d12' }, extra: '' },
+  { id: 'star', bg: '#b45309', glow: '#fde68a', skin: '#f3d2b3', cloth: '#a16207', hair: 'crop', hc: '#fbbf24', brows: 'soft', mouth: 'grin', eyes: { iris: '#92400e', look: -1 }, extra: '<path d="M98 40 L101 48 H110 L103 53 L106 62 L98 57 L90 62 L93 53 L86 48 H95 Z" fill="#fde68a"/>' },
+  { id: 'ice', bg: '#0369a1', glow: '#bae6fd', skin: '#f0c9a0', cloth: '#0c4a6e', hair: 'bangs', hc: '#e0f2fe', brows: 'soft', mouth: 'smile', eyes: { iris: '#0369a1' }, extra: '<path d="M96 70 L108 82 M102 70 L108 76" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>' },
+  { id: 'moon', bg: '#1e293b', glow: '#94a3b8', skin: '#d4a574', cloth: '#312e81', hair: 'moon', hc: '#fde68a', brows: 'soft', mouth: 'smile', eyes: { iris: '#1e1b4b', look: -1 }, extra: '' },
+  { id: 'dice', bg: '#991b1b', glow: '#fecaca', skin: '#e0ac7a', cloth: '#7f1d1d', hair: 'crop', hc: '#450a0a', brows: 'lift', mouth: 'grin', eyes: { iris: '#7f1d1d', wink: true }, extra: '<rect x="88" y="28" width="22" height="22" rx="4" fill="#fff"/><circle cx="94" cy="34" r="1.6" fill="#991b1b"/><circle cx="104" cy="44" r="1.6" fill="#991b1b"/>' },
+  { id: 'crown', bg: '#a16207', glow: '#fde047', skin: '#8d5524', cloth: '#854d0e', hair: 'crop', hc: '#422006', brows: 'calm', mouth: 'smile', eyes: { iris: '#3f2a16' }, extra: '<path d="M36 36 L44 18 L56 34 L64 14 L72 34 L84 18 L92 36 Z" fill="#facc15"/><circle cx="44" cy="18" r="3" fill="#fb7185"/><circle cx="64" cy="14" r="3" fill="#fb7185"/><circle cx="84" cy="18" r="3" fill="#fb7185"/>' },
+  { id: 'skull', bg: '#475569', glow: '#e2e8f0', skin: '#f8fafc', cloth: '#334155', hair: 'crop', hc: '#1e293b', brows: 'lift', mouth: 'grin', blush: false, mouthColor: '#1e293b', eyes: { iris: '#0f172a', scale: 1.05 }, extra: '<circle cx="28" cy="40" r="5" fill="#fb7185"/><circle cx="100" cy="36" r="4" fill="#f0d78c"/>' },
 ]
 
-const HAIR_BEHIND = new Set(['long', 'afro', 'braids'])
+for (const p of PEOPLE) write(`public/characters/${p.id}.svg`, person(p))
 
-for (const p of PEOPLE) {
-  const drawnHair = hair[p.style](p.hc)
-  const drawn = face({
-    bg1: p.bg1,
-    bg2: p.bg2,
-    skin: p.skin,
-    cloth: p.cloth,
-    hair: HAIR_BEHIND.has(p.style) ? drawnHair : '',
-  })
-  const front = HAIR_BEHIND.has(p.style) ? '' : drawnHair
-  write(`public/characters/${p.id}.svg`, portrait(drawn + front + p.extra))
+function animal(bg, glow, body) {
+  return portrait(`${backdrop(bg, glow)}${body}`)
 }
 
-function emblem(bg1, bg2, body) {
-  return portrait(`
-    <rect width="128" height="128" fill="${bg2}"/>
-    <circle cx="36" cy="24" r="40" fill="${bg1}"/>
-    ${body}`)
-}
-
-const EMBLEMS = {
-  fox: emblem('#fdba74', '#9a3412', `
-    <ellipse cx="64" cy="78" rx="36" ry="30" fill="#ea7a2a"/>
-    <path d="M32 70 L40 28 L58 62 Z" fill="#ea7a2a"/>
-    <path d="M96 70 L88 28 L70 62 Z" fill="#ea7a2a"/>
+const ANIMALS = {
+  fox: animal('#9a3412', '#fdba74', `
+    <ellipse cx="64" cy="118" rx="46" ry="28" fill="#c2410c"/>
+    <path d="M28 72 L40 22 L58 64 Z" fill="#ea7a2a"/>
+    <path d="M100 72 L88 22 L70 64 Z" fill="#ea7a2a"/>
+    <path d="M34 66 L42 34 L54 62 Z" fill="#fecdd3"/>
+    <path d="M94 66 L86 34 L74 62 Z" fill="#fecdd3"/>
+    <ellipse cx="64" cy="72" rx="32" ry="30" fill="#ea7a2a"/>
     <ellipse cx="64" cy="86" rx="16" ry="12" fill="#fff7ed"/>
-    <circle cx="52" cy="74" r="3" fill="#1c140c"/>
-    <circle cx="76" cy="74" r="3" fill="#1c140c"/>
-    <path d="M58 90 Q64 96 70 90" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>`),
-  wolf: emblem('#cbd5e1', '#1e293b', `
-    <ellipse cx="64" cy="78" rx="36" ry="30" fill="#64748b"/>
-    <path d="M32 68 L42 26 L58 60 Z" fill="#64748b"/>
-    <path d="M96 68 L86 26 L70 60 Z" fill="#64748b"/>
-    <ellipse cx="64" cy="88" rx="14" ry="10" fill="#e2e8f0"/>
-    <circle cx="52" cy="74" r="3" fill="#0f172a"/>
-    <circle cx="76" cy="74" r="3" fill="#0f172a"/>`),
-  raven: emblem('#93c5fd', '#1e3a8a', `
-    <ellipse cx="58" cy="74" rx="32" ry="28" fill="#1e3a5f"/>
-    <path d="M78 70 L112 78 L78 90 Z" fill="#0f2744"/>
-    <path d="M78 76 L102 80 L78 84 Z" fill="#f0d78c"/>
-    <circle cx="70" cy="66" r="4" fill="#fde68a"/>
-    <circle cx="71" cy="66" r="2" fill="#0f172a"/>`),
-  diamond: emblem('#67e8f9', '#0369a1', `
-    <path d="M64 28 L100 64 L64 100 L28 64 Z" fill="#38bdf8"/>
-    <path d="M64 28 L100 64 L64 64 Z" fill="#e0f2fe"/>
-    <path d="M64 28 L28 64 L64 64 Z" fill="#7dd3fc"/>
-    <path d="M28 64 L64 100 L64 64 Z" fill="#0284c7"/>
-    <path d="M100 64 L64 100 L64 64 Z" fill="#0369a1"/>`),
-  comet: emblem('#fde68a', '#c2410c', `
-    <path d="M18 102 C48 88 70 70 92 46" fill="none" stroke="#fff7d6" stroke-width="8" stroke-linecap="round"/>
-    <path d="M24 108 C52 90 74 74 96 50" fill="none" stroke="#fdba74" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="96" cy="44" r="16" fill="#fbbf24"/>
-    <circle cx="90" cy="38" r="5" fill="#fff7d6"/>`),
-  neon: emblem('#4ade80', '#047857', `
-    <path d="M74 24 L42 68 H62 L50 104 L90 56 H68 Z" fill="#ecfdf5"/>`),
-  phantom: emblem('#e2e8f0', '#475569', `
-    <path d="M36 108 C36 58 46 36 64 36 C82 36 92 58 92 108 C84 98 76 108 68 98 C60 108 52 98 44 108 C40 108 36 108 36 108 Z" fill="#f8fafc"/>
-    <circle cx="54" cy="66" r="4" fill="#334155"/>
-    <circle cx="74" cy="66" r="4" fill="#334155"/>
-    <path d="M58 80 Q64 76 70 80" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>`),
-  dragon: emblem('#fca5a5', '#7f1d1d', `
-    <ellipse cx="64" cy="76" rx="36" ry="30" fill="#dc2626"/>
-    <path d="M30 64 L28 30 L54 58 Z" fill="#b91c1c"/>
-    <path d="M98 64 L100 30 L74 58 Z" fill="#b91c1c"/>
-    <path d="M48 40 L64 22 L80 40 L72 46 L64 32 L56 46 Z" fill="#f0d78c"/>
-    <circle cx="52" cy="72" r="3" fill="#1c140c"/>
-    <circle cx="76" cy="72" r="3" fill="#1c140c"/>
-    <path d="M58 86 Q64 92 70 86" fill="none" stroke="#7f1d1d" stroke-width="2" stroke-linecap="round"/>`),
-  leaf: emblem('#86efac', '#14532d', `
-    <path d="M64 24 C100 48 104 84 64 108 C24 84 28 48 64 24 Z" fill="#22c55e"/>
-    <path d="M64 36 V100" stroke="#14532d" stroke-width="2" fill="none"/>
-    <path d="M64 56 C78 60 86 70 90 78 M64 72 C50 78 42 88 38 96" stroke="#166534" stroke-width="2" fill="none"/>`),
-  heart: emblem('#fda4af', '#9f1239', `
-    <path d="M64 100 C64 100 28 74 28 52 C28 38 40 30 50 30 C58 30 62 36 64 42 C66 36 70 30 78 30 C88 30 100 38 100 52 C100 74 64 100 64 100 Z" fill="#e11d48"/>`),
-  spade: emblem('#e2e8f0', '#334155', `
-    <path d="M64 28 C64 28 30 56 30 74 C30 88 42 96 52 88 C50 98 46 104 40 108 H88 C82 104 78 98 76 88 C86 96 98 88 98 74 C98 56 64 28 64 28 Z" fill="#0f172a"/>`),
-  club: emblem('#86efac', '#14532d', `
-    <circle cx="64" cy="46" r="16" fill="#166534"/>
-    <circle cx="46" cy="68" r="16" fill="#166534"/>
-    <circle cx="82" cy="68" r="16" fill="#166534"/>
-    <path d="M58 78 H70 L74 108 H54 Z" fill="#166534"/>`),
-  cat: emblem('#fdba74', '#9a3412', `
-    <ellipse cx="64" cy="78" rx="32" ry="28" fill="#f59e0b"/>
-    <path d="M36 66 L42 32 L58 60 Z" fill="#f59e0b"/>
-    <path d="M92 66 L86 32 L70 60 Z" fill="#f59e0b"/>
-    <path d="M40 62 L44 42 L54 60 Z" fill="#fecdd3"/>
-    <path d="M88 62 L84 42 L74 60 Z" fill="#fecdd3"/>
-    <circle cx="54" cy="74" r="3" fill="#1c140c"/>
-    <circle cx="74" cy="74" r="3" fill="#1c140c"/>
-    <path d="M64 82 L60 88 H68 Z" fill="#9a3412"/>
-    <path d="M56 92 Q64 98 72 92" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>`),
-  owl: emblem('#ddd6fe', '#5b21b6', `
-    <ellipse cx="64" cy="76" rx="34" ry="30" fill="#7c3aed"/>
-    <path d="M36 64 L44 36 L58 60 Z" fill="#6d28d9"/>
-    <path d="M92 64 L84 36 L70 60 Z" fill="#6d28d9"/>
-    <circle cx="52" cy="72" r="12" fill="#f5f3ff"/>
-    <circle cx="76" cy="72" r="12" fill="#f5f3ff"/>
-    <circle cx="52" cy="73" r="5" fill="#1e1b4b"/>
-    <circle cx="76" cy="73" r="5" fill="#1e1b4b"/>
-    <path d="M64 80 L58 90 H70 Z" fill="#f0d78c"/>`),
-  robot: emblem('#67e8f9', '#0e7490', `
-    <rect x="36" y="40" width="56" height="52" rx="10" fill="#94a3b8"/>
-    <rect x="46" y="52" width="36" height="22" rx="4" fill="#0f172a"/>
-    <circle cx="56" cy="63" r="4" fill="#22d3ee"/>
-    <circle cx="72" cy="63" r="4" fill="#22d3ee"/>
-    <rect x="58" y="26" width="12" height="14" rx="3" fill="#64748b"/>
-    <circle cx="64" cy="24" r="5" fill="#f0d78c"/>`),
-  skull: emblem('#e2e8f0', '#475569', `
-    <ellipse cx="64" cy="58" rx="28" ry="26" fill="#f8fafc"/>
-    <path d="M44 70 H84 V92 C84 100 44 100 44 92 Z" fill="#f8fafc"/>
-    <ellipse cx="54" cy="58" rx="7" ry="8" fill="#1e293b"/>
-    <ellipse cx="74" cy="58" rx="7" ry="8" fill="#1e293b"/>
-    <path d="M64 68 L60 76 H68 Z" fill="#1e293b"/>
-    <path d="M50 86 H78 M56 86 V94 M64 86 V94 M72 86 V94" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>`),
-  fire: emblem('#fdba74', '#9a3412', `
-    <path d="M64 22 C80 46 96 54 90 78 C86 96 76 108 64 112 C52 108 42 96 38 78 C32 54 48 46 64 22 Z" fill="#f97316"/>
-    <path d="M64 48 C72 62 78 68 74 82 C70 92 66 96 64 98 C62 96 58 92 54 82 C50 68 56 62 64 48 Z" fill="#fde68a"/>`),
-  star: emblem('#fde68a', '#b45309', `
-    <path d="M64 24 L72 50 H100 L78 66 L86 94 L64 78 L42 94 L50 66 L28 50 H56 Z" fill="#fbbf24"/>`),
-  butterfly: emblem('#f9a8d4', '#9d174d', `
-    <ellipse cx="46" cy="58" rx="20" ry="26" fill="#ec4899"/>
-    <ellipse cx="82" cy="58" rx="20" ry="26" fill="#ec4899"/>
-    <ellipse cx="48" cy="92" rx="14" ry="16" fill="#fb7185"/>
-    <ellipse cx="80" cy="92" rx="14" ry="16" fill="#fb7185"/>
-    <rect x="60" y="40" width="8" height="58" rx="4" fill="#4c0519"/>
-    <circle cx="64" cy="38" r="5" fill="#4c0519"/>`),
-  ice: emblem('#bae6fd', '#0369a1', `
-    <path d="M64 24 V104 M36 40 L92 88 M92 40 L36 88" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="64" cy="64" r="6" fill="#fff"/>`),
-  moon: emblem('#fde68a', '#1e293b', `
-    <circle cx="70" cy="64" r="28" fill="#fde68a"/>
-    <circle cx="84" cy="54" r="22" fill="#1e293b"/>`),
-  dice: emblem('#fecaca', '#991b1b', `
-    <rect x="36" y="36" width="56" height="56" rx="10" fill="#fff"/>
-    <circle cx="52" cy="52" r="4" fill="#991b1b"/>
-    <circle cx="76" cy="52" r="4" fill="#991b1b"/>
-    <circle cx="64" cy="64" r="4" fill="#991b1b"/>
-    <circle cx="52" cy="76" r="4" fill="#991b1b"/>
-    <circle cx="76" cy="76" r="4" fill="#991b1b"/>`),
-  alien: emblem('#86efac', '#166534', `
-    <ellipse cx="64" cy="70" rx="28" ry="32" fill="#4ade80"/>
-    <ellipse cx="54" cy="66" rx="8" ry="10" fill="#052e16"/>
-    <ellipse cx="74" cy="66" rx="8" ry="10" fill="#052e16"/>
-    <circle cx="56" cy="64" r="2" fill="#bbf7d0"/>
-    <circle cx="76" cy="64" r="2" fill="#bbf7d0"/>
-    <path d="M58 84 Q64 88 70 84" fill="none" stroke="#052e16" stroke-width="2" stroke-linecap="round"/>`),
-  crown: emblem('#fde047', '#a16207', `
-    <path d="M28 84 L36 46 L52 68 L64 36 L76 68 L92 46 L100 84 Z" fill="#facc15"/>
-    <rect x="28" y="84" width="72" height="12" rx="2" fill="#eab308"/>
-    <circle cx="36" cy="46" r="4" fill="#fb7185"/>
-    <circle cx="64" cy="36" r="4" fill="#fb7185"/>
-    <circle cx="92" cy="46" r="4" fill="#fb7185"/>`),
+    ${eyes({ y: 68, gap: 12, iris: '#7c2d12' })}
+    <ellipse cx="64" cy="82" rx="3" ry="2.2" fill="#9a3412"/>
+    ${mouth(90, 'smile', '#9a3412')}
+    ${blush()}`),
+  wolf: animal('#1e293b', '#cbd5e1', `
+    <ellipse cx="64" cy="118" rx="46" ry="28" fill="#334155"/>
+    <path d="M30 70 L42 20 L58 62 Z" fill="#64748b"/>
+    <path d="M98 70 L86 20 L70 62 Z" fill="#64748b"/>
+    <ellipse cx="64" cy="74" rx="32" ry="30" fill="#64748b"/>
+    <ellipse cx="64" cy="88" rx="14" ry="11" fill="#e2e8f0"/>
+    ${eyes({ y: 68, gap: 12, iris: '#fbbf24', look: 1 })}
+    <ellipse cx="64" cy="84" rx="3.2" ry="2.4" fill="#0f172a"/>
+    ${mouth(92, 'smile', '#334155')}`),
+  raven: animal('#1e3a8a', '#93c5fd', `
+    <ellipse cx="64" cy="120" rx="40" ry="26" fill="#1e3a5f"/>
+    <ellipse cx="64" cy="72" rx="32" ry="30" fill="#1e293b"/>
+    ${eyes({ y: 64, gap: 11, iris: '#fde68a', scale: 0.9 })}
+    <path d="M64 78 L56 90 H72 Z" fill="#f0d78c"/>
+    <path d="M60 84 H68" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>`),
+  cat: animal('#9a3412', '#fdba74', `
+    <ellipse cx="64" cy="120" rx="44" ry="26" fill="#b45309"/>
+    <path d="M34 64 L40 24 L58 58 Z" fill="#f59e0b"/>
+    <path d="M94 64 L88 24 L70 58 Z" fill="#f59e0b"/>
+    <path d="M38 58 L44 34 L54 56 Z" fill="#fecdd3"/>
+    <path d="M90 58 L84 34 L74 56 Z" fill="#fecdd3"/>
+    <ellipse cx="64" cy="74" rx="32" ry="30" fill="#f59e0b"/>
+    ${eyes({ y: 68, gap: 12, iris: '#14532d' })}
+    <path d="M64 80 L60 86 H68 Z" fill="#9a3412"/>
+    ${mouth(90, 'cat', '#7c2d12')}
+    <path d="M28 78 H48 M80 78 H100" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/>`),
+  owl: animal('#5b21b6', '#ddd6fe', `
+    <ellipse cx="64" cy="118" rx="40" ry="26" fill="#4c1d95"/>
+    <path d="M30 66 L42 28 L58 60 Z" fill="#6d28d9"/>
+    <path d="M98 66 L86 28 L70 60 Z" fill="#6d28d9"/>
+    <ellipse cx="64" cy="74" rx="34" ry="32" fill="#7c3aed"/>
+    <circle cx="50" cy="70" r="14" fill="#f5f3ff"/>
+    <circle cx="78" cy="70" r="14" fill="#f5f3ff"/>
+    <circle cx="50" cy="72" r="6" fill="#1e1b4b"/>
+    <circle cx="78" cy="72" r="6" fill="#1e1b4b"/>
+    <circle cx="48" cy="70" r="2" fill="#fff"/>
+    <circle cx="76" cy="70" r="2" fill="#fff"/>
+    <path d="M64 82 L58 92 H70 Z" fill="#f0d78c"/>`),
+  dragon: animal('#7f1d1d', '#fca5a5', `
+    <ellipse cx="64" cy="120" rx="46" ry="26" fill="#991b1b"/>
+    <path d="M26 68 L22 24 L54 60 Z" fill="#b91c1c"/>
+    <path d="M102 68 L106 24 L74 60 Z" fill="#b91c1c"/>
+    <ellipse cx="64" cy="74" rx="34" ry="32" fill="#dc2626"/>
+    <ellipse cx="64" cy="88" rx="14" ry="10" fill="#fecaca"/>
+    <path d="M46 40 L64 18 L82 40 L72 46 L64 30 L56 46 Z" fill="#f0d78c"/>
+    ${eyes({ y: 68, gap: 13, iris: '#fde68a' })}
+    ${mouth(90, 'smile', '#7f1d1d')}`),
+  butterfly: animal('#9d174d', '#f9a8d4', `
+    <ellipse cx="36" cy="58" rx="24" ry="28" fill="#ec4899"/>
+    <ellipse cx="92" cy="58" rx="24" ry="28" fill="#ec4899"/>
+    <ellipse cx="40" cy="96" rx="16" ry="18" fill="#fb7185"/>
+    <ellipse cx="88" cy="96" rx="16" ry="18" fill="#fb7185"/>
+    <ellipse cx="64" cy="78" rx="16" ry="28" fill="#4c0519"/>
+    <circle cx="64" cy="52" r="16" fill="#fbcfe8"/>
+    ${eyes({ y: 52, gap: 6, iris: '#4c0519', scale: 0.7 })}
+    ${mouth(60, 'smile', '#9d174d')}`),
+  alien: animal('#166534', '#86efac', `
+    <ellipse cx="64" cy="118" rx="36" ry="22" fill="#14532d"/>
+    <ellipse cx="64" cy="68" rx="30" ry="36" fill="#4ade80"/>
+    ${eyes({ y: 64, gap: 12, iris: '#052e16', scale: 1.35 })}
+    ${mouth(88, 'smile', '#052e16')}
+    <circle cx="28" cy="40" r="3" fill="#bbf7d0"/>
+    <circle cx="104" cy="48" r="2" fill="#bbf7d0"/>`),
+  phantom: animal('#475569', '#e2e8f0', `
+    <path d="M28 118 C28 52 40 28 64 28 C88 28 100 52 100 118 C90 104 82 118 72 104 C64 118 56 104 46 118 C38 104 32 118 28 118 Z" fill="#f8fafc"/>
+    ${eyes({ y: 64, gap: 12, iris: '#334155' })}
+    ${mouth(82, 'smile', '#64748b')}
+    ${blush()}`),
+  robot: animal('#0e7490', '#67e8f9', `
+    <rect x="34" y="96" width="60" height="28" rx="10" fill="#334155"/>
+    <rect x="36" y="40" width="56" height="58" rx="14" fill="#cbd5e1"/>
+    <rect x="46" y="52" width="36" height="28" rx="6" fill="#0f172a"/>
+    ${eyes({ y: 64, gap: 8, iris: '#22d3ee', scale: 0.72 })}
+    <path d="M52 74 H76" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
+    <rect x="58" y="24" width="12" height="16" rx="4" fill="#64748b"/>
+    <circle cx="64" cy="22" r="6" fill="#f0d78c"/>`),
 }
 
-for (const [id, svg] of Object.entries(EMBLEMS)) {
+for (const [id, svg] of Object.entries(ANIMALS)) {
   write(`public/characters/${id}.svg`, svg)
 }

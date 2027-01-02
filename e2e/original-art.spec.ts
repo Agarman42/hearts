@@ -55,6 +55,7 @@ async function openTable(
   await page.locator(`.home__game-tile--${seed.game}`).first().click()
   await expect(page.locator('.table-screen')).toBeVisible()
   await expect(page.locator('.card--back:visible').first()).toBeVisible()
+  await expect(page.locator('.card-flight')).toHaveCount(0)
 }
 
 test.beforeAll(() => {
@@ -112,7 +113,9 @@ for (const size of SIZES) {
     await page.goto('./')
     await page.getByRole('button', { name: 'Career' }).click()
     await expect(page.getByRole('heading', { name: 'Stats & Trophies' })).toBeVisible()
+    await page.getByRole('tab', { name: 'Career' }).click()
     await expect(page.getByText('Win streaks and personal bests')).toBeVisible()
+    await page.getByRole('tab', { name: 'Trophies' }).click()
     await expect(page.getByRole('heading', { name: 'Hearts Achievements' })).toBeVisible()
     const badges = page.locator('.ach-badge')
     await expect(badges.first()).toBeVisible()

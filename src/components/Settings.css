@@ -60,10 +60,10 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  opacity: 0.22;
+  opacity: 0.06;
   pointer-events: none;
   background-image: var(--tex-weave);
-  background-size: 32px 32px;
+  background-size: 180px 180px;
 }
 
 .settings__header {
@@ -249,7 +249,7 @@ a.settings__stats-link {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* —— Roster —— */
+/* Roster */
 .roster {
   display: flex;
   flex-direction: column;
@@ -410,7 +410,7 @@ a.settings__stats-link {
   box-shadow: 0 3px 12px rgba(225, 29, 72, 0.4);
 }
 
-/* —— Pace rail —— */
+/* Pace rail */
 .felt-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -791,7 +791,7 @@ a.settings__stats-link {
   transform: translateX(20px);
 }
 
-/* —— Roadmap —— */
+/* Roadmap */
 .roadmap {
   display: grid;
   grid-template-columns: 1fr 1fr;

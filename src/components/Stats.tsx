@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import {
   achievementProgress,
   loadAchievements,
@@ -51,6 +51,15 @@ interface Props {
 
 const STATS_GAMES: AvailableGameId[] = ['hearts', 'spades', 'euchre']
 
+const STATS_PANELS = [
+  { id: 'today', label: 'Today' },
+  { id: 'career', label: 'Career' },
+  { id: 'trophies', label: 'Trophies' },
+  { id: 'data', label: 'Data' },
+] as const
+
+type StatsPanel = (typeof STATS_PANELS)[number]['id']
+
 function formatDate(ts: number): string {
   return new Date(ts).toLocaleDateString(undefined, {
     month: 'short',
@@ -60,8 +69,21 @@ function formatDate(ts: number): string {
 
 export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default' }: Props) {
   const [game, setGame] = useState<AvailableGameId>(initialGame)
+  const [panel, setPanel] = useState<StatsPanel>('today')
   const dailyChallengesRef = useRef<HTMLElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
+
+  function onPanelKey(event: KeyboardEvent<HTMLButtonElement>) {
+    const index = STATS_PANELS.findIndex((item) => item.id === panel)
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    event.preventDefault()
+    const step = event.key === 'ArrowRight' ? 1 : -1
+    const next = STATS_PANELS[(index + step + STATS_PANELS.length) % STATS_PANELS.length]
+    setPanel(next.id)
+    window.requestAnimationFrame(() => {
+      document.getElementById(`stats-tab-${next.id}`)?.focus()
+    })
+  }
   const [rev, setRev] = useState(0)
   const meta = gameMeta(game)
 
@@ -359,6 +381,54 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
       </header>
 
       <main className="stats-page__main">
+        <div className="stats-panels" role="tablist" aria-label="Stats sections">
+          {STATS_PANELS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`stats-tab-${item.id}`}
+              className={`btn ${panel === item.id ? 'btn--primary' : 'btn--ghost'}`}
+              aria-selected={panel === item.id}
+              aria-controls={`stats-panel-${item.id}`}
+              tabIndex={panel === item.id ? 0 : -1}
+              onClick={() => setPanel(item.id)}
+              onKeyDown={onPanelKey}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {(panel === 'career' || panel === 'trophies' || panel === 'data') && (
+        <div className="stats-game-tabs" role="tablist" aria-label="Game">
+          {STATS_GAMES.map((id) => {
+            const g = gameMeta(id)
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={game === id}
+                className={`stats-game-tabs__btn ${game === id ? 'is-active' : ''}`}
+                onClick={() => {
+                  setGame(id)
+                  setConfirmReset(false)
+                }}
+              >
+                <span aria-hidden>{g.icon}</span> {g.title}
+              </button>
+            )
+          })}
+        </div>
+        )}
+
+        <div
+          role="tabpanel"
+          id="stats-panel-today"
+          aria-labelledby="stats-tab-today"
+          hidden={panel !== 'today'}
+        >
         <section
           ref={dailyChallengesRef}
           id="stats-daily-challenges"
@@ -437,7 +507,14 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             })}
           </ul>
         </section>
+        </div>
 
+        <div
+          role="tabpanel"
+          id="stats-panel-career"
+          aria-labelledby="stats-tab-career"
+          hidden={panel !== 'career'}
+        >
         <section className="stats-card stats-card--combined">
           <h2 className="stats-card__title">All games</h2>
           <p className="stats-card__intro">
@@ -452,27 +529,6 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             ))}
           </div>
         </section>
-
-        <div className="stats-game-tabs" role="tablist" aria-label="Game">
-          {STATS_GAMES.map((id) => {
-            const g = gameMeta(id)
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={game === id}
-                className={`stats-game-tabs__btn ${game === id ? 'is-active' : ''}`}
-                onClick={() => {
-                  setGame(id)
-                  setConfirmReset(false)
-                }}
-              >
-                <span aria-hidden>{g.icon}</span> {g.title}
-              </button>
-            )
-          })}
-        </div>
 
         <section className="stats-card">
           <h2 className="stats-card__title">Win streaks and personal bests</h2>
@@ -584,6 +640,14 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
           </section>
         )}
 
+        </div>
+
+        <div
+          role="tabpanel"
+          id="stats-panel-trophies"
+          aria-labelledby="stats-tab-trophies"
+          hidden={panel !== 'trophies'}
+        >
         <section className="stats-card stats-card--trophy-case">
           <div className="stats-card__head">
             <h2 className="stats-card__title">{APP_NAME} Trophy Case</h2>
@@ -671,7 +735,14 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             })}
           </ul>
         </section>
+        </div>
 
+        <div
+          role="tabpanel"
+          id="stats-panel-data"
+          aria-labelledby="stats-tab-data"
+          hidden={panel !== 'data'}
+        >
         <section className="stats-card stats-card--danger">
           {!confirmReset ? (
             <button
@@ -714,6 +785,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             </div>
           )}
         </section>
+        </div>
       </main>
 
     </div>

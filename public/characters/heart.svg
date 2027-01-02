@@ -9,9 +9,26 @@
     </linearGradient>
   </defs>
   <g clip-path="url(#c)">
-    <rect width="128" height="128" fill="#9f1239"/>
-    <circle cx="36" cy="24" r="40" fill="#fda4af"/>
+    <rect width="128" height="128" fill="#9f1239"/><circle cx="38" cy="26" r="42" fill="#fda4af"/>
+    <path d="M30 70 C28 28 100 28 98 70 L104 120 H24 Z" fill="#4c0519"/>
+    <ellipse cx="64" cy="124" rx="52" ry="32" fill="#be123c"/>
+    <path d="M46 96 Q64 108 82 96 L86 118 H42 Z" fill="#e7c2a4"/>
+    <ellipse cx="36" cy="66" rx="7" ry="9" fill="#e7c2a4"/>
+    <ellipse cx="92" cy="66" rx="7" ry="9" fill="#e7c2a4"/>
+    <ellipse cx="64" cy="64" rx="30" ry="34" fill="#e7c2a4"/>
+    <ellipse cx="51" cy="60" rx="8.2" ry="9.2" fill="#fff"/>
+        <circle cx="51" cy="60.6" r="4" fill="#7f1d1d"/>
+        <circle cx="51" cy="60.8" r="2.1" fill="#140e0a"/>
+        <circle cx="49.5" cy="58.2" r="1.35" fill="#fff"/><ellipse cx="77" cy="60" rx="8.2" ry="9.2" fill="#fff"/>
+        <circle cx="77" cy="60.6" r="4" fill="#7f1d1d"/>
+        <circle cx="77" cy="60.8" r="2.1" fill="#140e0a"/>
+        <circle cx="75.5" cy="58.2" r="1.35" fill="#fff"/>
+    <path d="M47 47 Q55 44 61 47 M67 47 Q73 44 81 47" fill="none" stroke="#2a160e" stroke-width="2.3" stroke-linecap="round"/>
+    <ellipse cx="64" cy="70" rx="2.2" ry="3" fill="#000" fill-opacity="0.18"/>
+    <path d="M52 80 Q64 90 76 80" fill="none" stroke="#7a3040" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="44" cy="74" rx="7" ry="3.4" fill="#e11d48" fill-opacity="0.28"/>
+    <ellipse cx="84" cy="74" rx="7" ry="3.4" fill="#e11d48" fill-opacity="0.28"/>
     
-    <path d="M64 100 C64 100 28 74 28 52 C28 38 40 30 50 30 C58 30 62 36 64 42 C66 36 70 30 78 30 C88 30 100 38 100 52 C100 74 64 100 64 100 Z" fill="#e11d48"/></g>
+    <path d="M96 78 C96 78 88 70 88 66 C88 62 92 60 95 62 C96 60 100 62 100 66 C100 70 96 78 96 78 Z" fill="#fb7185"/></g>
   <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

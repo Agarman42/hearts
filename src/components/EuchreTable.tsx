@@ -236,6 +236,9 @@ export function EuchreTable({
   const prevStickWarning = useRef(false)
   const dramaTimer = useRef<number | null>(null)
   const settledFlights = useRef(new Set<string>())
+  /** Cards already in the trick when this hand was first shown. They stay put. */
+  const adoptedHand = useRef<number | null>(null)
+  const dealtTrick = useRef(new Set<string>())
   const flightQueue = useRef<FlightState[]>([])
   const flightBusy = useRef(false)
   const pace = SPEED_TIMING[gameSpeed]
@@ -471,6 +474,15 @@ export function EuchreTable({
     else flightBusy.current = false
   }, [flight, emitPlay, startFlight, online])
 
+  if (adoptedHand.current !== state.handNumber) {
+    adoptedHand.current = state.handNumber
+    const ids = state.currentTrick.map((p) => p.card.id)
+    if (state.phase === 'trick_reveal' && state.lastTrick) {
+      for (const play of state.lastTrick.plays) ids.push(play.card.id)
+    }
+    dealtTrick.current = new Set(ids)
+  }
+
   useLayoutEffect(() => {
     if (state.phase !== 'playing') return
     const plays = state.currentTrick
@@ -478,6 +490,10 @@ export function EuchreTable({
 
     for (const p of plays) {
       if (online ? p.seat === you : isHumanControlled(p.seat, pp)) continue
+      if (dealtTrick.current.has(p.card.id)) {
+        settledFlights.current.add(p.card.id)
+        continue
+      }
       if (settledFlights.current.has(p.card.id)) continue
       if (inFlightIds.has(p.card.id)) continue
 

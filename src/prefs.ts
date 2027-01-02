@@ -108,15 +108,15 @@ export const FELT_STYLES: {
   label: string
   swatch: string
 }[] = [
-  { id: 'green', label: 'Casino green', swatch: 'linear-gradient(145deg, #1a8f4a, #0a4a28)' },
-  { id: 'blue', label: 'Royal blue', swatch: 'linear-gradient(145deg, #2a5a9e, #0e2048)' },
-  { id: 'burgundy', label: 'Burgundy', swatch: 'linear-gradient(145deg, #9b2348, #4a1024)' },
-  { id: 'purple', label: 'Royal purple', swatch: 'linear-gradient(145deg, #7c3aed, #3b0764)' },
-  { id: 'teal', label: 'Teal baize', swatch: 'linear-gradient(145deg, #0d9488, #042f2e)' },
-  { id: 'crimson', label: 'Crimson', swatch: 'linear-gradient(145deg, #dc2626, #450a0a)' },
-  { id: 'midnight', label: 'Midnight', swatch: 'linear-gradient(145deg, #1e3a5f, #020617)' },
-  { id: 'sand', label: 'Desert sand', swatch: 'linear-gradient(145deg, #c4a574, #5c4030)' },
-  { id: 'black', label: 'OLED night', swatch: 'linear-gradient(145deg, #1a1a1a, #000000)' },
+  { id: 'green', label: 'Casino green', swatch: 'linear-gradient(145deg, #1a5c3c, #061810)' },
+  { id: 'blue', label: 'Royal blue', swatch: 'linear-gradient(145deg, #1c365c, #081018)' },
+  { id: 'burgundy', label: 'Burgundy', swatch: 'linear-gradient(145deg, #6a2436, #1c0a10)' },
+  { id: 'purple', label: 'Royal purple', swatch: 'linear-gradient(145deg, #4a2c72, #140820)' },
+  { id: 'teal', label: 'Teal baize', swatch: 'linear-gradient(145deg, #14584e, #061614)' },
+  { id: 'crimson', label: 'Crimson', swatch: 'linear-gradient(145deg, #7a3030, #200c0c)' },
+  { id: 'midnight', label: 'Midnight', swatch: 'linear-gradient(145deg, #1a3050, #060e18)' },
+  { id: 'sand', label: 'Desert sand', swatch: 'linear-gradient(145deg, #c4aa86, #4a3828)' },
+  { id: 'black', label: 'OLED night', swatch: 'linear-gradient(145deg, #1a1a1a, #050505)' },
 ]
 
 export const CARD_BACKS: {

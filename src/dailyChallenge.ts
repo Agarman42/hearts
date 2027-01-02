@@ -70,7 +70,7 @@ export function dailyGoalStatus(gameId: GameId, dateKey: string): { goal: DailyG
   return {
     goal: dailyGoalFor(gameId, dateKey),
     done: utcGoalDone(gameId, dateKey),
-    streak: goalStreak(gameId),
+    streak: goalStreak(gameId, dateKey),
   }
 }
 

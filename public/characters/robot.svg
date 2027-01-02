@@ -8,15 +8,19 @@
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
-  <g clip-path="url(#c)">
-    <rect width="128" height="128" fill="#0e7490"/>
-    <circle cx="36" cy="24" r="40" fill="#67e8f9"/>
-    
-    <rect x="36" y="40" width="56" height="52" rx="10" fill="#94a3b8"/>
-    <rect x="46" y="52" width="36" height="22" rx="4" fill="#0f172a"/>
-    <circle cx="56" cy="63" r="4" fill="#22d3ee"/>
-    <circle cx="72" cy="63" r="4" fill="#22d3ee"/>
-    <rect x="58" y="26" width="12" height="14" rx="3" fill="#64748b"/>
-    <circle cx="64" cy="24" r="5" fill="#f0d78c"/></g>
+  <g clip-path="url(#c)"><rect width="128" height="128" fill="#0e7490"/><circle cx="38" cy="26" r="42" fill="#67e8f9"/>
+    <rect x="34" y="96" width="60" height="28" rx="10" fill="#334155"/>
+    <rect x="36" y="40" width="56" height="58" rx="14" fill="#cbd5e1"/>
+    <rect x="46" y="52" width="36" height="28" rx="6" fill="#0f172a"/>
+    <ellipse cx="56" cy="64" rx="5.903999999999999" ry="6.624" fill="#fff"/>
+        <circle cx="56" cy="64.432" r="2.88" fill="#22d3ee"/>
+        <circle cx="56" cy="64.576" r="1.512" fill="#140e0a"/>
+        <circle cx="54.92" cy="62.704" r="0.972" fill="#fff"/><ellipse cx="72" cy="64" rx="5.903999999999999" ry="6.624" fill="#fff"/>
+        <circle cx="72" cy="64.432" r="2.88" fill="#22d3ee"/>
+        <circle cx="72" cy="64.576" r="1.512" fill="#140e0a"/>
+        <circle cx="70.92" cy="62.704" r="0.972" fill="#fff"/>
+    <path d="M52 74 H76" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
+    <rect x="58" y="24" width="12" height="16" rx="4" fill="#64748b"/>
+    <circle cx="64" cy="22" r="6" fill="#f0d78c"/></g>
   <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>
