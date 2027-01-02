@@ -11,13 +11,13 @@
   <g clip-path="url(#c)"><rect width="128" height="128" fill="#166534"/><circle cx="38" cy="26" r="42" fill="#86efac"/>
     <ellipse cx="64" cy="118" rx="36" ry="22" fill="#14532d"/>
     <ellipse cx="64" cy="68" rx="30" ry="36" fill="#4ade80"/>
-    <ellipse cx="52" cy="64" rx="11.07" ry="12.42" fill="#fff"/>
-        <circle cx="52" cy="64.81" r="5.4" fill="#052e16"/>
-        <circle cx="52" cy="65.08" r="2.8350000000000004" fill="#140e0a"/>
-        <circle cx="49.975" cy="61.57" r="1.8225000000000002" fill="#fff"/><ellipse cx="76" cy="64" rx="11.07" ry="12.42" fill="#fff"/>
-        <circle cx="76" cy="64.81" r="5.4" fill="#052e16"/>
-        <circle cx="76" cy="65.08" r="2.8350000000000004" fill="#140e0a"/>
-        <circle cx="73.975" cy="61.57" r="1.8225000000000002" fill="#fff"/>
+    <ellipse cx="52" cy="64" rx="5.940000000000001" ry="3.24" fill="#fff"/>
+        <circle cx="52" cy="64.27" r="2.4975000000000005" fill="#052e16"/>
+        <circle cx="52" cy="64.4725" r="1.08" fill="#140e0a"/>
+        <circle cx="51.2575" cy="63.3925" r="0.54" fill="#fff"/><ellipse cx="76" cy="64" rx="5.940000000000001" ry="3.24" fill="#fff"/>
+        <circle cx="76" cy="64.27" r="2.4975000000000005" fill="#052e16"/>
+        <circle cx="76" cy="64.4725" r="1.08" fill="#140e0a"/>
+        <circle cx="75.2575" cy="63.3925" r="0.54" fill="#fff"/>
     <path d="M52 88 Q64 98 76 88" fill="none" stroke="#052e16" stroke-width="2.5" stroke-linecap="round"/>
     <circle cx="28" cy="40" r="3" fill="#bbf7d0"/>
     <circle cx="104" cy="48" r="2" fill="#bbf7d0"/></g>

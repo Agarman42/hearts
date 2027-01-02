@@ -199,13 +199,17 @@ function shoulders(cloth, skin) {
     <path d="M46 96 Q64 108 82 96 L86 118 H42 Z" fill="${skin}"/>`
 }
 
-function humanHead(skin) {
-  return `<ellipse cx="36" cy="66" rx="7" ry="9" fill="${skin}"/>
-    <ellipse cx="92" cy="66" rx="7" ry="9" fill="${skin}"/>
-    <ellipse cx="64" cy="64" rx="30" ry="34" fill="${skin}"/>`
+function humanHead(skin, shape) {
+  const ears = `<ellipse cx="34" cy="68" rx="5.5" ry="7" fill="${skin}"/>
+    <ellipse cx="94" cy="68" rx="5.5" ry="7" fill="${skin}"/>`
+  if (shape === 'round') return `${ears}<circle cx="64" cy="68" r="34" fill="${skin}"/>`
+  if (shape === 'square') return `${ears}<rect x="32" y="34" width="64" height="66" rx="12" fill="${skin}"/>`
+  if (shape === 'long') return `${ears}<ellipse cx="64" cy="68" rx="22" ry="40" fill="${skin}"/>`
+  if (shape === 'wide') return `${ears}<ellipse cx="64" cy="70" rx="38" ry="26" fill="${skin}"/>`
+  return `${ears}<ellipse cx="64" cy="66" rx="28" ry="34" fill="${skin}"/>`
 }
 
-function eyes({ y = 60, gap = 13, iris = '#3a2418', look = 0, wink = false, scale = 1 }) {
+function eyes({ y = 62, gap = 12, iris = '#3a2418', look = 0, wink = false, scale = 1 }) {
   const spots = [
     [64 - gap, false],
     [64 + gap, wink],
@@ -213,13 +217,13 @@ function eyes({ y = 60, gap = 13, iris = '#3a2418', look = 0, wink = false, scal
   return spots
     .map(([x, closed]) => {
       if (closed) {
-        return `<path d="M${x - 8 * scale} ${y} Q${x} ${y + 4 * scale} ${x + 8 * scale} ${y}" fill="none" stroke="#2a160e" stroke-width="2.4" stroke-linecap="round"/>`
+        return `<path d="M${x - 5 * scale} ${y} Q${x} ${y + 2.2 * scale} ${x + 5 * scale} ${y}" fill="none" stroke="#2a160e" stroke-width="1.7" stroke-linecap="round"/>`
       }
-      const px = x + look * 1.8 * scale
-      return `<ellipse cx="${x}" cy="${y}" rx="${8.2 * scale}" ry="${9.2 * scale}" fill="#fff"/>
-        <circle cx="${px}" cy="${y + 0.6 * scale}" r="${4 * scale}" fill="${iris}"/>
-        <circle cx="${px}" cy="${y + 0.8 * scale}" r="${2.1 * scale}" fill="#140e0a"/>
-        <circle cx="${px - 1.5 * scale}" cy="${y - 1.8 * scale}" r="${1.35 * scale}" fill="#fff"/>`
+      const px = x + look * 1.1 * scale
+      return `<ellipse cx="${x}" cy="${y}" rx="${4.4 * scale}" ry="${2.4 * scale}" fill="#fff"/>
+        <circle cx="${px}" cy="${y + 0.2 * scale}" r="${1.85 * scale}" fill="${iris}"/>
+        <circle cx="${px}" cy="${y + 0.35 * scale}" r="${0.8 * scale}" fill="#140e0a"/>
+        <circle cx="${px - 0.55 * scale}" cy="${y - 0.45 * scale}" r="${0.4 * scale}" fill="#fff"/>`
     })
     .join('')
 }
@@ -268,6 +272,24 @@ function hairBack(style, color) {
       <rect x="30" y="70" width="10" height="48" rx="5" fill="${color}"/>
       <rect x="88" y="70" width="10" height="48" rx="5" fill="${color}"/>`
   }
+  if (style === 'bob') {
+    return `<path d="M28 86 C26 36 102 36 100 86 C90 70 38 70 28 86 Z" fill="${color}"/>`
+  }
+  if (style === 'ponytail') {
+    return `<path d="M84 50 C102 44 112 78 96 112" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"/>`
+  }
+  if (style === 'locs') {
+    return `<rect x="32" y="58" width="8" height="52" rx="4" fill="${color}"/>
+      <rect x="46" y="62" width="8" height="46" rx="4" fill="${color}"/>
+      <rect x="74" y="60" width="8" height="50" rx="4" fill="${color}"/>
+      <rect x="88" y="56" width="8" height="42" rx="4" fill="${color}"/>`
+  }
+  if (style === 'curls') {
+    return `<circle cx="30" cy="78" r="13" fill="${color}"/>
+      <circle cx="98" cy="78" r="13" fill="${color}"/>
+      <circle cx="40" cy="96" r="11" fill="${color}"/>
+      <circle cx="88" cy="96" r="11" fill="${color}"/>`
+  }
   return ''
 }
 
@@ -291,6 +313,18 @@ function hairFront(style, color) {
   if (style === 'moon') {
     return `<path d="M88 14 A14 14 0 1 0 88 46 A9 9 0 1 1 88 14 Z" fill="${color}"/>`
   }
+  if (style === 'bob' || style === 'ponytail' || style === 'locs' || style === 'curls') {
+    return `<path d="M34 54 C40 26 88 26 94 52 C74 42 54 42 34 54 Z" fill="${color}"/>`
+  }
+  if (style === 'bun') {
+    return `<circle cx="64" cy="28" r="12" fill="${color}"/>
+      <path d="M36 52 C40 28 88 28 92 52 C76 40 52 40 36 52 Z" fill="${color}"/>`
+  }
+  if (style === 'cap') {
+    return `<path d="M30 52 C36 28 92 28 98 50 L104 56 H28 Z" fill="${color}"/>
+      <path d="M28 54 H104" stroke="#f0d78c" stroke-width="3" stroke-linecap="round"/>`
+  }
+  if (style === 'side') return `<path d="M32 58 C28 24 96 22 98 48 C70 28 40 36 32 58 Z" fill="${color}"/>`
   return ''
 }
 
@@ -301,10 +335,10 @@ function person(p) {
     ${backdrop(p.bg, p.glow)}
     ${behind}
     ${shoulders(p.cloth, p.skin)}
-    ${humanHead(p.skin)}
+    ${humanHead(p.skin, p.shape)}
     ${eyes(p.eyes || {})}
-    ${brows(p.browY || 46, p.brows || 'calm')}
-    <ellipse cx="64" cy="70" rx="2.2" ry="3" fill="#000" fill-opacity="0.18"/>
+    ${brows(p.browY || 50, p.brows || 'calm')}
+    <ellipse cx="64" cy="72" rx="${p.nose === 'wide' ? 3.4 : 2}" ry="${p.nose === 'wide' ? 2.4 : 2.8}" fill="#000" fill-opacity="0.16"/>
     ${mouth(p.mouthY || 80, p.mouth || 'smile', p.mouthColor)}
     ${p.blush === false ? '' : blush()}
     ${front}
@@ -312,28 +346,28 @@ function person(p) {
 }
 
 const PEOPLE = [
-  { id: 'ace', bg: '#7a3e12', glow: '#f6c56b', skin: '#6b3f2a', cloth: '#1e3a5f', hair: 'crop', hc: '#1a120c', brows: 'lift', mouth: 'smirk', eyes: { iris: '#3a2418', look: 1 }, extra: '<path d="M58 96 L64 90 L70 96 L64 108 Z" fill="#f0d78c"/>' },
-  { id: 'queen', bg: '#7a1848', glow: '#f4a0c0', skin: '#e7c2a4', cloth: '#9d174d', hair: 'long', hc: '#2a1814', brows: 'soft', mouth: 'smile', eyes: { iris: '#5b3a29' }, extra: '<path d="M42 40 L52 26 L64 42 L76 26 L86 40 L80 48 H48 Z" fill="#f0d78c"/><circle cx="64" cy="28" r="3.5" fill="#fb7185"/>' },
-  { id: 'rose', bg: '#9f1239', glow: '#fda4af', skin: '#8d5524', cloth: '#9f1239', hair: 'afro', hc: '#2a160e', brows: 'soft', mouth: 'grin', eyes: { iris: '#3f2414', look: -1 }, extra: '<circle cx="96" cy="48" r="8" fill="#fb7185"/><circle cx="96" cy="48" r="3" fill="#9f1239"/>' },
-  { id: 'jester', bg: '#5b21b6', glow: '#d8b4fe', skin: '#f0c9a0', cloth: '#6d28d9', hair: 'bells', hc: '#7c3aed', brows: 'lift', mouth: 'grin', eyes: { iris: '#3a6ea5', wink: true }, extra: '' },
-  { id: 'pirate', bg: '#78350f', glow: '#fcd34d', skin: '#c68642', cloth: '#1c1917', hair: 'bandana', hc: '#b91c1c', brows: 'stern', mouth: 'smirk', eyes: { iris: '#3a2418' }, extra: '<ellipse cx="78" cy="60" rx="10" ry="8" fill="#1c1917"/><circle cx="34" cy="78" r="3" fill="#f0d78c"/>' },
-  { id: 'wizard', bg: '#4c1d95', glow: '#c4b5fd', skin: '#d4a574', cloth: '#4c1d95', hair: 'wizard', hc: '#5b21b6', brows: 'soft', mouth: 'smile', eyes: { iris: '#1d4ed8' }, extra: '<circle cx="50" cy="60" r="8" fill="none" stroke="#e2e8f0" stroke-width="2"/><circle cx="78" cy="60" r="8" fill="none" stroke="#e2e8f0" stroke-width="2"/><path d="M42 60 H86" stroke="#e2e8f0" stroke-width="2"/><path d="M48 84 Q64 96 80 84" fill="#f8fafc"/><circle cx="64" cy="22" r="5" fill="#f0d78c"/>' },
-  { id: 'knight', bg: '#475569', glow: '#e2e8f0', skin: '#c68642', cloth: '#334155', hair: 'helmet', hc: '#e2e8f0', brows: 'stern', mouth: 'smile', blush: false, eyes: { iris: '#3a2418', look: 1 }, extra: '<path d="M40 86 H88 L82 102 H46 Z" fill="#cbd5e1"/><path d="M58 90 H70 L64 100 Z" fill="#f0d78c"/>' },
-  { id: 'music', bg: '#86198f', glow: '#f5d0fe', skin: '#3f2a22', cloth: '#701a75', hair: 'braids', hc: '#1a120c', brows: 'soft', mouth: 'open', mouthColor: '#f0b0a0', eyes: { iris: '#3a2418' }, extra: '<path d="M40 52 H54" stroke="#f0abfc" stroke-width="4" stroke-linecap="round"/><circle cx="36" cy="52" r="6" fill="#f0abfc"/><path d="M74 50 H90" stroke="#f0abfc" stroke-width="4" stroke-linecap="round"/><circle cx="94" cy="50" r="6" fill="#f0abfc"/>' },
-  { id: 'diamond', bg: '#0e7490', glow: '#67e8f9', skin: '#f0c9a0', cloth: '#155e75', hair: 'bangs', hc: '#e0f2fe', brows: 'lift', mouth: 'smile', eyes: { iris: '#0e7490' }, extra: '<path d="M96 70 L108 82 L96 94 L84 82 Z" fill="#e0f2fe"/>' },
-  { id: 'comet', bg: '#c2410c', glow: '#fde68a', skin: '#e0ac7a', cloth: '#9a3412', hair: 'flame', hc: '#fbbf24', brows: 'lift', mouth: 'grin', eyes: { iris: '#7c2d12', look: 1 }, extra: '' },
-  { id: 'neon', bg: '#047857', glow: '#4ade80', skin: '#d4a574', cloth: '#064e3b', hair: 'crop', hc: '#bbf7d0', brows: 'lift', mouth: 'smirk', eyes: { iris: '#22c55e' }, extra: '<path d="M92 78 L100 70 H106 L98 86 Z" fill="#ecfdf5"/>' },
-  { id: 'leaf', bg: '#166534', glow: '#86efac', skin: '#8d5524', cloth: '#14532d', hair: 'crop', hc: '#4ade80', brows: 'soft', mouth: 'smile', eyes: { iris: '#3f2a16' }, extra: '<path d="M92 36 C104 48 100 64 88 58 C96 50 94 40 92 36 Z" fill="#4ade80"/>' },
-  { id: 'heart', bg: '#9f1239', glow: '#fda4af', skin: '#e7c2a4', cloth: '#be123c', hair: 'long', hc: '#4c0519', brows: 'soft', mouth: 'smile', eyes: { iris: '#7f1d1d' }, extra: '<path d="M96 78 C96 78 88 70 88 66 C88 62 92 60 95 62 C96 60 100 62 100 66 C100 70 96 78 96 78 Z" fill="#fb7185"/>' },
-  { id: 'spade', bg: '#334155', glow: '#cbd5e1', skin: '#f0c9a0', cloth: '#1e293b', hair: 'bangs', hc: '#0f172a', brows: 'stern', mouth: 'smirk', blush: false, eyes: { iris: '#1e293b' }, extra: '<path d="M92 86 C92 86 84 78 84 72 C84 68 88 66 90 70 C92 66 98 68 98 72 C98 78 92 86 92 86 Z" fill="#0f172a"/>' },
-  { id: 'club', bg: '#3f6212', glow: '#bef264', skin: '#e7c2a4', cloth: '#365314', hair: 'crop', hc: '#14532d', brows: 'soft', mouth: 'grin', eyes: { iris: '#3f2a16' }, extra: '<circle cx="90" cy="78" r="6" fill="#4ade80"/><circle cx="102" cy="86" r="6" fill="#4ade80"/><circle cx="80" cy="86" r="6" fill="#4ade80"/>' },
-  { id: 'fire', bg: '#9a3412', glow: '#fdba74', skin: '#c68642', cloth: '#7c2d12', hair: 'flame', hc: '#f97316', brows: 'lift', mouth: 'open', eyes: { iris: '#7c2d12' }, extra: '' },
-  { id: 'star', bg: '#b45309', glow: '#fde68a', skin: '#f3d2b3', cloth: '#a16207', hair: 'crop', hc: '#fbbf24', brows: 'soft', mouth: 'grin', eyes: { iris: '#92400e', look: -1 }, extra: '<path d="M98 40 L101 48 H110 L103 53 L106 62 L98 57 L90 62 L93 53 L86 48 H95 Z" fill="#fde68a"/>' },
-  { id: 'ice', bg: '#0369a1', glow: '#bae6fd', skin: '#f0c9a0', cloth: '#0c4a6e', hair: 'bangs', hc: '#e0f2fe', brows: 'soft', mouth: 'smile', eyes: { iris: '#0369a1' }, extra: '<path d="M96 70 L108 82 M102 70 L108 76" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>' },
-  { id: 'moon', bg: '#1e293b', glow: '#94a3b8', skin: '#d4a574', cloth: '#312e81', hair: 'moon', hc: '#fde68a', brows: 'soft', mouth: 'smile', eyes: { iris: '#1e1b4b', look: -1 }, extra: '' },
-  { id: 'dice', bg: '#991b1b', glow: '#fecaca', skin: '#e0ac7a', cloth: '#7f1d1d', hair: 'crop', hc: '#450a0a', brows: 'lift', mouth: 'grin', eyes: { iris: '#7f1d1d', wink: true }, extra: '<rect x="88" y="28" width="22" height="22" rx="4" fill="#fff"/><circle cx="94" cy="34" r="1.6" fill="#991b1b"/><circle cx="104" cy="44" r="1.6" fill="#991b1b"/>' },
-  { id: 'crown', bg: '#a16207', glow: '#fde047', skin: '#8d5524', cloth: '#854d0e', hair: 'crop', hc: '#422006', brows: 'calm', mouth: 'smile', eyes: { iris: '#3f2a16' }, extra: '<path d="M36 36 L44 18 L56 34 L64 14 L72 34 L84 18 L92 36 Z" fill="#facc15"/><circle cx="44" cy="18" r="3" fill="#fb7185"/><circle cx="64" cy="14" r="3" fill="#fb7185"/><circle cx="84" cy="18" r="3" fill="#fb7185"/>' },
-  { id: 'skull', bg: '#475569', glow: '#e2e8f0', skin: '#f8fafc', cloth: '#334155', hair: 'crop', hc: '#1e293b', brows: 'lift', mouth: 'grin', blush: false, mouthColor: '#1e293b', eyes: { iris: '#0f172a', scale: 1.05 }, extra: '<circle cx="28" cy="40" r="5" fill="#fb7185"/><circle cx="100" cy="36" r="4" fill="#f0d78c"/>' },
+  { id: 'ace', shape: 'square', nose: 'wide', bg: '#7a3e12', glow: '#f6c56b', skin: '#6b3f2a', cloth: '#1e3a5f', hair: 'side', hc: '#1a120c', brows: 'lift', mouth: 'smirk', eyes: { iris: '#3a2418', look: 1 }, extra: '<path d="M46 86 Q64 92 82 86 Q78 98 64 100 Q50 98 46 86 Z" fill="#3a2414"/><path d="M58 96 L64 90 L70 96 L64 108 Z" fill="#f0d78c"/>' },
+  { id: 'queen', shape: 'long', bg: '#7a1848', glow: '#f4a0c0', skin: '#e7c2a4', cloth: '#9d174d', hair: 'long', hc: '#2a1814', brows: 'soft', mouth: 'smile', eyes: { iris: '#5b3a29', gap: 11, y: 64 }, extra: '<path d="M42 40 L52 26 L64 42 L76 26 L86 40 L80 48 H48 Z" fill="#f0d78c"/><circle cx="64" cy="28" r="3.5" fill="#fb7185"/><circle cx="28" cy="78" r="3" fill="#f0d78c"/><circle cx="100" cy="78" r="3" fill="#f0d78c"/>' },
+  { id: 'rose', shape: 'round', bg: '#9f1239', glow: '#fda4af', skin: '#8d5524', cloth: '#9f1239', hair: 'afro', hc: '#2a160e', brows: 'soft', mouth: 'grin', eyes: { iris: '#3f2414', look: -1 }, extra: '<circle cx="96" cy="48" r="8" fill="#fb7185"/><circle cx="96" cy="48" r="3" fill="#9f1239"/>' },
+  { id: 'jester', shape: 'wide', bg: '#5b21b6', glow: '#d8b4fe', skin: '#f0c9a0', cloth: '#6d28d9', hair: 'bells', hc: '#7c3aed', brows: 'lift', mouth: 'grin', eyes: { iris: '#3a6ea5', wink: true }, extra: '' },
+  { id: 'pirate', shape: 'square', nose: 'wide', bg: '#78350f', glow: '#fcd34d', skin: '#c68642', cloth: '#1c1917', hair: 'bandana', hc: '#b91c1c', brows: 'stern', mouth: 'smirk', eyes: { iris: '#3a2418', y: 62 }, extra: '<ellipse cx="78" cy="62" rx="10" ry="7" fill="#1c1917"/><circle cx="34" cy="78" r="3" fill="#f0d78c"/><path d="M48 88 Q64 94 70 86" fill="#5c3a28"/>' },
+  { id: 'wizard', shape: 'long', bg: '#4c1d95', glow: '#c4b5fd', skin: '#d4a574', cloth: '#4c1d95', hair: 'wizard', hc: '#5b21b6', brows: 'soft', mouth: 'smile', eyes: { iris: '#1d4ed8' }, extra: '<circle cx="52" cy="62" r="7" fill="none" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="76" cy="62" r="7" fill="none" stroke="#e2e8f0" stroke-width="1.6"/><path d="M45 62 H83" stroke="#e2e8f0" stroke-width="1.6"/><path d="M48 90 Q64 102 80 90" fill="#f8fafc"/><circle cx="64" cy="22" r="5" fill="#f0d78c"/>' },
+  { id: 'knight', shape: 'square', bg: '#475569', glow: '#e2e8f0', skin: '#c68642', cloth: '#334155', hair: 'helmet', hc: '#e2e8f0', brows: 'stern', mouth: 'smile', blush: false, eyes: { iris: '#3a2418', look: 1 }, extra: '<path d="M40 86 H88 L82 102 H46 Z" fill="#cbd5e1"/><path d="M58 90 H70 L64 100 Z" fill="#f0d78c"/>' },
+  { id: 'music', shape: 'oval', bg: '#86198f', glow: '#f5d0fe', skin: '#3f2a22', cloth: '#701a75', hair: 'locs', hc: '#1a120c', brows: 'soft', mouth: 'open', mouthColor: '#f0b0a0', eyes: { iris: '#3a2418' }, extra: '<circle cx="30" cy="76" r="3.2" fill="#f0abfc"/><circle cx="98" cy="74" r="3.2" fill="#f0abfc"/>' },
+  { id: 'diamond', shape: 'oval', bg: '#0e7490', glow: '#67e8f9', skin: '#f0c9a0', cloth: '#155e75', hair: 'bob', hc: '#e0f2fe', brows: 'lift', mouth: 'smirk', eyes: { iris: '#0e7490', gap: 13, look: -1 }, extra: '<path d="M96 70 L108 82 L96 94 L84 82 Z" fill="#e0f2fe"/><circle cx="30" cy="80" r="2.4" fill="#e0f2fe"/>' },
+  { id: 'comet', shape: 'round', bg: '#c2410c', glow: '#fde68a', skin: '#e0ac7a', cloth: '#9a3412', hair: 'flame', hc: '#fbbf24', brows: 'lift', mouth: 'grin', eyes: { iris: '#7c2d12', look: 1 }, extra: '' },
+  { id: 'neon', shape: 'wide', bg: '#047857', glow: '#4ade80', skin: '#d4a574', cloth: '#064e3b', hair: 'cap', hc: '#bbf7d0', brows: 'lift', mouth: 'smirk', eyes: { iris: '#14532d' }, extra: '<path d="M92 78 L100 70 H106 L98 86 Z" fill="#ecfdf5"/>' },
+  { id: 'leaf', shape: 'round', bg: '#166534', glow: '#86efac', skin: '#8d5524', cloth: '#14532d', hair: 'curls', hc: '#166534', brows: 'soft', mouth: 'smile', eyes: { iris: '#3f2a16' }, extra: '<path d="M96 34 C108 46 104 62 92 56 C100 48 98 38 96 34 Z" fill="#4ade80"/>' },
+  { id: 'heart', shape: 'oval', bg: '#9f1239', glow: '#fda4af', skin: '#f3d2b3', cloth: '#be123c', hair: 'ponytail', hc: '#4c0519', brows: 'soft', mouth: 'grin', eyes: { iris: '#7f1d1d', gap: 10, y: 60 }, extra: '<path d="M96 78 C96 78 88 70 88 66 C88 62 92 60 95 62 C96 60 100 62 100 66 C100 70 96 78 96 78 Z" fill="#fb7185"/>' },
+  { id: 'spade', shape: 'long', bg: '#334155', glow: '#cbd5e1', skin: '#f6e2cf', cloth: '#1e293b', hair: 'side', hc: '#0f172a', brows: 'stern', mouth: 'smirk', blush: false, eyes: { iris: '#1e293b' }, extra: '<path d="M92 86 C92 86 84 78 84 72 C84 68 88 66 90 70 C92 66 98 68 98 72 C98 78 92 86 92 86 Z" fill="#0f172a"/>' },
+  { id: 'club', shape: 'round', bg: '#3f6212', glow: '#bef264', skin: '#e7c2a4', cloth: '#365314', hair: 'bun', hc: '#14532d', brows: 'soft', mouth: 'grin', eyes: { iris: '#3f2a16' }, extra: '<circle cx="90" cy="78" r="6" fill="#4ade80"/><circle cx="102" cy="86" r="6" fill="#4ade80"/><circle cx="80" cy="86" r="6" fill="#4ade80"/>' },
+  { id: 'fire', shape: 'square', bg: '#9a3412', glow: '#fdba74', skin: '#a15c38', cloth: '#7c2d12', hair: 'flame', hc: '#f97316', brows: 'lift', mouth: 'open', eyes: { iris: '#7c2d12' }, extra: '<circle cx="48" cy="74" r="1.1" fill="#7c2d12"/><circle cx="56" cy="70" r="1" fill="#7c2d12"/><circle cx="74" cy="72" r="1.1" fill="#7c2d12"/>' },
+  { id: 'star', shape: 'round', bg: '#b45309', glow: '#fde68a', skin: '#f3d2b3', cloth: '#a16207', hair: 'bob', hc: '#fbbf24', brows: 'soft', mouth: 'grin', eyes: { iris: '#92400e', look: -1 }, extra: '<path d="M98 40 L101 48 H110 L103 53 L106 62 L98 57 L90 62 L93 53 L86 48 H95 Z" fill="#fde68a"/>' },
+  { id: 'ice', shape: 'oval', bg: '#0369a1', glow: '#bae6fd', skin: '#f6e2cf', cloth: '#0c4a6e', hair: 'bangs', hc: '#e0f2fe', brows: 'soft', mouth: 'smile', eyes: { iris: '#0369a1' }, extra: '<path d="M96 70 L108 82 M102 70 L108 76" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>' },
+  { id: 'moon', shape: 'long', bg: '#1e293b', glow: '#94a3b8', skin: '#d4a574', cloth: '#312e81', hair: 'moon', hc: '#fde68a', brows: 'soft', mouth: 'smirk', eyes: { iris: '#1e1b4b', look: -1, gap: 14, y: 64 }, extra: '' },
+  { id: 'dice', shape: 'wide', bg: '#991b1b', glow: '#fecaca', skin: '#e0ac7a', cloth: '#7f1d1d', hair: 'cap', hc: '#450a0a', brows: 'lift', mouth: 'grin', eyes: { iris: '#7f1d1d', wink: true }, extra: '<rect x="88" y="28" width="22" height="22" rx="4" fill="#fff"/><circle cx="94" cy="34" r="1.6" fill="#991b1b"/><circle cx="104" cy="44" r="1.6" fill="#991b1b"/>' },
+  { id: 'crown', shape: 'square', nose: 'wide', bg: '#a16207', glow: '#fde047', skin: '#5c3317', cloth: '#854d0e', hair: 'curls', hc: '#422006', brows: 'calm', mouth: 'smile', eyes: { iris: '#3f2a16' }, extra: '<path d="M36 36 L44 18 L56 34 L64 14 L72 34 L84 18 L92 36 Z" fill="#facc15"/><circle cx="44" cy="18" r="3" fill="#fb7185"/><circle cx="64" cy="14" r="3" fill="#fb7185"/><circle cx="84" cy="18" r="3" fill="#fb7185"/>' },
+  { id: 'skull', shape: 'round', bg: '#475569', glow: '#e2e8f0', skin: '#f8fafc', cloth: '#334155', hair: 'crop', hc: '#1e293b', brows: 'lift', mouth: 'grin', blush: false, mouthColor: '#1e293b', eyes: { iris: '#0f172a', scale: 1.05 }, extra: '<circle cx="28" cy="40" r="5" fill="#fb7185"/><circle cx="100" cy="36" r="4" fill="#f0d78c"/>' },
 ]
 
 for (const p of PEOPLE) write(`public/characters/${p.id}.svg`, person(p))
@@ -409,7 +443,7 @@ const ANIMALS = {
     <ellipse cx="88" cy="96" rx="16" ry="18" fill="#fb7185"/>
     <ellipse cx="64" cy="78" rx="16" ry="28" fill="#4c0519"/>
     <circle cx="64" cy="52" r="16" fill="#fbcfe8"/>
-    ${eyes({ y: 52, gap: 6, iris: '#4c0519', scale: 0.7 })}
+    ${eyes({ y: 52, gap: 6, iris: '#4c0519', scale: 1 })}
     ${mouth(60, 'smile', '#9d174d')}`),
   alien: animal('#166534', '#86efac', `
     <ellipse cx="64" cy="118" rx="36" ry="22" fill="#14532d"/>
@@ -427,7 +461,7 @@ const ANIMALS = {
     <rect x="34" y="96" width="60" height="28" rx="10" fill="#334155"/>
     <rect x="36" y="40" width="56" height="58" rx="14" fill="#cbd5e1"/>
     <rect x="46" y="52" width="36" height="28" rx="6" fill="#0f172a"/>
-    ${eyes({ y: 64, gap: 8, iris: '#22d3ee', scale: 0.72 })}
+    ${eyes({ y: 64, gap: 8, iris: '#22d3ee', scale: 1.05 })}
     <path d="M52 74 H76" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
     <rect x="58" y="24" width="12" height="16" rx="4" fill="#64748b"/>
     <circle cx="64" cy="22" r="6" fill="#f0d78c"/>`),

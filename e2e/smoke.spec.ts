@@ -171,6 +171,7 @@ test('quit match asks for confirmation', async ({ page }) => {
 
 test('stats page shows career sections without export controls', async ({ page }) => {
   await page.getByRole('button', { name: 'Career' }).click()
+  await page.getByRole('tab', { name: 'Career', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'All games' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Goals' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy snapshot' })).not.toBeVisible()

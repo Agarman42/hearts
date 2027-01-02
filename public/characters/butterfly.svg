@@ -15,13 +15,13 @@
     <ellipse cx="88" cy="96" rx="16" ry="18" fill="#fb7185"/>
     <ellipse cx="64" cy="78" rx="16" ry="28" fill="#4c0519"/>
     <circle cx="64" cy="52" r="16" fill="#fbcfe8"/>
-    <ellipse cx="58" cy="52" rx="5.739999999999999" ry="6.4399999999999995" fill="#fff"/>
-        <circle cx="58" cy="52.42" r="2.8" fill="#4c0519"/>
-        <circle cx="58" cy="52.56" r="1.47" fill="#140e0a"/>
-        <circle cx="56.95" cy="50.74" r="0.945" fill="#fff"/><ellipse cx="70" cy="52" rx="5.739999999999999" ry="6.4399999999999995" fill="#fff"/>
-        <circle cx="70" cy="52.42" r="2.8" fill="#4c0519"/>
-        <circle cx="70" cy="52.56" r="1.47" fill="#140e0a"/>
-        <circle cx="68.95" cy="50.74" r="0.945" fill="#fff"/>
+    <ellipse cx="58" cy="52" rx="4.4" ry="2.4" fill="#fff"/>
+        <circle cx="58" cy="52.2" r="1.85" fill="#4c0519"/>
+        <circle cx="58" cy="52.35" r="0.8" fill="#140e0a"/>
+        <circle cx="57.45" cy="51.55" r="0.4" fill="#fff"/><ellipse cx="70" cy="52" rx="4.4" ry="2.4" fill="#fff"/>
+        <circle cx="70" cy="52.2" r="1.85" fill="#4c0519"/>
+        <circle cx="70" cy="52.35" r="0.8" fill="#140e0a"/>
+        <circle cx="69.45" cy="51.55" r="0.4" fill="#fff"/>
     <path d="M52 60 Q64 70 76 60" fill="none" stroke="#9d174d" stroke-width="2.5" stroke-linecap="round"/></g>
   <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

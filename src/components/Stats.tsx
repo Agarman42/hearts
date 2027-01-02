@@ -69,7 +69,7 @@ function formatDate(ts: number): string {
 
 export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default' }: Props) {
   const [game, setGame] = useState<AvailableGameId>(initialGame)
-  const [panel, setPanel] = useState<StatsPanel>('today')
+  const [panel, setPanel] = useState<StatsPanel>(initialFocus === 'trophies' ? 'trophies' : 'today')
   const dailyChallengesRef = useRef<HTMLElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
 

@@ -61,6 +61,30 @@ for (const size of SIZES) {
     expect(felt && you).toBeTruthy()
     if (!felt || !you) return
     expect(overlaps(felt, you), 'trick circle overlaps the player panel').toBe(false)
+    const hintInside = await page.evaluate(() => {
+      const feltEl = document.querySelector('[data-trick-felt]')
+      const text = document.querySelector('.trick__hint span:last-child')
+      if (!(feltEl instanceof HTMLElement) || !(text instanceof HTMLElement)) return false
+      const fr = feltEl.getBoundingClientRect()
+      const tr = text.getBoundingClientRect()
+      const cx = fr.left + fr.width / 2
+      const cy = fr.top + fr.height / 2
+      const radius = Math.min(fr.width, fr.height) / 2 - 4
+      const corners = [
+        [tr.left, tr.top],
+        [tr.right, tr.top],
+        [tr.left, tr.bottom],
+        [tr.right, tr.bottom],
+      ]
+      const inside = corners.every(([x, y]) => {
+        const dx = x - cx
+        const dy = y - cy
+        return dx * dx + dy * dy <= radius * radius
+      })
+      const clipped = text.scrollWidth > text.clientWidth + 1 || text.scrollHeight > text.clientHeight + 1
+      return inside && !clipped && tr.width > 8 && tr.height > 8
+    })
+    expect(hintInside, 'PLAY A CARD stays inside the circle').toBe(true)
     const hit = await page.evaluate(() => {
       const el = document.querySelector('[data-trick-felt]')
       if (!el) return 'missing'
@@ -94,6 +118,18 @@ for (const size of SIZES) {
     expect(card.y, 'card top').toBeGreaterThanOrEqual(felt.y - 1)
     expect(card.x + card.width, 'card right').toBeLessThanOrEqual(felt.x + felt.width + 1)
     expect(card.y + card.height, 'card bottom').toBeLessThanOrEqual(felt.y + felt.height + 1)
+    if (size.name === '360x640') {
+      expect(card.width, 'played card width').toBeGreaterThanOrEqual(64)
+      expect(card.height, 'played card height').toBeGreaterThanOrEqual(80)
+    }
+    const win = await page.locator('[data-trick-card] .card__winning-badge').boundingBox()
+    const nameBox = await label.boundingBox()
+    expect(win && nameBox, 'WIN label and player name').toBeTruthy()
+    if (win && nameBox) {
+      expect(overlaps(win, card), 'WIN label covers the card').toBe(false)
+      expect(overlaps(nameBox, card), 'player name covers the card').toBe(false)
+      expect(nameBox.height, 'player name stays visible').toBeGreaterThanOrEqual(12)
+    }
     const seats = page.locator('.seat')
     const count = await seats.count()
     for (let i = 0; i < count; i++) {
@@ -159,6 +195,61 @@ test('desktop euchre sheet clears and matches the player bar', async ({ page }) 
   expect(hud.y - (actions.y + actions.height), 'gap under the pick-up box').toBeGreaterThanOrEqual(8)
   expect(Math.abs(sheet.width - hud.width), 'sheet and player bar widths').toBeLessThanOrEqual(4)
   expect(hud.y, 'player bar stays below the sheet').toBeGreaterThanOrEqual(sheet.y + sheet.height - 2)
+})
+
+test('desktop euchre side seats keep a full panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openSeeded(page, FIXTURES.euchreRound1Pickup)
+  for (const pos of ['west', 'east'] as const) {
+    const seat = page.locator(`.seat--${pos}`)
+    await expect(seat.locator('.seat__name')).toHaveText(pos === 'west' ? 'Angie' : 'Heather')
+    await expect(seat.locator('.seat__diff')).toHaveText('Medium')
+    await expect(seat.locator('.seat__score-value')).toBeVisible()
+    await expect(seat.locator('.seat__chip--tricks')).toBeVisible()
+    const avatar = await seat.locator('.avatar').boundingBox()
+    const fan = await seat.locator('.seat__fan .card').first().boundingBox()
+    expect(avatar && fan, `${pos} portrait and card back`).toBeTruthy()
+    if (!avatar || !fan) continue
+    expect(overlaps(avatar, fan), `${pos} card back is tucked behind the portrait`).toBe(false)
+    expect(fan.y + fan.height, `${pos} card back sits above the portrait`).toBeLessThanOrEqual(avatar.y + 4)
+  }
+})
+
+test('trophy cards stay readable', async ({ page }) => {
+  for (const size of SIZES) {
+    await page.setViewportSize({ width: size.width, height: size.height })
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Career' }).click()
+    await page.getByRole('tab', { name: 'Trophies' }).click()
+    const cards = page.locator('#stats-panel-trophies .ach-card')
+    await expect(cards.first()).toBeVisible()
+    const desc = cards.first().locator('.ach-card__desc')
+    const lum = await desc.evaluate((el) => {
+      const color = getComputedStyle(el).color
+      const parts = color.match(/[\d.]+/g)?.map(Number) ?? []
+      const r = parts[0] ?? 0
+      const g = parts[1] ?? 0
+      const b = parts[2] ?? 0
+      const a = parts[3] ?? 1
+      return ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * a
+    })
+    expect(lum, 'locked trophy description contrast').toBeGreaterThan(0.62)
+    const first = await cards.nth(0).boundingBox()
+    const second = await cards.nth(1).boundingBox()
+    expect(first && second).toBeTruthy()
+    if (!first || !second) continue
+    if (size.width <= 640) {
+      expect(Math.abs(first.x - second.x), 'phone trophies use one column').toBeLessThanOrEqual(2)
+      expect(first.width, 'trophy text has room').toBeGreaterThan(size.width * 0.7)
+    } else {
+      expect(second.x, 'desktop trophies sit side by side').toBeGreaterThan(first.x + first.width * 0.4)
+      expect(Math.abs(first.y - second.y), 'side by side cards align at the top').toBeLessThanOrEqual(2)
+      expect(
+        Math.abs(first.y + first.height - (second.y + second.height)),
+        'side by side cards align at the bottom',
+      ).toBeLessThanOrEqual(2)
+    }
+  }
 })
 
 test('home daily description stays readable at 360x640', async ({ page }) => {

@@ -260,6 +260,7 @@ for (const game of ['hearts', 'spades', 'euchre'] as const) {
     }
 
     await page.getByRole('button', { name: 'Career' }).click()
+    await page.getByRole('tab', { name: 'Career', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'All games' })).toBeVisible()
     await expect(page.getByText('Friends').first()).toBeVisible()
     if (game === 'hearts') {

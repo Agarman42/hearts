@@ -684,27 +684,85 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
-.table-screen--euchre-bid .table-grid__west,
-.table-screen--euchre-bid .table-grid__east,
-.table-screen--euchre-loner .table-grid__west,
-.table-screen--euchre-loner .table-grid__east,
-.table-screen--euchre-discard .table-grid__west,
-.table-screen--euchre-discard .table-grid__east {
-  align-self: start;
-  padding-top: 0.2rem;
-  max-width: 118px;
-  overflow: visible;
-}
+/* Phones only. A wide table keeps the same vertical panels as Hearts.
+   The side tracks are capped so a dealer chip cannot lay out past the screen. */
+@container parlour (max-width: 799px) {
+  .table-screen--euchre-bid .table-grid,
+  .table-screen--euchre-loner .table-grid,
+  .table-screen--euchre-discard .table-grid {
+    grid-template-columns: minmax(0, 108px) minmax(0, 1fr) minmax(0, 108px);
+  }
 
-.table-screen--euchre-bid .seat--west,
-.table-screen--euchre-bid .seat--east,
-.table-screen--euchre-loner .seat--west,
-.table-screen--euchre-loner .seat--east,
-.table-screen--euchre-discard .seat--west,
-.table-screen--euchre-discard .seat--east {
-  width: auto;
-  max-width: 118px;
-  min-width: 0;
+  .table-screen--euchre-bid .table-grid__west,
+  .table-screen--euchre-bid .table-grid__east,
+  .table-screen--euchre-loner .table-grid__west,
+  .table-screen--euchre-loner .table-grid__east,
+  .table-screen--euchre-discard .table-grid__west,
+  .table-screen--euchre-discard .table-grid__east {
+    align-self: start;
+    padding-top: 0.2rem;
+    width: 100%;
+    max-width: 108px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .table-screen--euchre-bid .seat--west,
+  .table-screen--euchre-bid .seat--east,
+  .table-screen--euchre-loner .seat--west,
+  .table-screen--euchre-loner .seat--east,
+  .table-screen--euchre-discard .seat--west,
+  .table-screen--euchre-discard .seat--east {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .table-screen--euchre-bid .seat--west .seat__core,
+  .table-screen--euchre-bid .seat--east .seat__core,
+  .table-screen--euchre-loner .seat--west .seat__core,
+  .table-screen--euchre-loner .seat--east .seat__core,
+  .table-screen--euchre-discard .seat--west .seat__core,
+  .table-screen--euchre-discard .seat--east .seat__core {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .table-screen--euchre-bid .seat--west .seat__info,
+  .table-screen--euchre-bid .seat--east .seat__info,
+  .table-screen--euchre-loner .seat--west .seat__info,
+  .table-screen--euchre-loner .seat--east .seat__info,
+  .table-screen--euchre-discard .seat--west .seat__info,
+  .table-screen--euchre-discard .seat--east .seat__info {
+    flex: 1 1 0%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .table-screen--euchre-bid .seat--west .seat__name-line,
+  .table-screen--euchre-bid .seat--east .seat__name-line,
+  .table-screen--euchre-loner .seat--west .seat__name-line,
+  .table-screen--euchre-loner .seat--east .seat__name-line,
+  .table-screen--euchre-discard .seat--west .seat__name-line,
+  .table-screen--euchre-discard .seat--east .seat__name-line {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .table-screen--euchre-bid .seat--west .seat__name,
+  .table-screen--euchre-bid .seat--east .seat__name,
+  .table-screen--euchre-loner .seat--west .seat__name,
+  .table-screen--euchre-loner .seat--east .seat__name,
+  .table-screen--euchre-discard .seat--west .seat__name,
+  .table-screen--euchre-discard .seat--east .seat__name {
+    max-width: 100%;
+    min-width: 0;
+  }
 }
 
 .table-screen--euchre-bid .seat__name,
@@ -771,6 +829,212 @@
   .table-screen--euchre-loner .euchre-table-stage,
   .table-screen--euchre-discard .euchre-table-stage {
     padding-bottom: 16px;
+  }
+
+  /* Full side panels. The short-felt row is for phones, not this width. */
+  .table-screen--euchre .table-grid {
+    grid-template-columns: 148px minmax(0, 1fr) 148px;
+  }
+
+  .table-screen--euchre .table-grid__west,
+  .table-screen--euchre .table-grid__east {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    overflow: hidden;
+    align-self: start;
+  }
+
+  .table-screen--euchre .seat--west,
+  .table-screen--euchre .seat--east {
+    flex-direction: column;
+    align-items: center;
+    width: 124px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px 8px 10px;
+    gap: 4px;
+  }
+
+  .table-screen--euchre .seat--west .seat__core,
+  .table-screen--euchre .seat--east .seat__core {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 4px;
+  }
+
+  .table-screen--euchre .seat--west .avatar,
+  .table-screen--euchre .seat--east .avatar {
+    --avatar-size: 64px;
+    --avatar-emoji: 28px;
+  }
+
+  .table-screen--euchre .seat--west .seat__name-line,
+  .table-screen--euchre .seat--east .seat__name-line {
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .table-screen--euchre .seat--west .seat__name,
+  .table-screen--euchre .seat--east .seat__name {
+    max-width: 100%;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .table-screen--euchre .seat--west .seat__score-line,
+  .table-screen--euchre .seat--east .seat__score-line,
+  .table-screen--euchre .seat--west .seat__penalties,
+  .table-screen--euchre .seat--east .seat__penalties {
+    display: flex;
+  }
+
+  .table-screen--euchre .seat--west .seat__diff,
+  .table-screen--euchre .seat--east .seat__diff {
+    display: inline-flex;
+  }
+
+  .table-screen--euchre .seat--west .seat__fan,
+  .table-screen--euchre .seat--east .seat__fan {
+    display: block;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 40px;
+    height: 56px;
+    margin: 0 auto 4px;
+    transform: none;
+    overflow: visible;
+  }
+
+  .table-screen--euchre .seat--west .seat__fan-card:nth-child(n + 2),
+  .table-screen--euchre .seat--east .seat__fan-card:nth-child(n + 2) {
+    display: none;
+  }
+
+  .table-screen--euchre .seat--west .seat__fan-card,
+  .table-screen--euchre .seat--east .seat__fan-card {
+    position: relative;
+    left: auto;
+    top: auto;
+  }
+
+  .table-screen--euchre .seat--west .seat__fan .card,
+  .table-screen--euchre .seat--east .seat__fan .card {
+    --card-w: 40px;
+    --card-h: 56px;
+    transform: none;
+  }
+}
+
+/* Discard at a short wide window. The sheet padding stays small so the
+   side panels remain inside the felt, with a gap above the player bar. */
+@container parlour (min-width: 800px) and (max-height: 1040px) {
+  .table-screen--euchre-discard .euchre-table-stage {
+    padding-top: 0;
+    padding-bottom: 8px;
+  }
+}
+
+/* A wide window can still have a short felt (landscape, or the update bar).
+   The grid stays in its row. The full column is only for a tall felt. */
+@container parlour (min-width: 800px) {
+  .table-screen--euchre-bid .table-grid,
+  .table-screen--euchre-loner .table-grid,
+  .table-screen--euchre-discard .table-grid {
+    min-height: 0;
+    max-height: 100%;
+  }
+}
+
+@container table-grid (max-height: 280px) {
+  .table-screen--euchre .seat--west,
+  .table-screen--euchre .seat--east {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    padding: 2px 4px;
+    gap: 4px;
+  }
+
+  .table-screen--euchre .seat--west .seat__core,
+  .table-screen--euchre .seat--east .seat__core {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    gap: 4px;
+  }
+
+  .table-screen--euchre .seat--west .avatar,
+  .table-screen--euchre .seat--east .avatar {
+    --avatar-size: 36px;
+    --avatar-emoji: 16px;
+  }
+
+  .table-screen--euchre .seat--west .seat__name-line,
+  .table-screen--euchre .seat--east .seat__name-line {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .table-screen--euchre .seat--west .seat__name,
+  .table-screen--euchre .seat--east .seat__name {
+    font-size: 12px;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .table-screen--euchre .seat--west .seat__score-line,
+  .table-screen--euchre .seat--east .seat__score-line,
+  .table-screen--euchre .seat--west .seat__penalties,
+  .table-screen--euchre .seat--east .seat__penalties,
+  .table-screen--euchre .seat--west .seat__diff,
+  .table-screen--euchre .seat--east .seat__diff {
+    display: none;
+  }
+
+  .table-screen--euchre .seat--west .seat__fan,
+  .table-screen--euchre .seat--east .seat__fan {
+    display: none;
+  }
+}
+
+/* The wide-window kitty face is 100px. A short center uses the smaller face
+   so the upcard stays above the sheet. */
+@container table-center (max-height: 420px) {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 44px;
+    --card-h: 62px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 44px;
+    height: 62px;
+  }
+}
+
+@container table-center (max-height: 240px) {
+  .table-screen--euchre-bid .euchre-kitty--center-stage .card--trick {
+    --card-w: 36px;
+    --card-h: 50px;
+  }
+
+  .table-screen--euchre-bid .euchre-kitty--center-stage .euchre-kitty__stack,
+  .table-screen--euchre-bid .euchre-kitty--active .euchre-kitty__stack {
+    width: 36px;
+    height: 50px;
   }
 }
 

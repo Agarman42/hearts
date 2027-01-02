@@ -428,17 +428,22 @@
   align-items: stretch;
 }
 
+@media (max-width: 640px) {
+  .ach-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ach-card {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 8px;
+  gap: 10px;
   align-items: start;
   height: 100%;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  opacity: 0.55;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .ach-card--unlocked {
@@ -479,18 +484,19 @@
 }
 
 .ach-card__desc {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  color: rgba(226, 232, 240, 0.48);
+  line-height: 1.35;
+  color: rgba(241, 245, 249, 0.9);
 }
 
 .ach-card__progress {
-  margin-top: 2px;
-  font-size: 10px;
+  margin-top: 4px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(253, 230, 138, 0.55);
+  color: rgba(253, 230, 138, 0.92);
 }
 
 .ach-card__check {
@@ -501,9 +507,10 @@
 
 .stats-card__intro {
   margin: -4px 0 12px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: rgba(226, 232, 240, 0.48);
+  line-height: 1.35;
+  color: rgba(241, 245, 249, 0.88);
 }
 
 .goal-list {

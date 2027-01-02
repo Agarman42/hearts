@@ -13,18 +13,17 @@
     
     <ellipse cx="64" cy="124" rx="52" ry="32" fill="#334155"/>
     <path d="M46 96 Q64 108 82 96 L86 118 H42 Z" fill="#c68642"/>
-    <ellipse cx="36" cy="66" rx="7" ry="9" fill="#c68642"/>
-    <ellipse cx="92" cy="66" rx="7" ry="9" fill="#c68642"/>
-    <ellipse cx="64" cy="64" rx="30" ry="34" fill="#c68642"/>
-    <ellipse cx="51" cy="60" rx="8.2" ry="9.2" fill="#fff"/>
-        <circle cx="52.8" cy="60.6" r="4" fill="#3a2418"/>
-        <circle cx="52.8" cy="60.8" r="2.1" fill="#140e0a"/>
-        <circle cx="51.3" cy="58.2" r="1.35" fill="#fff"/><ellipse cx="77" cy="60" rx="8.2" ry="9.2" fill="#fff"/>
-        <circle cx="78.8" cy="60.6" r="4" fill="#3a2418"/>
-        <circle cx="78.8" cy="60.8" r="2.1" fill="#140e0a"/>
-        <circle cx="77.3" cy="58.2" r="1.35" fill="#fff"/>
-    <path d="M46 46 Q54 49 62 47 M66 47 Q74 49 82 46" fill="none" stroke="#2a160e" stroke-width="2.3" stroke-linecap="round"/>
-    <ellipse cx="64" cy="70" rx="2.2" ry="3" fill="#000" fill-opacity="0.18"/>
+    <ellipse cx="34" cy="68" rx="5.5" ry="7" fill="#c68642"/>
+    <ellipse cx="94" cy="68" rx="5.5" ry="7" fill="#c68642"/><rect x="32" y="34" width="64" height="66" rx="12" fill="#c68642"/>
+    <ellipse cx="52" cy="62" rx="4.4" ry="2.4" fill="#fff"/>
+        <circle cx="53.1" cy="62.2" r="1.85" fill="#3a2418"/>
+        <circle cx="53.1" cy="62.35" r="0.8" fill="#140e0a"/>
+        <circle cx="52.550000000000004" cy="61.55" r="0.4" fill="#fff"/><ellipse cx="76" cy="62" rx="4.4" ry="2.4" fill="#fff"/>
+        <circle cx="77.1" cy="62.2" r="1.85" fill="#3a2418"/>
+        <circle cx="77.1" cy="62.35" r="0.8" fill="#140e0a"/>
+        <circle cx="76.55" cy="61.55" r="0.4" fill="#fff"/>
+    <path d="M46 50 Q54 53 62 51 M66 51 Q74 53 82 50" fill="none" stroke="#2a160e" stroke-width="2.3" stroke-linecap="round"/>
+    <ellipse cx="64" cy="72" rx="2" ry="2.8" fill="#000" fill-opacity="0.16"/>
     <path d="M52 80 Q64 90 76 80" fill="none" stroke="#7a3040" stroke-width="2.5" stroke-linecap="round"/>
     
     <path d="M34 50 C34 22 94 22 94 50 C78 38 50 38 34 50 Z" fill="#e2e8f0"/>

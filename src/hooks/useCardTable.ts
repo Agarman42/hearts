@@ -46,7 +46,7 @@ function clearRoomSearch(): void {
   window.history.replaceState({}, '', `${url.pathname}${q ? `?${q}` : ''}${url.hash}`)
 }
 
-export type StatsFocus = 'default' | 'daily-challenges'
+export type StatsFocus = 'default' | 'daily-challenges' | 'trophies'
 
 export type StatsOpenArg =
   | AvailableGameId
@@ -57,7 +57,8 @@ function resolveStatsOpen(arg?: StatsOpenArg): {
   focus: StatsFocus
 } {
   if (!arg) return { focus: 'default' }
-  if (typeof arg === 'string') return { gameId: arg, focus: 'default' }
+  // A recent match opens that game's trophies. The Career button stays on Today.
+  if (typeof arg === 'string') return { gameId: arg, focus: 'trophies' }
   return { gameId: arg.gameId, focus: arg.focus ?? 'default' }
 }
 
@@ -67,7 +68,7 @@ export function useCardTable() {
   const [prefs, setPrefs] = useState(() => loadPrefs())
   const [activeGame, setActiveGame] = useState<GameId>(initialActiveGame)
   const [statsGame, setStatsGame] = useState<AvailableGameId>('hearts')
-  const [statsFocus, setStatsFocus] = useState<'default' | 'daily-challenges'>('default')
+  const [statsFocus, setStatsFocus] = useState<StatsFocus>('default')
   const [homeEpoch, setHomeEpoch] = useState(0)
   const [friendsGameId, setFriendsGameId] = useState<GameId | null>(deepLink?.gameId ?? null)
   const [friendsRoomCode, setFriendsRoomCode] = useState<string | null>(deepLink?.code ?? null)
@@ -239,7 +240,7 @@ export function useCardTable() {
     [setPrefs],
   )
 
-  /** Seats are shared across games — sync prefs + in-progress state for every hook. */
+  /** Seats are shared across games, so sync prefs and in-progress state for every hook. */
   const onUpdateDifficulty = useCallback(
     (seat: Seat, d: AiDifficulty) => {
       hearts.onUpdateDifficulty(seat, d)
