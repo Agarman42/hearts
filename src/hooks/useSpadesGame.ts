@@ -36,6 +36,7 @@ import {
   checkSpadesMatchAchievements,
   spadesHandInputFromState,
 } from '../achievements/spades'
+import { considerDailyGoal } from '../dailyChallenge'
 import { rememberDailyPlay } from '../dailyResult'
 import { recordGoalEvent } from '../goals'
 import {
@@ -224,8 +225,12 @@ export function useSpadesGame({ shell, prefs, setPrefs, paused = false }: Option
       recordGoalEvent({ metric: 'hands_played' }, 'spades')
       if (handInput.teamMadeBid) recordGoalEvent({ metric: 'team_bid_made' }, 'spades')
       if (setThem) recordGoalEvent({ metric: 'team_set' }, 'spades')
+      if (handInput.teamMadeBid) {
+        considerDailyGoal('spades', state.dealSeed, { kind: 'bid' })
+      }
       if (handInput.humanNil && handInput.humanTricks === 0) {
         recordGoalEvent({ metric: 'nil_made' }, 'spades')
+        considerDailyGoal('spades', state.dealSeed, { kind: 'nil' })
         if (handInput.humanBlindNil) {
           recordGoalEvent({ metric: 'blind_nil_made' }, 'spades')
         }
@@ -249,7 +254,14 @@ export function useSpadesGame({ shell, prefs, setPrefs, paused = false }: Option
         'spades',
       )
       recordGoalEvent({ metric: 'matches_played' }, 'spades')
-      if (humanWon) recordGoalEvent({ metric: 'matches_won' }, 'spades')
+      if (humanWon) {
+        recordGoalEvent({ metric: 'matches_won' }, 'spades')
+        const opp = yourTeam === 'ns' ? 'ew' : 'ns'
+        considerDailyGoal('spades', state.dealSeed, {
+          kind: 'margin',
+          margin: state.teamScores[yourTeam] - state.teamScores[opp],
+        })
+      }
       const unlocked = checkSpadesMatchAchievements(
         {
           humanWon,

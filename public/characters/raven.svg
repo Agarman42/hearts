@@ -1,31 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
   <defs>
-    <radialGradient id="bg" cx="36%" cy="28%" r="78%">
-      <stop offset="0" stop-color="#93c5fd"/>
-      <stop offset="1" stop-color="#1d4ed8"/>
-    </radialGradient>
-    <clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath>
+    <clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f8e7b0"/>
-      <stop offset="0.5" stop-color="#d4af37"/>
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset="0.55" stop-color="#d4af37"/>
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
   <g clip-path="url(#c)">
-    <rect width="256" height="256" fill="url(#bg)"/>
+    <rect width="128" height="128" fill="#1e3a8a"/>
+    <circle cx="36" cy="24" r="40" fill="#93c5fd"/>
     
-    <ellipse cx="118" cy="150" rx="62" ry="58" fill="#1e3a5f"/>
-    <path d="M78 118 C70 70 150 58 176 108 C160 88 130 82 108 96 Z" fill="#0f2744"/>
-    <path d="M168 124 L222 138 L168 154 Z" fill="#0b1c33"/>
-    <path d="M168 132 L206 138 L168 144 Z" fill="#f0d78c"/>
-    <circle cx="142" cy="122" r="12" fill="#fde68a"/>
-    <circle cx="145" cy="122" r="5" fill="#0f172a"/>
-    <circle cx="147" cy="120" r="1.8" fill="#fff"/>
-    <path d="M70 168 C78 214 168 214 176 168 C160 196 96 196 70 168 Z" fill="#16324f"/>
-    <path d="M96 176 H160" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
-  
-  </g>
-  <circle cx="128" cy="128" r="122" fill="none" stroke="url(#rim)" stroke-width="8"/>
-  <circle cx="128" cy="128" r="114" fill="none" stroke="#fff6d8" stroke-opacity="0.28" stroke-width="2"/>
+    <ellipse cx="58" cy="74" rx="32" ry="28" fill="#1e3a5f"/>
+    <path d="M78 70 L112 78 L78 90 Z" fill="#0f2744"/>
+    <path d="M78 76 L102 80 L78 84 Z" fill="#f0d78c"/>
+    <circle cx="70" cy="66" r="4" fill="#fde68a"/>
+    <circle cx="71" cy="66" r="2" fill="#0f172a"/></g>
+  <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

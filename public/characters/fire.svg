@@ -1,25 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
   <defs>
-    <radialGradient id="bg" cx="36%" cy="28%" r="78%">
-      <stop offset="0" stop-color="#fb923c"/>
-      <stop offset="1" stop-color="#9a3412"/>
-    </radialGradient>
-    <clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath>
+    <clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f8e7b0"/>
-      <stop offset="0.5" stop-color="#d4af37"/>
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset="0.55" stop-color="#d4af37"/>
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
   <g clip-path="url(#c)">
-    <rect width="256" height="256" fill="url(#bg)"/>
+    <rect width="128" height="128" fill="#9a3412"/>
+    <circle cx="36" cy="24" r="40" fill="#fdba74"/>
     
-    <path d="M128 36 C156 78 188 96 176 148 C168 184 148 206 128 220 C108 206 88 184 80 148 C68 96 100 78 128 36 Z" fill="#f97316"/>
-    <path d="M128 78 C146 108 160 120 154 150 C148 172 138 186 128 196 C118 186 108 172 102 150 C96 120 110 108 128 78 Z" fill="#fde68a"/>
-    <path d="M128 118 C136 136 142 144 138 160 C134 172 130 178 128 184 C126 178 122 172 118 160 C114 144 120 136 128 118 Z" fill="#fff7ed"/>
-  
-  </g>
-  <circle cx="128" cy="128" r="122" fill="none" stroke="url(#rim)" stroke-width="8"/>
-  <circle cx="128" cy="128" r="114" fill="none" stroke="#fff6d8" stroke-opacity="0.28" stroke-width="2"/>
+    <path d="M64 22 C80 46 96 54 90 78 C86 96 76 108 64 112 C52 108 42 96 38 78 C32 54 48 46 64 22 Z" fill="#f97316"/>
+    <path d="M64 48 C72 62 78 68 74 82 C70 92 66 96 64 98 C62 96 58 92 54 82 C50 68 56 62 64 48 Z" fill="#fde68a"/></g>
+  <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

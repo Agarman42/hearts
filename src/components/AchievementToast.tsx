@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Achievement } from '../achievements'
 import { fxUnlock } from '../fx'
 import { TROPHY_CASE, type Trophy } from '../trophyCase'
+import { AchievementBadge } from './AchievementBadge'
 import './AchievementToast.css'
 
 type Unlock = Achievement | Trophy
@@ -47,7 +48,7 @@ export function AchievementToast({
       }}
     >
       <span className="ach-toast__icon" aria-hidden>
-        {achievement.icon}
+        <AchievementBadge tier={achievement.tier} seed={achievement.id} />
       </span>
       <div className="ach-toast__body">
         <span className="ach-toast__label">

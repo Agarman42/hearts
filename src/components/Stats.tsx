@@ -15,6 +15,9 @@ import {
   visibleSpadesAchievements,
 } from '../achievements/spades'
 import { APP_NAME } from '../appBrand'
+import { dailyGoalStatus } from '../dailyChallenge'
+import { utcDateKey } from '../dailyDeal'
+import { AchievementBadge } from './AchievementBadge'
 import type { AvailableGameId } from '../games/registry'
 import { gameMeta } from '../games/registry'
 import { loadTrophyCase, trophyProgress, visibleTrophies } from '../trophyCase'
@@ -370,8 +373,31 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             </span>
           </div>
           <p className="stats-card__intro">
-            Daily goals across Hearts, Spades, and Euchre · resets at midnight
+            One shared deal for each game today, plus the rotating goals. Same cards for every player.
           </p>
+          <ul className="goal-list">
+            {(['hearts', 'spades', 'euchre'] as const).map((id) => {
+              const status = dailyGoalStatus(id, utcDateKey())
+              const gMeta = gameMeta(id)
+              return (
+                <li key={id} className={`goal-row ${status.done ? 'goal-row--done' : ''}`}>
+                  <span className="goal-row__icon" aria-hidden>
+                    {gMeta.icon}
+                  </span>
+                  <div className="goal-row__main">
+                    <span className="goal-row__title">
+                      {gMeta.title}: {status.goal.title}
+                    </span>
+                    <span className="goal-row__desc">{status.goal.detail}</span>
+                  </div>
+                  <span className="goal-row__prog">
+                    {status.done ? 'Done' : 'Open'}
+                    {status.streak > 0 ? ` · ${status.streak}` : ''}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
           <ul className="goal-list">
             {dailyGoals.map((g) => {
               const pct = Math.round((g.current / g.target) * 100)
@@ -447,6 +473,30 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
             )
           })}
         </div>
+
+        <section className="stats-card">
+          <h2 className="stats-card__title">Win streaks and personal bests</h2>
+          <div className="stats-grid">
+            <div className="stats-grid__item">
+              <span className="stats-grid__value">{stats.winStreak}</span>
+              <span className="stats-grid__label">Win streak</span>
+            </div>
+            <div className="stats-grid__item">
+              <span className="stats-grid__value">{stats.bestWinStreak}</span>
+              <span className="stats-grid__label">Best streak</span>
+            </div>
+            <div className="stats-grid__item">
+              <span className="stats-grid__value">{stats.bestWinScore ?? 'n/a'}</span>
+              <span className="stats-grid__label">Best win</span>
+            </div>
+            <div className="stats-grid__item">
+              <span className="stats-grid__value">
+                {game === 'hearts' ? (stats.bestHandScore ?? 'n/a') : (stats.worstLossScore ?? 'n/a')}
+              </span>
+              <span className="stats-grid__label">{game === 'hearts' ? 'Best hand' : 'Toughest loss'}</span>
+            </div>
+          </div>
+        </section>
 
         <section className="stats-card">
           <h2 className="stats-card__title">Overview</h2>
@@ -558,7 +608,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
                     .join(' ')}
                 >
                   <span className="ach-card__icon" aria-hidden>
-                    {t.icon}
+                    <AchievementBadge tier={t.tier} seed={t.id} />
                   </span>
                   <div className="ach-card__body">
                     <strong className="ach-card__title">{t.title}</strong>
@@ -604,7 +654,7 @@ export function Stats({ onBack, initialGame = 'hearts', initialFocus = 'default'
                     .join(' ')}
                 >
                   <span className="ach-card__icon" aria-hidden>
-                    {a.icon}
+                    <AchievementBadge tier={a.tier} seed={a.id} />
                   </span>
                   <div className="ach-card__body">
                     <strong className="ach-card__title">{a.title}</strong>

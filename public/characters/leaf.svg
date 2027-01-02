@@ -1,27 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
   <defs>
-    <radialGradient id="bg" cx="36%" cy="28%" r="78%">
-      <stop offset="0" stop-color="#4ade80"/>
-      <stop offset="1" stop-color="#14532d"/>
-    </radialGradient>
-    <clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath>
+    <clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f8e7b0"/>
-      <stop offset="0.5" stop-color="#d4af37"/>
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset="0.55" stop-color="#d4af37"/>
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
   <g clip-path="url(#c)">
-    <rect width="256" height="256" fill="url(#bg)"/>
+    <rect width="128" height="128" fill="#14532d"/>
+    <circle cx="36" cy="24" r="40" fill="#86efac"/>
     
-    <path d="M128 40 C188 78 196 150 128 216 C60 150 68 78 128 40 Z" fill="#22c55e"/>
-    <path d="M128 52 C128 52 128 200 128 200" fill="none" stroke="#14532d" stroke-width="4"/>
-    <path d="M128 90 C150 100 162 118 168 132" fill="none" stroke="#166534" stroke-width="3"/>
-    <path d="M128 120 C106 130 94 148 88 162" fill="none" stroke="#166534" stroke-width="3"/>
-    <path d="M128 150 C148 158 158 172 162 184" fill="none" stroke="#166534" stroke-width="3"/>
-  
-  </g>
-  <circle cx="128" cy="128" r="122" fill="none" stroke="url(#rim)" stroke-width="8"/>
-  <circle cx="128" cy="128" r="114" fill="none" stroke="#fff6d8" stroke-opacity="0.28" stroke-width="2"/>
+    <path d="M64 24 C100 48 104 84 64 108 C24 84 28 48 64 24 Z" fill="#22c55e"/>
+    <path d="M64 36 V100" stroke="#14532d" stroke-width="2" fill="none"/>
+    <path d="M64 56 C78 60 86 70 90 78 M64 72 C50 78 42 88 38 96" stroke="#166534" stroke-width="2" fill="none"/></g>
+  <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

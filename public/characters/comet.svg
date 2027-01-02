@@ -1,29 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
   <defs>
-    <radialGradient id="bg" cx="36%" cy="28%" r="78%">
-      <stop offset="0" stop-color="#fde68a"/>
-      <stop offset="1" stop-color="#c2410c"/>
-    </radialGradient>
-    <clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath>
+    <clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f8e7b0"/>
-      <stop offset="0.5" stop-color="#d4af37"/>
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset="0.55" stop-color="#d4af37"/>
       <stop offset="1" stop-color="#8a6414"/>
     </linearGradient>
   </defs>
   <g clip-path="url(#c)">
-    <rect width="256" height="256" fill="url(#bg)"/>
+    <rect width="128" height="128" fill="#c2410c"/>
+    <circle cx="36" cy="24" r="40" fill="#fde68a"/>
     
-    <path d="M42 198 C78 168 112 142 150 112 C132 128 118 150 108 176 C86 168 62 182 42 198 Z" fill="#fdba74" opacity="0.85"/>
-    <path d="M58 206 C96 176 128 150 162 118 C146 140 132 164 124 188 C102 180 78 192 58 206 Z" fill="#fde68a"/>
-    <path d="M78 214 C112 188 140 164 168 132" fill="none" stroke="#fff7d6" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="176" cy="92" r="34" fill="#fbbf24"/>
-    <circle cx="176" cy="92" r="22" fill="#f59e0b"/>
-    <circle cx="166" cy="82" r="10" fill="#fff7d6"/>
-    <circle cx="188" cy="104" r="5" fill="#fff7ed" opacity="0.8"/>
-  
-  </g>
-  <circle cx="128" cy="128" r="122" fill="none" stroke="url(#rim)" stroke-width="8"/>
-  <circle cx="128" cy="128" r="114" fill="none" stroke="#fff6d8" stroke-opacity="0.28" stroke-width="2"/>
+    <path d="M18 102 C48 88 70 70 92 46" fill="none" stroke="#fff7d6" stroke-width="8" stroke-linecap="round"/>
+    <path d="M24 108 C52 90 74 74 96 50" fill="none" stroke="#fdba74" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="96" cy="44" r="16" fill="#fbbf24"/>
+    <circle cx="90" cy="38" r="5" fill="#fff7d6"/></g>
+  <circle cx="64" cy="64" r="61" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>

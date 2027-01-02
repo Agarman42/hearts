@@ -1057,42 +1057,6 @@ export function EuchreTable({
               </div>
             </div>
           )}
-          {showBidPanels && !showMenu && !showScores && (
-            <div className="euchre-table-stage">
-              {yourLonerChoice && (
-                <EuchreLonerPanel
-                  lonerAllowed={lonerAllowed}
-                  onGoAlone={emitGoAlone}
-                  onWithPartner={emitWithPartner}
-                />
-              )}
-              {showBidPanels && yourBidTurn && (
-                <EuchreTrumpPanel
-                  round={state.biddingRound}
-                  upcardSuit={state.upcard?.suit}
-                  turnedDown={state.turnedDownSuit}
-                  canOrder={state.biddingRound === 1}
-                  canName={state.biddingRound === 2}
-                  isDealer={state.dealer === you}
-                  canPass={!dealerMustCallTrump(state, you)}
-                  onPass={emitPass}
-                  onOrderUp={emitOrderUp}
-                  onNameTrump={emitNameTrump}
-                />
-              )}
-              {showBidPanels &&
-                yourDiscard &&
-                state.trump &&
-                state.maker != null &&
-                state.pickedUpCard && (
-                  <EuchreDiscardPanel
-                    makerName={state.players[state.maker].name}
-                    trump={state.trump}
-                    pickedUpCard={state.pickedUpCard}
-                  />
-                )}
-            </div>
-          )}
           <EuchreDramaBanners
             drama={drama === 'trump' ? drama : null}
             message={drama === 'trump' ? dramaMsg : null}
@@ -1146,6 +1110,42 @@ export function EuchreTable({
           />
         </div>
       </div>
+
+      {showBidPanels && !showMenu && !showScores && (
+        <div className="euchre-table-stage">
+          {yourLonerChoice && (
+            <EuchreLonerPanel
+              lonerAllowed={lonerAllowed}
+              onGoAlone={emitGoAlone}
+              onWithPartner={emitWithPartner}
+            />
+          )}
+          {yourBidTurn && (
+            <EuchreTrumpPanel
+              round={state.biddingRound}
+              upcardSuit={state.upcard?.suit}
+              turnedDown={state.turnedDownSuit}
+              canOrder={state.biddingRound === 1}
+              canName={state.biddingRound === 2}
+              isDealer={state.dealer === you}
+              canPass={!dealerMustCallTrump(state, you)}
+              onPass={emitPass}
+              onOrderUp={emitOrderUp}
+              onNameTrump={emitNameTrump}
+            />
+          )}
+          {yourDiscard &&
+            state.trump &&
+            state.maker != null &&
+            state.pickedUpCard && (
+              <EuchreDiscardPanel
+                makerName={state.players[state.maker].name}
+                trump={state.trump}
+                pickedUpCard={state.pickedUpCard}
+              />
+            )}
+        </div>
+      )}
 
       {passAndPlay &&
         state.awaitingDiscardAck &&

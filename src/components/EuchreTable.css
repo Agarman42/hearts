@@ -698,7 +698,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* A short table still shows Scott, the kitty, and the bid buttons. */
+/* A short felt keeps the north name at its own height. The kitty shrinks. */
 @container table-grid (max-height: 148px) {
   .table-screen--euchre-bid .table-grid {
     gap: 0;
@@ -707,9 +707,9 @@
   }
 
   .table-screen--euchre-bid .table-grid__north {
-    max-height: 28px;
-    overflow: hidden;
     padding-top: 0;
+    max-height: none;
+    overflow: visible;
   }
 
   .table-screen--euchre-bid .table-grid__center {

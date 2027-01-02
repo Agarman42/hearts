@@ -16,7 +16,15 @@ installViewportHeight()
 const rootStyle = document.documentElement.style
 rootStyle.setProperty('--tex-wood', `url(${publicUrl('textures/wood.svg')})`)
 rootStyle.setProperty('--tex-damask', `url(${publicUrl('textures/damask.svg')})`)
+rootStyle.setProperty('--tex-baize', `url(${publicUrl('textures/baize.svg')})`)
+rootStyle.setProperty('--tex-linen', `url(${publicUrl('textures/linen.svg')})`)
+rootStyle.setProperty('--tex-weave', `url(${publicUrl('textures/weave.svg')})`)
 rootStyle.setProperty('--tex-card-back', `url(${publicUrl('cards/back.svg')})`)
+rootStyle.setProperty('--tex-card-back-gold', `url(${publicUrl('cards/back-gold.svg')})`)
+rootStyle.setProperty('--tex-card-back-rose', `url(${publicUrl('cards/back-rose.svg')})`)
+rootStyle.setProperty('--tex-card-back-navy', `url(${publicUrl('cards/back-navy.svg')})`)
+rootStyle.setProperty('--tex-card-back-emerald', `url(${publicUrl('cards/back-emerald.svg')})`)
+rootStyle.setProperty('--tex-card-back-midnight', `url(${publicUrl('cards/back-midnight.svg')})`)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
