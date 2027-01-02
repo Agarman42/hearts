@@ -1228,5 +1228,188 @@
   .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) {
     grid-template-rows: auto auto minmax(min-content, 1fr) var(--sheet-row) auto 160px auto;
   }
+
+  /* The 66px update bar leaves a 72px center, and the face then falls to
+     about 22×20. Give that height back from the fan only while the bar
+     is up. Without the bar the 160px row stays, and the 67×71 face stays. */
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard):has(.pwa-tip--update) {
+    grid-template-rows: auto auto minmax(min-content, 1fr) var(--sheet-row) auto 104px auto;
+  }
+}
+
+/* Wide short landscape. 844×390 is the case: a bottom update bar leaves
+   the play grid under 104px (Scott is removed) and the trick circle at
+   12×14. The bar shares the header, the fan gives up a little height,
+   and the plays sit in a row so each rank stays readable. Narrower
+   landscape phones keep the circle. */
+@media (orientation: landscape) and (min-width: 800px) and (max-height: 430px) {
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) {
+    /* 32dvh is 120px at 812×375 and the 66px faces then run into Scott.
+       108px keeps the fan at a readable face and leaves the row a gap. */
+    grid-template-rows: auto auto minmax(0, 1fr) var(--sheet-row) auto 108px auto;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard):has(.pwa-tip--update) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) var(--sheet-row) auto 96px;
+    grid-template-areas:
+      'header notice'
+      'strip strip'
+      'table table'
+      'sheet sheet'
+      'you you'
+      'hand hand';
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard):has(.pwa-tip--update) .table-notice {
+    align-self: center;
+    width: max-content;
+    max-width: min(340px, 40vw);
+  }
+
+  /* The 96px fan used to come out of the table and the trick crossed Scott.
+     Drop the center's bottom pad so the felt stays under the seat. */
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard):has(.pwa-tip--update) .table-grid__center {
+    padding-bottom: 0;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .seat--north {
+    padding: 0 8px;
+    gap: 4px;
+    max-height: 36px;
+    overflow: hidden;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .seat--north .avatar,
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .seat--north .avatar--lg,
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .seat--north .avatar--md,
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .seat--north .avatar--sm {
+    --avatar-size: 32px;
+    --avatar-emoji: 16px;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .table-grid__center > .spades-status {
+    flex: 0 0 16px;
+    height: 16px;
+    min-height: 16px;
+    max-height: 16px;
+    margin: 0;
+    padding: 0 6px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick {
+    justify-content: flex-end;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick__felt {
+    aspect-ratio: auto;
+    width: max-content;
+    min-width: max-content;
+    max-width: none;
+    flex: 0 0 auto;
+    align-self: center;
+    height: 68px;
+    min-height: 68px;
+    max-height: 68px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 4px;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick__anchor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform: none;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick__play {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    max-width: none;
+    gap: 0;
+    flex: 0 0 auto;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick:not(.trick--collect) .trick__play,
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick__play--winning {
+    transform: none;
+    gap: 0;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick__play--hidden {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick__name {
+    display: none;
+  }
+
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick__play .card--trick {
+    --card-w: 48px;
+    --card-h: 66px;
+    --rank-size: 16px;
+    --suit-size: 13px;
+    --pip-size: 24px;
+    --corner-pad: 3px;
+    --radius: 5px;
+    width: 48px !important;
+    height: 66px !important;
+  }
+
+  /* The WIN chip sits inside the face so it does not cover Scott or the rank. */
+  .table-screen.table-screen--euchre:not(.table-screen--euchre-bid):not(.table-screen--euchre-loner):not(.table-screen--euchre-discard) .trick__play .card__winning-badge {
+    top: auto;
+    bottom: 4px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    font-size: 8px;
+    letter-spacing: 0.04em;
+    padding: 1px 4px;
+  }
+
+  /* Stick-the-dealer with the bar. The header grows to the 66px bar and a
+     100px fan leaves a 76px table. Scott's seat then overflows onto the
+     upcard (about 28×10). The fan stays tall enough that every face is at
+     least 72px. The stuck line yields that height so the kitty gap remains. */
+  .table-screen.table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) {
+    grid-template-rows: auto auto minmax(min-content, 1fr) var(--sheet-row) auto 96px;
+  }
+
+  .table-screen.table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) .euchre-trump {
+    padding-bottom: 4px;
+  }
+
+  .table-screen.table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) .euchre-trump__stuck {
+    display: none;
+  }
+
+  /* The seat and the upcard were 2px apart once the table grew. A few
+     pixels of margin keeps a font-metric difference from overlapping them,
+     and the stage padding moves into that table instead of the sheet. */
+  .table-screen.table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) .euchre-table-stage {
+    padding-bottom: 0;
+  }
+
+  .table-screen.table-screen--euchre-bid:not(.table-screen--euchre-discard):not(.table-screen--euchre-loner):has(.pwa-tip--update) .euchre-kitty--center-stage {
+    margin-top: 8px;
+  }
 }
 

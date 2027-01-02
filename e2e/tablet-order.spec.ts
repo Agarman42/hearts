@@ -237,3 +237,173 @@ test.describe('small phone trick cards', () => {
     })
   })
 })
+
+type TrickFloor = {
+  seed: 'euchreTrick1' | 'euchreTrick2'
+  width: number
+  height: number
+  w: number
+  h: number
+  cards: number
+}
+
+const TRICK_OFF: TrickFloor[] = [
+  { seed: 'euchreTrick1', width: 844, height: 390, w: 44, h: 60, cards: 1 },
+  { seed: 'euchreTrick2', width: 844, height: 390, w: 44, h: 60, cards: 2 },
+  { seed: 'euchreTrick1', width: 375, height: 560, w: 64, h: 68, cards: 1 },
+  { seed: 'euchreTrick2', width: 375, height: 560, w: 64, h: 68, cards: 2 },
+  { seed: 'euchreTrick1', width: 360, height: 640, w: 80, h: 84, cards: 1 },
+  { seed: 'euchreTrick2', width: 360, height: 640, w: 80, h: 84, cards: 2 },
+]
+
+const TRICK_ON: TrickFloor[] = [
+  { seed: 'euchreTrick1', width: 844, height: 390, w: 44, h: 60, cards: 1 },
+  { seed: 'euchreTrick2', width: 844, height: 390, w: 44, h: 60, cards: 2 },
+  { seed: 'euchreTrick1', width: 375, height: 560, w: 40, h: 54, cards: 1 },
+  { seed: 'euchreTrick2', width: 375, height: 560, w: 40, h: 54, cards: 2 },
+  { seed: 'euchreTrick1', width: 360, height: 640, w: 52, h: 56, cards: 1 },
+  { seed: 'euchreTrick2', width: 360, height: 640, w: 52, h: 56, cards: 2 },
+]
+
+async function playedCards(page: Page) {
+  return page.evaluate(() => {
+    const box = (el: Element | null) => {
+      if (!el) return null
+      const st = getComputedStyle(el)
+      if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return null
+      const r = el.getBoundingClientRect()
+      if (r.width < 1 || r.height < 1) return null
+      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }
+    }
+    const hit = (
+      a: { top: number; bottom: number; left: number; right: number },
+      b: { top: number; bottom: number; left: number; right: number },
+    ) => {
+      const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+      const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+      return x > 1 && y > 1
+    }
+    const cards = [...document.querySelectorAll('[data-trick-card] .card')]
+      .map((el) => box(el))
+      .filter((b) => b != null)
+      .sort((a, b) => a!.left - b!.left)
+    const seats = ['north', 'west', 'east'].map((side) => {
+      const el = document.querySelector(`.seat--${side}`)
+      const name = (el?.querySelector('.seat__name')?.textContent || '').replace(/\s+/g, ' ').trim()
+      return { side, name, box: box(el) }
+    })
+    const hand = box(document.querySelector('.table-hand'))
+    const bar = box(document.querySelector('.pwa-tip--update'))
+    const blockers = [
+      ...seats.map((seat) => ({ name: seat.side, box: seat.box })),
+      { name: 'hand', box: hand },
+      { name: 'bar', box: bar },
+    ]
+    const hits = cards.flatMap((card) =>
+      blockers.filter((b) => b.box && hit(card!, b.box)).map((b) => b.name),
+    )
+    return {
+      cards,
+      seats,
+      hits,
+      bar: Boolean(bar),
+      scroll:
+        document.documentElement.scrollHeight > window.innerHeight + 1 ||
+        document.documentElement.scrollWidth > window.innerWidth + 1,
+    }
+  })
+}
+
+async function expectTrickFloor(page: Page, item: TrickFloor, updateBar: boolean) {
+  const where = `${item.seed} ${item.width}x${item.height} ${updateBar ? 'bar' : 'no bar'}`
+  await page.setViewportSize({ width: item.width, height: item.height })
+  if (updateBar) await forceUpdateBar(page)
+  await openSeeded(page, FIXTURES[item.seed])
+  if (updateBar) await expect(page.locator('.pwa-tip--update'), `${where} update bar`).toBeVisible()
+  else await expect(page.locator('.pwa-tip--update'), `${where} update bar`).toHaveCount(0)
+  const sample = await playedCards(page)
+  expect(sample.cards.length, where).toBe(item.cards)
+  for (const card of sample.cards) {
+    expect(card!.width, `${where} width`).toBeGreaterThanOrEqual(item.w)
+    expect(card!.height, `${where} height`).toBeGreaterThanOrEqual(item.h)
+  }
+  if (item.width === 844 && sample.cards.length > 1) {
+    for (let i = 1; i < sample.cards.length; i += 1) {
+      expect(sample.cards[i]!.left, `${where} cards stay in a row`).toBeGreaterThanOrEqual(
+        sample.cards[i - 1]!.left + item.w,
+      )
+    }
+  }
+  for (const seat of sample.seats) {
+    expect(seat.box, `${where} ${seat.side} visible`).toBeTruthy()
+    expect(seat.name.length, `${where} ${seat.side} name`).toBeGreaterThan(0)
+  }
+  expect(sample.hits, `${where} overlaps a seat, the hand, or the update bar`).toEqual([])
+  expect(sample.scroll, `${where} scrolls`).toBe(false)
+}
+
+test.describe('euchre trick cards stay readable', () => {
+  test('one card and several cards meet the floor without the update bar', async ({ page }) => {
+    test.setTimeout(120_000)
+    for (const item of TRICK_OFF) await expectTrickFloor(page, item, false)
+  })
+
+  test.describe('with the update bar', () => {
+    test.use({ serviceWorkers: 'block' })
+
+    test('one card and several cards meet the floor with the update bar', async ({ page }) => {
+      test.setTimeout(120_000)
+      for (const item of TRICK_ON) await expectTrickFloor(page, item, true)
+    })
+  })
+})
+
+test.describe('landscape stick-the-dealer', () => {
+  test.use({ serviceWorkers: 'block' })
+
+  test('844x390 keeps Scott clear of the kitty with the update bar', async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.setViewportSize({ width: 844, height: 390 })
+    await forceUpdateBar(page)
+    await openSeeded(page, FIXTURES.euchreRound2Stick)
+    await expect(page.locator('.pwa-tip--update')).toBeVisible()
+    await expect(page.locator('.euchre-kitty')).toBeVisible()
+    const gap = await page.evaluate(() => {
+      const box = (sel: string) => {
+        const el = document.querySelector(sel)
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }
+      }
+      const north = box('.seat--north')
+      const kitty = box('.euchre-kitty')
+      const sheet = box('.euchre-table-stage')
+      const you = box('.table-you .spades-hud')
+      const overlap = (
+        a: { top: number; bottom: number; left: number; right: number } | null,
+        b: { top: number; bottom: number; left: number; right: number } | null,
+      ) => {
+        if (!a || !b) return false
+        const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+        const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+        return x > 1 && y > 1
+      }
+      return {
+        north,
+        kitty,
+        sheet,
+        you,
+        seatGap: north && kitty ? kitty.top - north.bottom : null,
+        kittySheet: overlap(kitty, sheet),
+        northKitty: overlap(north, kitty),
+      }
+    })
+    expect(gap.north && gap.kitty, 'Scott and the kitty are on screen').toBeTruthy()
+    expect(gap.seatGap, 'Scott overlaps the kitty').toBeGreaterThanOrEqual(6)
+    expect(gap.northKitty, 'north over kitty').toBe(false)
+    expect(gap.kittySheet, 'kitty overlaps the order sheet').toBe(false)
+    if (gap.you && gap.sheet) {
+      expect(gap.you.top, 'player box stays under the order box').toBeGreaterThanOrEqual(gap.sheet.bottom - 1)
+    }
+  })
+})
